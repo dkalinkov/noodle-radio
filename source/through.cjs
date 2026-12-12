@@ -4,18 +4,27 @@ const { successor } = require('./load.cjs').load()
 ;(async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
   try {
-    const p = await b.newPage({ viewport: { width: 1366, height: 768 } })
+    const p = await b.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: 'no-preference' })
     await p.context().setOffline(true)
     // Optional accelerated run. Keep the actual PCM and worker intact and speed
     // up only Web Audio's clock and its output sources, preserving scheduled starts.
     await p.addInitScript(
       (rate) => {
         Math.random = () => 9673 / 4294967296
+        Object.defineProperty(navigator, 'hardwareConcurrency', { value: 4 })
+        Object.defineProperty(navigator, 'deviceMemory', { value: 4 })
         if (rate === 1) return
         const Native = window.AudioContext
         window.AudioContext = class extends Native {
           get currentTime() {
             return super.currentTime * rate
+          }
+          getOutputTimestamp() {
+            const output = super.getOutputTimestamp()
+            if (!output.performanceTime) return output
+            const performanceTime = performance.now()
+            const age = (performanceTime - output.performanceTime) / 1000
+            return { contextTime: (output.contextTime + age) * rate, performanceTime }
           }
           createBufferSource() {
             const node = super.createBufferSource(),
@@ -34,21 +43,39 @@ const { successor } = require('./load.cjs').load()
       if (m.type() === 'error') errors.push(m.text())
     })
     await p.goto(require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href)
+    await p.evaluate(() => {
+      // Capture the exact instant used to draw. At 8x a second clock
+      // read can already be in the next output buffer.
+      const readTime = listeningTime
+      let time
+      listeningTime = () => (time = readTime())
+      const move = mascot.move
+      mascot.move = (station, beat, strength) => {
+        move(station, beat, strength)
+        window.pose = { seed: now.seed, beat, time }
+      }
+    })
     await p.click('nav button:first-child')
     await p.waitForFunction(() => now)
     const first = await p.evaluate(() => now)
     console.log('Playing offline', first)
-    await p.waitForFunction(() => pending.length > 0, undefined, { timeout: 300000 })
-    const queued = await p.evaluate(() => [now.seed, pending[0], ctx.currentTime])
+    await p.waitForFunction(() => pending.some((cue) => cue.track), undefined, { timeout: 300000 })
+    const queued = await p.evaluate(() => [now.seed, pending.find((cue) => cue.track).track, listeningTime()])
     console.log('Next queued while current continues', queued)
     assert.equal(queued[0], first.seed)
     assert.equal(queued[1].seed, successor(first))
     assert(Math.abs(queued[1].start - first.start - first.duration) < 0.001)
+    const before = await p.evaluate(() => window.pose)
+    assert.equal(before.seed, first.seed)
+    assert(Math.abs(before.beat - ((before.time - first.start) * first.tempo) / 60) < 0.1)
     await p.waitForFunction((seed) => now.seed !== seed, first.seed, { timeout: 55000 })
-    const info = await p.evaluate(() => [now, ctx.currentTime, document.querySelector('h2').textContent])
+    const info = await p.evaluate(() => [now, listeningTime(), document.querySelector('h2').textContent])
     console.log('Auto-advanced', info)
     assert.equal(info[2], queued[1].title)
     assert(Math.abs(info[1] - info[0].start) < 0.1 * Number(process.argv[2] || 1) + 0.15)
+    await p.waitForFunction((seed) => window.pose.seed === seed, info[0].seed)
+    const after = await p.evaluate(() => window.pose)
+    assert(Math.abs(after.beat - ((after.time - info[0].start) * info[0].tempo) / 60) < 0.1)
     await p.waitForFunction(() => {
       const a = new Float32Array(512)
       scope.getFloatTimeDomainData(a)

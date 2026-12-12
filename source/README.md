@@ -8,7 +8,15 @@ Open the info button next to the Tokyo clock and select **Low power** to reduce 
 
 The default mode watches the time taken to make each bar. Two ordinary bars above 5.5% of their playing time or one bar above 16% enable the lighter mix. Automatic recovery requires 16 consecutive bars below 2.2%. Devices reporting two or fewer logical processors or at most 2 GiB of RAM start and remain in the lighter mode. These thresholds guide the renderer. They do not cap CPU or measure battery use.
 
-Both modes use the same neural composition, harmony, rhythm and duration for a given seed. Low power keeps the main instrument takes and the modelled clavinet. It drops some additional resonances, halves the number of vaporwave pad voices, fades the modulated chorus and slows the spectrum display. Replay on a fixed mode reproduces the performance. Adaptive changes can affect the timbre during playback.
+Both modes use the same neural composition, harmony, rhythm and duration for a given seed. Low power keeps the main instrument takes and the modelled clavinet. It drops some additional resonances, halves the number of vaporwave pad voices, fades the modulated chorus, slows the spectrum display and keeps the mascot still. Replay on a fixed mode reproduces the performance. Adaptive changes can affect the timbre during playback.
+
+## Dancing to the music
+
+The [template](mockup/noodle-radio.html) clips the original 1254 × 1254 illustration into moving parts. The standalone file embeds the image once. [dance.js](dance.js) sets each pose from the station and the fractional beat. The hand, front sneaker and cord pivot with the bowl, while the other foot stays planted. Pause eases the parts back to their resting positions.
+
+The worker sends each bar's index, section and original frame count with the audio. [player.js](player.js) records its scheduled start and checks Web Audio's output timestamp in the same draw loop as the spectrum. This follows the small changes in bar length on Sunset Express, Night Market and Last Train. The final bar keeps its original beat length even when its tail overlaps the next song. The title and dance change together when the new intro reaches the listener.
+
+Reduced motion keeps the mascot, decorations and spectrum still. Hiding the tab stops the draw loop. Audio scheduling continues and the next visible frame picks up the current beat.
 
 ## Editing the music
 
@@ -37,7 +45,7 @@ node pressure.cjs
 node through.cjs 8
 ```
 
-The last test plays the first song and checks that the audio and title advance together. Its optional speed argument accelerates Web Audio playback for testing. Omit it for normal speed.
+The listening-link test checks a bar of movement on each of the three example songs, pause and resume, motion preferences, a simulated hidden tab, replay and a station change. The last test plays through a song and checks that the audio, title and dance advance together. Its optional speed argument accelerates Web Audio playback for testing. Omit it for normal speed.
 
 Select the station at the top. The forward button skips to a fresh song on that station. The circular arrow plays the current composition again from its original seed.
 
@@ -109,13 +117,15 @@ node pack.cjs
 
 ## Local test results
 
-This build was tested offline on an Intel Core Ultra 7 255H using Chromium 159.0.8154.58 with GPU acceleration disabled. For the 24-second playback test, the song was Crystal Suite, seed 30. The page was visible and the volume was set to 72%. CPU is summed across Chromium processes and expressed as a percentage of one logical core. Memory is the mean proportional set size of the renderer processes during playback. These measurements vary with browser memory reclamation and scheduling.
+The original engine comparison below predates the dancing mascot. It ran offline on an Intel Core Ultra 7 255H using Chromium 159.0.8154.58 with GPU acceleration disabled. For the 24-second playback test, the song was Crystal Suite, seed 30. The page was visible and the volume was set to 72%. CPU is summed across Chromium processes and expressed as a percentage of one logical core. Memory is the mean proportional set size of the renderer processes during playback. These measurements vary with browser memory reclamation and scheduling.
 
 | Playback | CPU | Renderer memory | Click to track display |
 | --- | ---: | ---: | ---: |
 | Previous build | 12.71% | 419 MiB | 815 ms |
 | Automatic, full sound | 9.43% | 225 MiB | 731 ms |
 | Low power | 3.93% | 196 MiB | 809 ms |
+
+An 18-second comparison during mascot development used the same song, browser and settings at 1366 × 768. The static player averaged 8.72% of one core and 191 MiB. The dancing player averaged 14.43% and 214 MiB, or 3.42% and 208 MiB with Low power enabled. The faster stations draw more frequently. These short desktop trials do not measure phone battery use.
 
 A separate offline generation test produced 694.2 seconds across the six stations. Full mode took 7.29 ms of elapsed worker round-trip time per second of music, averaged across those tracks, excluding initial instrument decoding. The compact decoded bank occupies 35.84 MiB. The rest of the renderer footprint includes the page, graphics, buffers, browser allocations and temporary data.
 

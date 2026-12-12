@@ -41,6 +41,7 @@ const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.htm
     await p.click('dialog button')
     await p.tap('.again')
     await p.waitForFunction(() => loaded && now && !busy && light)
+    assert.equal(await p.locator('.mascot.dancing').count(), 0)
     await p.tap('.control')
     await p.waitForFunction(() => ctx.state === 'suspended' && !busy)
     const sent = await p.evaluate(() => test.sent)

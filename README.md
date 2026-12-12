@@ -6,7 +6,7 @@ Imagine a Tokyo ramen shop with its own 24/7 radio station. The same bowl of noo
 
 Noodle Radio makes continuous music in the browser. Press Play for Lo-fi, or tune in to Vaporwave, Techno Funk, Sunset Express, Night Market or Last Train. The player runs offline once loaded. A song’s seed determines the score, so you can replay it or share the same composition.
 
-See the [roadmap](#roadmap) for the next four priorities and the ideas that follow.
+See the [roadmap](#roadmap) for the next three priorities and the ideas that follow.
 
 ## Start here
 
@@ -18,9 +18,9 @@ The local demo runs as the user service `noodle-radio-demo.service` on port 8787
 
 ## Listening guide
 
-- [Rain Notes](http://localhost:8787/?station=lofi&seed=23) plays on Lo-fi.
-- [Crystal Suite](http://localhost:8787/?station=vaporwave&seed=30) plays on Vaporwave.
-- [Turbo Hook](http://localhost:8787/?station=techno&seed=12) plays on Techno Funk.
+- On Lo-fi, [Rain Notes](http://localhost:8787/?station=lofi&seed=23) pairs a relaxed nod with a heel lift at 75 BPM.
+- On Vaporwave, the bowl sways from side to side over each bar of [Crystal Suite](http://localhost:8787/?station=vaporwave&seed=30) at 64 BPM.
+- On Techno Funk, try [Turbo Hook](http://localhost:8787/?station=techno&seed=12) at 144 BPM. The bowl bounces on the kick and lifts a sneaker on the offbeat.
 
 The [comparison recording](Noodle-Radio.mp3) plays twelve seconds from the previous engine and twelve from the current engine for each song in that order. The player generates music independently of this recording. Open the info button near the clock to select Low power.
 
@@ -38,16 +38,15 @@ The current engine passed checks on 2,400 scores, twelve song transitions and of
 
 ### What works today
 
-The pink player has a Tokyo clock, a static noodle mascot and a record sleeve for each station. The spectrum responds to the audio, and the star and sticker move to the beat. **Next song** generates a fresh composition on the current station. **Replay** brings the current song back from the beginning. A link such as `?station=lofi&seed=23` lets someone else hear the same composition on their own time.
+The pink player has a Tokyo clock and a record sleeve for each station. The spectrum responds to the audio, and the star and sticker move to the beat. **Next song** generates a fresh composition on the current station. **Replay** brings the current song back from the beginning. A link such as `?station=lofi&seed=23` lets someone else hear the same composition on their own time.
 
-### First four priorities
+**Dancing noodle mascot.** The headphone-wearing bowl now dances to all six stations. Try the [listening examples](#listening-guide), then switch to Sunset Express for a two-step, Night Market for a finger snap on beats two and four or Last Train for a gentle shuffle. The mascot settles on pause and follows the audible song through replay, skips and automatic changes. Reduced motion and Low power keep it still. Hiding the tab stops the animation while the music continues.
 
-1. **Dancing noodle mascot.** Start with a relaxed head nod for Lo-fi, a slow sway for Vaporwave and a sharper bounce for Techno Funk. Follow the audible beat, settle into a resting pose on pause and pick up the new tempo when the station changes.
-2. **Tokyo day and night.** Use the existing Tokyo clock to shift the shop from pastel mornings through golden hour to neon signs at midnight. Keep the controls legible throughout the day, wherever the listener lives.
-3. **Collectible album covers.** Give each song its own artwork. Use the station and song seed to choose the illustration, palette and typography so replaying or sharing a track brings back the same sleeve. Let listeners keep the covers they love.
-4. **Shared live broadcast.** Let people tuning into the same station around the world hear the same song at roughly the same point. Have each browser calculate the current track and playback position from a common schedule and UTC time. Test joining midway through a song and resuming after sleep. Device clock differences can affect synchronization.
+### Next three priorities
 
-For the first change, start with the mascot in the [visual template](source/mockup/noodle-radio.html) and the existing audio clock in [player.js](source/player.js). Try the three [listening examples](#listening-guide) to check that each dance fits its groove. Keep the mascot still when reduced motion is enabled and stop animation work when the tab is hidden.
+1. **Tokyo day and night.** Use the existing Tokyo clock to shift the shop from pastel mornings through golden hour to neon signs at midnight. Keep the controls legible throughout the day, wherever the listener lives.
+2. **Collectible album covers.** Give each song its own artwork. Use the station and song seed to choose the illustration, palette and typography so replaying or sharing a track brings back the same sleeve. Let listeners keep the covers they love.
+3. **Shared live broadcast.** Let people tuning into the same station around the world hear the same song at roughly the same point. Have each browser calculate the current track and playback position from a common schedule and UTC time. Test joining midway through a song and resuming after sleep. Device clock differences can affect synchronization.
 
 ### More ways to listen
 
@@ -66,6 +65,6 @@ Keep the site deployable as static files. Generate the music locally, preserve o
 
 ## Verification
 
-Run `npm test` for score, transport and listening-link checks. Run `npm run test:playback` for rapid switching, touch controls and automatic song changes. These tests use Chromium at `/usr/bin/chromium`.
+Run `npm test` for score, transport, listening-link and dance checks, including reduced motion and a simulated hidden tab. Run `npm run test:playback` for rapid switching, touch controls and automatic changes of song and tempo. These tests use Chromium at `/usr/bin/chromium`.
 
 The generated HTML and older builds under `previous/` stay local. The current build and tests need no archived files. For comparisons in another checkout, supply the earlier HTML to `source/audition.cjs` or use `node measure.cjs 24 skip` from `source/` to profile just the current player.
