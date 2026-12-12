@@ -71,13 +71,14 @@ async function checkMotionSettings(p) {
     if (page.startsWith('file:')) await p.context().setOffline(true)
     const errors = []
     p.on('pageerror', (err) => errors.push(err.message))
-    for (const [ch, station, seed] of [
-      [3, 'lofi', 23],
-      [4, 'vaporwave', 30],
-      [5, 'techno', 12],
+    for (const [ch, station, seed, scene] of [
+      [3, 'lofi', 23, 'morning'],
+      [4, 'vaporwave', 30, 'sunset'],
+      [5, 'techno', 12, 'night'],
       [3, 'lofi', 0],
     ]) {
-      await p.goto(page + '?station=' + station + '&seed=' + seed + (seed === 0 ? '&power=low' : ''))
+      await p.goto(page + '?station=' + station + '&seed=' + seed + (scene ? '&light=' + scene : '&power=low'))
+      if (scene) assert.equal(await p.getAttribute('html', 'data-light'), scene)
       await p.evaluate(() => {
         window.poses = []
         const move = mascot.move

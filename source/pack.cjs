@@ -43,7 +43,7 @@ header +=
       return '<button data-id="' + i + '" title="' + c.style + '">' + (c.label || c.name) + '</button>'
     })
     .join('') +
-  '</nav><div class="flex info"><div class="clock"></div><button id="info" aria-label="Music credits" title="Music credits"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6 M12 7v2"/></svg></button></div></header>'
+  '</nav>' + read('tokyo.html') + '<script>' + read('tokyo.js') + '</script>'
 let hero = template.slice(template.indexOf('<div class="art">'), template.indexOf('<footer'))
 let player = template.slice(template.indexOf('<footer'), template.indexOf('      let seed'))
 player = player

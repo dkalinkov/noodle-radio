@@ -7,7 +7,7 @@ $('#info').onclick = () => {
   $('dialog pre').textContent = $('#session-credits').textContent
   $('dialog').showModal()
 }
-// Optional listening links. The URL carries only a station and a 32-bit seed.
+// Optional listening links carry a station and a 32-bit seed.
 const params = new URLSearchParams(location.search)
 const route = ['sunset', 'market', 'train', 'lofi', 'vaporwave', 'techno']
 const stationId = route.indexOf(params.get('station'))
@@ -26,11 +26,6 @@ let ctx,
   selected = stationId < 0 ? 3 : stationId,
   generation = 0,
   muted = false
-const timeFormat = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Tokyo',
-  hour: 'numeric',
-  minute: '2-digit',
-})
 function resize() {
   const w = document.documentElement.clientWidth,
     h = document.documentElement.clientHeight,
@@ -46,11 +41,6 @@ function resize() {
 }
 resize()
 window.addEventListener('resize', resize)
-const clock = () => {
-  $('.clock').textContent = 'Tokyo, ' + timeFormat.format(new Date())
-}
-clock()
-setInterval(clock, 10000)
 
 // A worker can render the next track well before its first note reaches the
 // speakers. Publish changes against the audio clock, which pauses with playback.

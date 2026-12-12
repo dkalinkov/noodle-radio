@@ -1,8 +1,9 @@
 html {
-  background: #fda9c5;
+  background: var(--sky, #fda9c5);
   overflow-x: hidden;
 }
 body {
+  background: transparent;
   position: relative;
   width: 100%;
   height: auto;
@@ -49,7 +50,7 @@ nav button[aria-pressed='true']:after {
   position: absolute;
   inset: auto 0 5px;
   height: 4px;
-  background: var(--ink);
+  background: currentColor;
   border-radius: 100%;
   transform: rotate(-2deg);
 }
@@ -90,9 +91,6 @@ nav button[aria-pressed='true']:after {
 .playing .live:before {
   background: #ff4028;
 }
-.clock {
-  font-variant-numeric: tabular-nums;
-}
 input[type='range'] {
   accent-color: var(--ink);
   width: 98px;
@@ -115,7 +113,6 @@ input[type='range'] {
 #panel.phone {
   width: 440px;
   height: 882px;
-  overflow: hidden;
 }
 .phone header {
   left: 18px;
@@ -127,9 +124,6 @@ input[type='range'] {
 }
 .phone .brand strong {
   font-size: 17px;
-}
-.phone .clock {
-  font-size: 15px;
 }
 .phone nav {
   top: 56px;
@@ -332,9 +326,6 @@ dialog pre {
     500 15px/1.45 Bric,
     sans-serif;
 }
-header {
-  z-index: 2;
-}
 .power {
   display: flex;
   align-items: center;
@@ -369,4 +360,69 @@ header {
   #panel:not(.low) .mascot:not(.dancing) div {
     transition: transform 200ms ease-out;
   }
+}
+
+/* The header sits on a solid strip of sky at every aspect ratio. */
+header {
+  z-index: 2;
+}
+.twilight header {
+  color: #000;
+}
+.dark header {
+  color: white;
+}
+header button:hover {
+  filter: none;
+}
+header button:focus-visible,
+.clock:has(select:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.brand svg {
+  color: var(--ink);
+}
+.dark .brand svg {
+  filter: drop-shadow(0 0 3px #ff8baa);
+}
+.dark .brand strong {
+  text-shadow: 0 0 8px #ff4389;
+}
+.clock {
+  position: relative;
+  height: 42px;
+  font-variant-numeric: tabular-nums;
+  gap: 7px;
+  white-space: nowrap;
+}
+.clock select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font: inherit;
+  font-size: 16px;
+  opacity: 0;
+  cursor: pointer;
+}
+.clock:hover time {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.clock g {
+  display: none;
+}
+:is([data-light='day'], [data-light='morning']) .sun,
+[data-light='sunset'] .horizon,
+:is([data-light='night'], [data-light='dusk']) .moon {
+  display: block;
+}
+.phone .clock {
+  gap: 5px;
+  font-size: 15px;
+  height: 40px;
+}
+.phone .clock svg:first-child {
+  width: 20px;
 }
