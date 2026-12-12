@@ -38,10 +38,12 @@ function broadcastHour(channel, hour) {
   }
   let elapsed = 0
   const base = hour * hourFrames
+  let end = base
   return best.map((track) => {
-    const start = base + Math.round((elapsed * hourFrames) / duration)
+    const start = end
     elapsed += track.frames
-    const end = base + Math.round((elapsed * hourFrames) / duration)
+    // Scale only the small correction to keep the product in safe integer range.
+    end = base + elapsed + Math.round((elapsed * (hourFrames - duration)) / duration)
     return { ...track, start, end }
   })
 }
