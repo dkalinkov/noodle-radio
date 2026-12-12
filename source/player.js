@@ -4,16 +4,17 @@ const ui = $('#panel'),
   toggle = $('.control'),
   label = $('.live')
 $('#info').onclick = () => {
-  $('dialog pre').textContent = $('#session-credits').textContent
-  $('dialog').showModal()
+  $('#credits pre').textContent = $('#session-credits').textContent
+  $('#credits').showModal()
 }
 // Optional listening links carry a station and a 32-bit seed.
 const params = new URLSearchParams(location.search)
 const route = ['sunset', 'market', 'train', 'lofi', 'vaporwave', 'techno']
 const stationId = route.indexOf(params.get('station'))
 const initial = params.get('seed')
-let preset =
+const preset =
   stationId >= 0 && /^\d{1,10}$/.test(initial) && Number(initial) < 4294967296 ? Number(initial) : null
+const randomSeed = () => Math.floor(Math.random() * 4294967296)
 let ctx,
   mixer,
   scope,
@@ -26,6 +27,10 @@ let ctx,
   selected = stationId < 0 ? 3 : stationId,
   generation = 0,
   muted = false
+// Pick the opening side before starting Web Audio so the jacket is playable
+// and collectible immediately, even when arriving via a listening link.
+let record = songInfo(selected, preset ?? randomSeed())
+const updateRecord = recordCrate()
 function resize() {
   const w = document.documentElement.clientWidth,
     h = document.documentElement.clientHeight,
@@ -69,6 +74,7 @@ function syncTrack() {
     bar = pending.shift()
     if (!bar.track) continue
     now = bar.track
+    record = now
     lastSecond = -1
     if (!document.hidden) show()
   }
@@ -86,9 +92,8 @@ function show() {
   requestDraw()
   const c = channels[selected]
   controls.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.id) === selected)))
-  $('.sleeve').style.backgroundPosition = c.cover
-  $('.sleeve').style.filter = c.tint || ''
-  $('h2').textContent = now?.title || c.name
+  updateRecord(record)
+  $('h2').textContent = record.title
   $('h2').style.removeProperty('font-size')
   // Measure long song names in the actual typeface, including on narrow phones.
   const heading = $('h2')
@@ -106,7 +111,7 @@ function show() {
   }
   $('.again').disabled = !now
   $('.list').disabled = !!job && !now
-  $('.track p').textContent = now ? c.style + '  ·  ' + now.tempo + ' BPM' : c.style
+  $('.track p').textContent = c.style + '  ·  ' + record.tempo + ' BPM'
   toggle.setAttribute('aria-label', active ? 'Pause' : 'Play')
   ui.classList.toggle('playing', active)
 
@@ -251,11 +256,13 @@ function receive({ data }) {
   ahead += buffer.duration
   fill()
 }
-function tune(channel, action) {
+function tune(channel, action, savedSeed) {
   const id = ++generation
-  const firstSeed = channel === stationId && !action ? preset : null
-  preset = null
-  const previousTrack = now
+  // Hold the outgoing jacket on Skip until the worker's successor is audible.
+  if (savedSeed !== undefined || channel !== record.channel) {
+    record = songInfo(channel, savedSeed ?? randomSeed())
+  }
+  const { seed } = record
   if (stream && stream !== audible) stream.disconnect()
   now = bar = request = null
   pending = []
@@ -278,9 +285,8 @@ function tune(channel, action) {
       request = {
         id,
         ch: channel,
-        seed:
-          action === 'replay' ? previousTrack.seed : (firstSeed ?? Math.floor(Math.random() * 4294967296)),
-        skip: action === 'skip' ? previousTrack : null,
+        seed,
+        skip: action === 'skip',
       }
       fill()
     })
@@ -291,7 +297,7 @@ function tune(channel, action) {
       }
     })
 }
-async function play(ch = selected, action = null) {
+async function play(ch = selected, action = null, savedSeed) {
   try {
     if (!ctx) {
       ctx = new AudioContext({ latencyHint: 'playback' })
@@ -305,7 +311,7 @@ async function play(ch = selected, action = null) {
     }
     const starting = ctx.resume()
     active = true
-    if (!job || action || selected !== ch) tune(ch, action)
+    if (!job || action || selected !== ch) tune(ch, action, savedSeed)
     show()
     await starting
     fill()

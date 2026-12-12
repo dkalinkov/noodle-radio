@@ -17,7 +17,8 @@ onmessage = ({ data }) => {
     return
   }
   if (data.ch !== undefined) {
-    const seed = data.skip ? successor(data.skip) : data.seed
+    // Next works even on a jacket selected before the first press of Play.
+    const seed = data.skip ? successor(identity(data.ch, data.seed)) : data.seed
     compose = station(data.ch, seed, bank, quality)
     current = data.id
   }

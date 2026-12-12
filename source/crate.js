@@ -1,0 +1,142 @@
+function recordCrate() {
+  const storageKey = 'noodle-records-v1'
+  const crate = $('#crate')
+  const cover = $('.cover')
+  const save = $('#save-record')
+  const listen = $('#record-play')
+  const shelf = $('#shelf')
+  const note = $('#crate-note')
+  const pageSize = 5
+  const key = ({ channel, seed }) => route[channel] + '/' + seed
+  let current,
+    viewing,
+    page = 0,
+    temporary = false
+
+  function read() {
+    const records = new Map()
+    try {
+      const entries = JSON.parse(localStorage.getItem(storageKey) || '[]')
+      for (const entry of entries) {
+        const channel = route.indexOf(entry?.station)
+        const seed = entry?.seed
+        if (channel < 0 || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) continue
+        records.set(key({ channel, seed }), { channel, seed })
+      }
+    } catch {
+      temporary = true
+    }
+    return records
+  }
+  let saved = read()
+
+  function mark() {
+    cover.classList.toggle('collected', saved.has(key(current)))
+  }
+
+  function buttons() {
+    const playing = active && key(viewing) === key(current)
+    listen.classList.toggle('listening', playing)
+    listen.querySelector('span').textContent = playing ? 'Pause' : 'Play'
+    const kept = saved.has(key(viewing))
+    save.setAttribute('aria-pressed', String(kept))
+    save.title = kept ? 'Remove from saved records' : 'Save to this browser'
+    save.querySelector('span').textContent = kept ? 'Saved' : 'Save'
+    for (const item of shelf.children) {
+      item.setAttribute('aria-current', String(item.dataset.record === key(viewing)))
+    }
+  }
+
+  // Inspecting a jacket pins it. A song boundary should never switch the
+  // target of a save or a download while the listener is looking at it.
+  function inspect(record) {
+    viewing = record
+    const station = channels[record.channel]
+    $('#print').innerHTML = sleeveArt(record)
+    $('#record-name').textContent = record.title
+    $('#record-station').textContent = (station.label || station.name) + ' · ' + record.tempo + ' BPM'
+    buttons()
+  }
+
+  function list() {
+    const count = saved.size
+    page = Math.max(0, Math.min(page, Math.ceil(count / pageSize) - 1))
+    $('#record-count').textContent = '(' + count + ')'
+    $('#back-page').disabled = page === 0
+    $('#next-page').disabled = (page + 1) * pageSize >= count
+    $('.crate-heading .flex').hidden = count <= pageSize
+    note.textContent = temporary
+      ? 'Browser storage is unavailable. Changes last only in this tab.'
+      : count
+        ? ''
+        : 'Save a record to keep its music and artwork in this browser.'
+    shelf.replaceChildren()
+    const offset = page * pageSize
+    for (const item of [...saved.values()].slice(offset, offset + pageSize)) {
+      const record = songInfo(item.channel, item.seed)
+      const station = channels[item.channel]
+      const button = document.createElement('button')
+      button.dataset.record = key(item)
+      button.title = record.title + ' · ' + (station.label || station.name)
+      button.setAttribute('aria-label', button.title)
+      button.innerHTML = sleeveArt(record)
+      button.onclick = () => inspect(record)
+      shelf.appendChild(button)
+    }
+    buttons()
+  }
+
+  cover.onclick = () => {
+    page = 0
+    inspect(current)
+    list()
+    crate.showModal()
+    crate.scrollTop = 0
+  }
+  $('#back-page').onclick = () => {
+    page--
+    list()
+  }
+  $('#next-page').onclick = () => {
+    page++
+    list()
+  }
+  listen.onclick = () => {
+    if (key(viewing) === key(current)) toggle.click()
+    else play(viewing.channel, 'record', viewing.seed)
+    crate.close()
+  }
+  save.onclick = () => {
+    const id = key(viewing)
+    if (saved.has(id)) saved.delete(id)
+    else {
+      saved = new Map([[id, viewing], ...saved])
+      page = 0
+    }
+    if (!temporary) {
+      try {
+        const entries = Array.from(saved.values(), ({ channel, seed }) => ({ station: route[channel], seed }))
+        localStorage.setItem(storageKey, JSON.stringify(entries))
+      } catch {
+        temporary = true
+      }
+    }
+    mark()
+    list()
+  }
+  window.addEventListener('storage', (event) => {
+    if (temporary || (event.key !== storageKey && event.key !== null)) return
+    saved = read()
+    mark()
+    if (crate.open) list()
+  })
+  return (record) => {
+    if (!current || key(current) !== key(record)) {
+      current = record
+      cover.dataset.record = key(record)
+      $('.sleeve').innerHTML = sleeveArt(record)
+      mark()
+    }
+    if (crate.open) buttons()
+  }
+}

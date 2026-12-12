@@ -33,7 +33,7 @@ let header = template
   .slice(0, template.indexOf('      <nav>'))
   .replace('<title>', '<meta name="viewport" content="width=device-width,initial-scale=1"><title>')
   .replace('<link rel="stylesheet" href="shared.css" />', '<style>' + read('mockup/shared.css') + '</style>')
-  .replace('</head>', favicon + '<style>' + read('player.css') + '</style></head>')
+  .replace('</head>', favicon + '<style>' + read('player.css') + read('crate.css') + '</style></head>')
   .replace('<body>', '<body><main id="panel">')
 header +=
   '<nav aria-label="Stations">' +
@@ -53,6 +53,18 @@ player = player
   )
   .replace('<svg width="26"', '<svg class="pause" width="26"')
   .replace('</div>', '</button>')
+  .replace(
+    /<div class="cover">[\s\S]*?(?=<div class="track">)/,
+    `<button class="cover" aria-label="Open record crate" title="Open record crate" aria-haspopup="dialog">
+      <span class="vinyl circle"></span>
+      <span class="sleeve"></span>
+      <svg class="badge circle" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.6"
+           fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="expand" d="M8 16v8h8M16 8h8v8M9 23L23 9"/>
+        <path class="heart" d="M16 25Q4 17 6 12A5.5 5.5 0 0 1 16 11A5.5 5.5 0 0 1 26 12Q28 17 16 25Z"/>
+      </svg>
+    </button>`,
+  )
 player = player.replace(
   /<svg\s+class="like"[\s\S]*?<\/svg>/,
   '<button class="again" aria-label="Replay song" title="Replay song"><svg width="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a9 9 0 1 1 1 9M3 3v6h6"/></svg></button>',
@@ -101,12 +113,19 @@ let page =
   fs.readFileSync('touch.mp3').toString('base64') +
   '</script>' +
   credits +
-  '<dialog aria-label="Music credits"><form method="dialog"><strong>Session credits</strong><button aria-label="Close credits">×</button></form><label class="power" for="low"><input id="low" type="checkbox"><span>Low power<small id="mode"></small></span></label><pre></pre></dialog>' +
+  '<dialog id="credits" aria-label="Music credits"><form method="dialog"><strong>Session credits</strong><button aria-label="Close credits">×</button></form><label class="power" for="low"><input id="low" type="checkbox"><span>Low power<small id="mode"></small></span></label><pre></pre></dialog>' +
+  read('crate.html') +
   notices +
   '<script type="text/plain" id="synthesis">' +
   worker +
   '</script><script>' +
   read('stations.js') +
+  '\n' +
+  read('song.js') +
+  '\n' +
+  read('sleeves.js') +
+  '\n' +
+  read('crate.js') +
   '\n' +
   read('dance.js') +
   '\n' +
