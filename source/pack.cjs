@@ -46,6 +46,7 @@ let header = template
   .slice(0, template.indexOf('      <nav>'))
   .replace('<title>', '<meta name="viewport" content="width=device-width,initial-scale=1"><title>')
   .replace('<link rel="stylesheet" href="shared.css" />', '<style>' + read('mockup/shared.css') + '</style>')
+  .replace('<link rel="stylesheet" href="poster.css" />', '<style>' + read('mockup/poster.css') + '</style>')
   .replace('</head>', favicon + '<style>' + read('player.css') + read('crate.css') + '</style></head>')
   .replace('<body>', '<body><main id="panel">')
 header +=
