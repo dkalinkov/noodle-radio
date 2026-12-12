@@ -1,0 +1,69 @@
+<dialog id="crate" aria-labelledby="crate-title">
+  <form method="dialog">
+    <h3 id="crate-title">Record crate</h3>
+    <button aria-label="Close record crate">×</button>
+  </form>
+  <div class="record-view">
+    <div class="jacket">
+      <div class="vinyl circle"></div>
+      <div id="print"></div>
+    </div>
+    <div class="record-details">
+      <p id="record-station"></p>
+      <h4 id="record-name"></h4>
+      <div class="record-actions">
+        <button id="record-play">
+          <svg width="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path class="start" d="M5 2L22 12 5 22Z" />
+            <path class="stop" d="M4 3H10V21H4ZM14 3H20V21H14Z" />
+          </svg>
+          <span>Play</span>
+        </button>
+        <button id="save-record" aria-pressed="false">
+          <svg
+            width="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <path d="M12 21C9 18 2 14 2 8A5.5 5.5 0 0 1 12 5.5A5.5 5.5 0 0 1 22 8C22 14 15 18 12 21Z" />
+          </svg>
+          <span>Save</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="crate-heading">
+    <strong>Saved records <span id="record-count"></span></strong>
+    <div class="flex">
+      <button id="back-page" aria-label="Previous saved records">
+        <svg
+          width="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          aria-hidden="true"
+        >
+          <path d="M15 5L8 12 15 19" />
+        </svg>
+      </button>
+      <button id="next-page" aria-label="Next saved records">
+        <svg
+          width="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          aria-hidden="true"
+        >
+          <path d="M9 5L16 12 9 19" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div id="shelf"></div>
+  <p id="crate-note" role="status"></p>
+</dialog>
