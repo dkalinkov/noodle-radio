@@ -3,7 +3,7 @@ import './mascot/burst.js'
 import './controls/layout.js'
 import { $ } from '../shared/dom.js'
 import { Transport } from '../audio/transport.js'
-import { stationId } from '../shared/routes.js'
+import { stationButtons } from './controls/stations.js'
 import { channels } from '../shared/stations.js'
 import { recordCrate } from './collection/crate.js'
 import { animation } from './mascot/animation.js'
@@ -11,7 +11,7 @@ import { selected, seed, live, updateListeningLink } from './controls/links.js'
 import { low, lowPower, status } from './controls/power.js'
 
 const ui = $('#panel'),
-  controls = [...document.querySelectorAll<HTMLButtonElement>('nav button')],
+  controls = stationButtons((id) => player.play(id)),
   toggle = $('.control'),
   broadcast = $('.live')
 $('#info').onclick = () => {
@@ -120,10 +120,6 @@ $('#mute').onclick = () => {
 }
 toggle.onclick = () => player.toggle()
 broadcast.onclick = () => player.play(player.selected, player.live && player.active ? 'replay' : 'live')
-for (const el of controls) {
-  const id = Number(el.dataset.id)
-  if (stationId(id)) el.onclick = () => player.play(id)
-}
 $('.list').onclick = () => player.play(player.selected, 'skip')
 $('.again').onclick = () => player.play(player.selected, 'replay')
 document.addEventListener('keydown', (e) => {

@@ -18,7 +18,6 @@ const { resolve } = require('node:path')
 process.chdir(resolve(__dirname, '../..'))
 fs.mkdirSync('dist/test', { recursive: true })
 write('dist/test/engine.cjs', bundle('src/engine/index.ts', 'node'))
-const { channels } = require('../../dist/test/engine.cjs')
 const { PNG } = require('pngjs')
 
 // The original sprite was flattened against pink. Key the paper once, here,
@@ -76,12 +75,6 @@ const data = {
 const parts = {
   favicon: '<link rel="icon" href="data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64') + '">',
   styles,
-  stations: [3, 4, 5, 0, 1, 2]
-    .map((id) => {
-      const c = channels[id]
-      return `<button data-id="${id}" title="${c.style}">${c.label || c.name}</button>`
-    })
-    .join(''),
   clock: read('src/player/tokyo/clock.html'),
   tokyo: read('src/player/tokyo/tokyo.html'),
   crate: read('src/player/collection/crate.html'),
