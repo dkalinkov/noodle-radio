@@ -24,11 +24,11 @@ export function dancer(art: HTMLElement) {
     const pi = Math.PI
     const down = Math.cos(2 * pi * (beat - 0.06))
     const step = Math.cos(pi * (beat - 0.09))
-    const rock = Math.sin(pi * (beat - 0.14) / 2)
-    const drift = Math.sin(pi * beat / 4)
+    const rock = Math.sin((pi * (beat - 0.14)) / 2)
+    const drift = Math.sin((pi * beat) / 4)
     const lift = (1 - down) / 2
     const backbeat = (1 - step) / 2
-    const accent = (1 + Math.cos(pi * beat / 8)) / 2
+    const accent = (1 + Math.cos((pi * beat) / 8)) / 2
     let x, y, tilt, hand, foot, tap
     switch (station) {
       case 'lofi': // A soft chin dip with a lazy heel lift.
@@ -43,11 +43,12 @@ export function dancer(art: HTMLElement) {
         x = 23 * rock + 5 * drift
         y = 9 * step + 3 * down
         tilt = 3.6 * rock + 0.8 * drift
-        hand = 3 * Math.cos(pi * beat / 2) - 1
+        hand = 3 * Math.cos((pi * beat) / 2) - 1
         foot = -4 * backbeat + 1.6 * drift
         tap = 3 * backbeat
         break
-      case 'techno': { // Compress on every kick and spring up on the offbeat.
+      case 'techno': {
+        // Compress on every kick and spring up on the offbeat.
         const hit = ((1 + down) / 2) ** 2
         x = 11 * step
         y = 49 * hit - 25
@@ -91,7 +92,9 @@ export function dancer(art: HTMLElement) {
     // Let the sparkle tuck between the rising sneaker and the glove.
     spark.style.transform =
       translate(28 * lift * strength, (3 * foot + 2 * hand - 5 * tilt) * strength) +
-      'scale(' + (1 - 0.17 * lift * strength).toFixed(2) + ')'
+      'scale(' +
+      (1 - 0.17 * lift * strength).toFixed(2) +
+      ')'
     cord.style.transform = rotate((3.5 * Math.sin(pi * (beat - 0.32)) - tilt) * strength)
     notes.style.transform =
       translate((x + 6 * tilt) * strength, -12 * lift * strength) + rotate(2 * step * strength)
