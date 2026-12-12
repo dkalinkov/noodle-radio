@@ -135,6 +135,9 @@
   min-height: 48px;
   border-top: 2px solid;
 }
+.crate-heading .flex {
+  gap: 8px;
+}
 .crate-heading [hidden] {
   display: none;
 }

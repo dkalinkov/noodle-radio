@@ -9,7 +9,7 @@ async function exportCover(record) {
     .filter(
       (rule) =>
         rule.type === CSSRule.FONT_FACE_RULE &&
-        ['Bric', 'Shrikhand', 'Archivo'].includes(rule.style.fontFamily),
+        ['Bric', 'Shrikhand', 'Archivo'].includes(rule.style.fontFamily.replace(/^['"]|['"]$/g, '')),
     )
     .map((rule) => rule.cssText)
     .join('')
@@ -27,6 +27,7 @@ async function exportCover(record) {
     URL.revokeObjectURL(image.src)
   }
   const png = await new Promise((resolve) => canvas.toBlob(resolve))
+  if (!png) throw new Error('PNG encoding failed')
   const link = document.createElement('a')
   link.download = `Noodle Radio - ${record.title} - ${route[record.channel]}-${record.seed}.png`
   link.href = URL.createObjectURL(png)
@@ -42,6 +43,9 @@ function recordCrate() {
   const listen = $('#record-play')
   const shelf = $('#shelf')
   const note = $('#crate-note')
+  const backPage = $('#back-page')
+  const nextPage = $('#next-page')
+  const changes = new Map()
   const pageSize = 5
   const key = ({ channel, seed }) => route[channel] + '/' + seed
   let current,
@@ -53,9 +57,10 @@ function recordCrate() {
     let raw
     try {
       raw = localStorage.getItem(storageKey)
+      temporary = false
     } catch {
       temporary = true
-      return null
+      return saved
     }
     const records = new Map()
     let entries
@@ -74,7 +79,19 @@ function recordCrate() {
     }
     return records
   }
-  let saved = read() ?? new Map()
+  let saved = new Map()
+  // Keep failed writes in this tab, including removals. Merge them with
+  // other tabs' changes and retry the whole set on the next save or removal.
+  function reload() {
+    const records = read()
+    const additions = []
+    for (const [id, record] of changes) {
+      records.delete(id)
+      if (record) additions.push([id, record])
+    }
+    saved = additions.length ? new Map([...additions.reverse(), ...records]) : records
+  }
+  reload()
 
   function mark() {
     cover.classList.toggle('collected', saved.has(key(current)))
@@ -101,21 +118,28 @@ function recordCrate() {
     $('#print').innerHTML = sleeveArt(record)
     $('#record-name').textContent = record.title
     $('#record-station').textContent = (station.label || station.name) + ' · ' + record.tempo + ' BPM'
+    showNote()
     buttons()
+  }
+
+  function showNote() {
+    note.textContent = temporary || changes.size
+      ? 'Browser storage is unavailable. Changes last only in this tab.'
+      : saved.size
+        ? ''
+        : 'Save a record to keep its music and artwork in this browser.'
   }
 
   function list() {
     const count = saved.size
+    const focus = document.activeElement
+    const focusedRecord = focus?.dataset.record
     page = Math.max(0, Math.min(page, Math.ceil(count / pageSize) - 1))
     $('#record-count').textContent = '(' + count + ')'
-    $('#back-page').disabled = page === 0
-    $('#next-page').disabled = (page + 1) * pageSize >= count
+    backPage.disabled = page === 0
+    nextPage.disabled = (page + 1) * pageSize >= count
     $('.crate-heading .flex').hidden = count <= pageSize
-    note.textContent = temporary
-      ? 'Browser storage is unavailable. Changes last only in this tab.'
-      : count
-        ? ''
-        : 'Save a record to keep its music and artwork in this browser.'
+    showNote()
     shelf.replaceChildren()
     const offset = page * pageSize
     for (const item of [...saved.values()].slice(offset, offset + pageSize)) {
@@ -136,20 +160,27 @@ function recordCrate() {
       shelf.appendChild(button)
     }
     buttons()
+    if (!crate.open) return
+    if (focusedRecord || ((focus === backPage || focus === nextPage) && focus.disabled)) {
+      const match = [...shelf.children].find((item) => item.dataset.record === focusedRecord)
+      ;(match || shelf.firstElementChild || save).focus()
+    }
   }
 
   cover.onclick = () => {
+    reload()
+    mark()
     page = 0
     inspect(current)
     list()
     crate.showModal()
     crate.scrollTop = 0
   }
-  $('#back-page').onclick = () => {
+  backPage.onclick = () => {
     page--
     list()
   }
-  $('#next-page').onclick = () => {
+  nextPage.onclick = () => {
     page++
     list()
   }
@@ -163,16 +194,15 @@ function recordCrate() {
     // Apply the action the listener saw to the latest list. A storage event
     // from another tab may still be waiting behind this click.
     const remove = saved.has(id)
-    if (!temporary) saved = read() ?? saved
-    if (remove) saved.delete(id)
-    else {
-      saved = new Map([[id, viewing], ...saved])
-      page = 0
-    }
+    changes.delete(id)
+    changes.set(id, remove ? null : viewing)
+    reload()
+    if (!remove) page = 0
     if (!temporary) {
       try {
         const entries = Array.from(saved.values(), ({ channel, seed }) => ({ station: route[channel], seed }))
         localStorage.setItem(storageKey, JSON.stringify(entries))
+        changes.clear()
       } catch {
         temporary = true
       }
@@ -180,19 +210,28 @@ function recordCrate() {
     mark()
     list()
   }
-  window.addEventListener('storage', (event) => {
-    if (temporary || (event.key !== storageKey && event.key !== null)) return
-    saved = read() ?? saved
+  function refresh() {
+    if (document.hidden) return
+    reload()
     mark()
     if (crate.open) list()
+  }
+  window.addEventListener('storage', (event) => {
+    if (event.key === storageKey || event.key === null) refresh()
+  })
+  document.addEventListener('visibilitychange', refresh)
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) refresh()
   })
   $('#export-record').onclick = async (event) => {
     const button = event.currentTarget
+    const record = viewing
+    showNote()
     button.disabled = true
     try {
-      await exportCover(viewing)
+      await exportCover(record)
     } catch {
-      note.textContent = 'Could not download this cover. Please try again.'
+      if (viewing === record) note.textContent = 'Could not download this cover. Please try again.'
     } finally {
       button.disabled = false
     }

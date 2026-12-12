@@ -54,8 +54,10 @@ async function testCrate(p) {
   await p.reload()
   await p.click('.cover')
   assert.equal(await p.locator('#shelf button').count(), 5)
-  await p.click('#next-page')
+  await p.focus('#next-page')
+  await p.keyboard.press('Enter')
   assert.equal(await p.locator('#shelf button').count(), 2)
+  assert(await p.evaluate(() => document.activeElement.matches('#shelf button')))
   await p.click('#shelf button[data-record="lofi/23"]')
   assert.equal(await p.innerHTML('#print'), original)
   await p.click('#record-play')
@@ -77,9 +79,19 @@ async function testCrate(p) {
     route.fulfill({ contentType: 'text/css', body: 'aside { color: red }' }),
   )
   await p.addStyleTag({ url: 'https://theme.test/site.css' })
+  await p.evaluate(() => {
+    const encode = HTMLCanvasElement.prototype.toBlob
+    HTMLCanvasElement.prototype.toBlob = function (callback) {
+      HTMLCanvasElement.prototype.toBlob = encode
+      callback(null)
+    }
+  })
+  await p.click('#export-record')
+  await p.waitForFunction(() => document.querySelector('#crate-note').textContent.includes('try again'))
   const download = p.waitForEvent('download')
   await p.click('#export-record')
   const file = await download
+  assert.equal(await p.textContent('#crate-note'), '')
   assert.match(file.suggestedFilename(), /Rain Notes.*lofi-23\.png$/)
   const { width, height, data } = PNG.sync.read(fs.readFileSync(await file.path()))
   assert.equal(width, 1440)
@@ -144,6 +156,30 @@ async function testStorageUpdates(p) {
   await update([rain, other]) // The other tab saved this song too.
   assert.deepEqual(await read(), [rain, other])
   assert.equal(await p.locator('#shelf button').count(), 2)
+  await p.keyboard.press('Escape')
+  await p.evaluate((key) => localStorage.setItem(key, '[]'), key)
+  await p.click('.cover')
+  assert.equal(await p.locator('#shelf button').count(), 0)
+  await p.evaluate(() => {
+    const write = Storage.prototype.setItem
+    Storage.prototype.setItem = function () {
+      Storage.prototype.setItem = write
+      throw new DOMException('Full', 'QuotaExceededError')
+    }
+  })
+  await p.click('#save-record')
+  assert.deepEqual(await read(), [])
+  assert.match(await p.textContent('#crate-note'), /only in this tab/)
+  await p.evaluate(({ key, other }) => {
+    localStorage.setItem(key, JSON.stringify([other]))
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  }, { key, other })
+  assert.equal(await p.locator('#shelf button').count(), 2)
+  await p.click('#shelf button[data-record="train/44"]')
+  await p.click('#save-record')
+  assert.deepEqual(await read(), [rain])
+  assert.equal(await p.textContent('#crate-note'), '')
+  await p.click('#save-record')
   await p.setViewportSize({ width: 844, height: 390 })
   await p.click('#shelf button[data-record="train/44"]')
   assert(await p.evaluate(() => {
@@ -152,7 +188,7 @@ async function testStorageUpdates(p) {
   }))
   await p.keyboard.press('Escape')
   await p.setViewportSize({ width: 320, height: 568 })
-  await p.waitForFunction(() => document.querySelector('.player').getBoundingClientRect().bottom <= innerHeight)
+  await p.waitForFunction(() => document.querySelector('.phone .player')?.getBoundingClientRect().bottom <= innerHeight)
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320)
   console.log('Malformed storage, pending saves from a second tab and small screens')
 }
