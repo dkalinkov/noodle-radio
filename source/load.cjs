@@ -19,6 +19,8 @@ const source = [
   read('sides.js'),
   read('acoustic.js'),
   read('production.js'),
+  read('room.js'),
+  read('carry.js'),
   read('radio.js'),
 ].join('\n')
 const cues = { ...require('./cues.json'), ...require('./keys.json'), ...require('./touch.json') }
