@@ -26,6 +26,12 @@ Tap the clock to preview the lighting or open the player with `?light=morning`, 
 
 [tokyo.html](tokyo.html) contains the clock and skyline. [pack.cjs](pack.cjs) uses pngjs at build time to remove the flat pink background behind the mascot. The original drawing stays intact, and the player still needs just one embedded sprite.
 
+## Collectible sleeves
+
+[song.js](song.js) supplies the player and composer with identical song metadata before any instruments load. [sleeves.js](sleeves.js) draws six families of SVG illustrations with a separate random stream. The player regenerates the sleeve when the station or seed changes. Automatic changes use the same audible bar as the song title. Opening the crate keeps the selected record in view even as the radio moves on.
+
+[crate.js](crate.js) stores station names and unsigned 32-bit seeds in a versioned list under `noodle-records-v1`. The version identifies the song and cover generators. Preserve the old mappings or provide a migration if those generators change. Each page of the crate draws at most five saved thumbnails. PNG downloads embed the bundled fonts and rasterize the selected jacket only on request.
+
 ## Editing the music
 
 Use Node from this directory. The mockup directory contains the art, fonts, licenses and template. Install build and test dependencies with `npm ci` at the project root. The instrument banks are already built. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the Tokyo clock for the musicians, sources and licenses.
@@ -50,11 +56,12 @@ node validate.cjs 400
 node check.cjs
 node links.cjs
 node lighting.cjs
+node crate.cjs
 node pressure.cjs
 node through.cjs 8
 ```
 
-The listening-link test checks a bar of movement on each of the three example songs, pause and resume, motion preferences, a simulated hidden tab, replay and a station change. The last test plays through a song and checks that the audio, title and dance advance together. Its optional speed argument accelerates Web Audio playback for testing. Omit it for normal speed.
+The listening-link test checks a bar of movement on each of the three example songs, pause and resume, motion preferences, a simulated hidden tab, replay and a station change. The last test plays through a song and checks that the audio, title, sleeve and dance advance together while the open crate keeps its selection. Its optional speed argument accelerates Web Audio playback for testing. Omit it for normal speed.
 
 Select the station at the top. The forward button skips to a fresh song on that station. The circular arrow plays the current composition again from its original seed.
 

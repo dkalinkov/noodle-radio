@@ -1,0 +1,144 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const { pathToFileURL } = require('node:url')
+const { chromium } = require('playwright-core')
+const { PNG } = require('pngjs')
+const { identity, successor } = require('./load.cjs').load()
+
+const url = pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
+const query = '?station=lofi&seed=23'
+
+async function testCrate(p) {
+  const jacket = () => p.innerHTML('.sleeve')
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('noodle-records-v1')))
+  await p.goto(url + query + '&light=morning')
+  const original = await jacket()
+  assert.match(original, /Rain Notes/)
+  await p.click('.cover')
+  assert.equal(await p.innerHTML('#print'), original)
+  assert.equal(await p.evaluate(() => !!ctx), false)
+  assert(await p.isHidden('#next-page'))
+  await p.click('#save-record')
+  assert.deepEqual(await saved(), [{ station: 'lofi', seed: 23 }])
+  await p.click('#record-play')
+  await p.waitForFunction(() => now?.seed === 23 && loaded)
+  assert.equal(await jacket(), original)
+  await p.click('.again')
+  await p.waitForFunction(() => now?.seed === 23 && loaded)
+  assert.equal(await jacket(), original)
+  await p.click('.list')
+  await p.waitForFunction(() => now && now.seed !== 23)
+  assert.notEqual(await jacket(), original)
+  await p.click('.cover')
+  await p.click('#save-record')
+  await p.click('#shelf button[data-record="lofi/23"]')
+  await p.click('#record-play')
+  await p.waitForFunction(() => now?.seed === 23 && loaded)
+  assert.equal(await jacket(), original)
+
+  // A new document has no audio or artwork cached. Rebuild all six
+  // stations from the compact saved list, including both seed bounds.
+  for (const [station, seed] of [
+    ['vaporwave', 30],
+    ['techno', 12],
+    ['train', 23],
+    ['sunset', 0],
+    ['market', 4294967295],
+  ]) {
+    await p.goto(url + '?station=' + station + '&seed=' + seed)
+    assert.equal(await p.getAttribute('.cover', 'data-record'), station + '/' + seed)
+    await p.click('.cover')
+    await p.click('#save-record')
+  }
+  assert.equal((await saved()).length, 7)
+  await p.reload()
+  await p.click('.cover')
+  assert.equal(await p.locator('#shelf button').count(), 5)
+  await p.click('#next-page')
+  assert.equal(await p.locator('#shelf button').count(), 2)
+  await p.click('#shelf button[data-record="lofi/23"]')
+  assert.equal(await p.innerHTML('#print'), original)
+  await p.click('#record-play')
+  await p.waitForFunction(() => now?.channel === 3 && now.seed === 23)
+  assert.equal(await jacket(), original)
+  assert.equal(await p.textContent('h2'), 'Rain Notes')
+
+  await p.goto(url + query + '&power=low&light=night')
+  assert.equal(await jacket(), original)
+  await p.click('.cover')
+  assert.equal(await p.getAttribute('#save-record', 'aria-pressed'), 'true')
+  await p.click('#save-record')
+  assert.equal((await saved()).length, 6)
+  await p.reload()
+  await p.click('.cover')
+  assert.equal(await p.getAttribute('#save-record', 'aria-pressed'), 'false')
+  const download = p.waitForEvent('download')
+  await p.click('#export-record')
+  const file = await download
+  assert.match(file.suggestedFilename(), /Rain Notes.*lofi-23\.png$/)
+  const { width, height, data } = PNG.sync.read(fs.readFileSync(await file.path()))
+  assert.equal(width, 1440)
+  assert.equal(height, 1440)
+  // The downloaded sleeve has a completely opaque background and printed title.
+  let ink = 0
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] !== 255) assert.fail('Unexpected transparency in print')
+    const y = Math.floor(i / 4 / width)
+    if (y > 130 && y < 300 && data[i] < 60) ink++
+  }
+  assert(ink > 45000)
+  await p.keyboard.press('Escape')
+  await p.click('.list')
+  await p.waitForFunction(() => now && loaded)
+  assert.equal(await p.evaluate(() => now.seed), successor(identity(3, 23)))
+  console.log('Six stations, replay, skip, crate pagination, saved playback, removal and offline PNG export')
+}
+
+async function testStorageFallback(p) {
+  await p.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('Storage disabled')
+      },
+    })
+  })
+  await p.goto(url + '?station=techno&seed=12')
+  await p.tap('.cover')
+  await p.tap('#save-record')
+  assert.match(await p.textContent('#crate-note'), /only in this tab/)
+  await p.tap('#crate form button')
+  await p.tap('.cover')
+  assert.equal(await p.locator('#shelf button').count(), 1)
+  await p.tap('#record-play')
+  await p.waitForFunction(() => now?.title === 'Turbo Hook')
+  await p.tap('.cover')
+  await p.tap('#record-play')
+  await p.waitForFunction(() => ctx.state === 'suspended')
+  console.log('Touch controls and session-only collection with storage blocked')
+}
+
+;(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+  try {
+    for (const test of [testCrate, testStorageFallback]) {
+      const mobile = test === testStorageFallback
+      const p = await browser.newPage({
+        viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 },
+        isMobile: mobile,
+        hasTouch: mobile,
+      })
+      p.setDefaultTimeout(7500)
+      await p.context().setOffline(true)
+      const errors = []
+      p.on('pageerror', (err) => errors.push(err.message))
+      await test(p)
+      assert.deepEqual(errors, [])
+      await p.close()
+    }
+  } finally {
+    await browser.close()
+  }
+})().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

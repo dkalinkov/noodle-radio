@@ -6,7 +6,7 @@ Imagine a Tokyo ramen shop with its own 24/7 radio station. The same bowl of noo
 
 Noodle Radio makes continuous music in the browser. Press Play for Lo-fi, or tune in to Vaporwave, Techno Funk, Sunset Express, Night Market or Last Train. The player runs offline once loaded. A song’s seed determines the score, so you can replay it or share the same composition.
 
-See the [roadmap](#roadmap) for the next two priorities and the ideas that follow.
+See the [roadmap](#roadmap) for the next priority and the ideas that follow.
 
 ## Start here
 
@@ -24,6 +24,10 @@ The sky follows Tokyo time. Tap the clock to try **Pastel morning**, **Pink afte
 - Watch the sunset with [Crystal Suite](http://localhost:8787/?station=vaporwave&seed=30&light=sunset) on Vaporwave. The bowl sways from side to side over each bar at 64 BPM.
 - After dark, try [Turbo Hook](http://localhost:8787/?station=techno&seed=12&light=night) on Techno Funk at 144 BPM. The bowl bounces on the kick and lifts a sneaker on the offbeat.
 
+Tap the album cover beside Play to open the **Record crate**. Choose **Save** to keep a song, or **Download cover** for a 1440 × 1440 PNG. Pick any saved sleeve to see it up close, then press **Play** to listen. Press **Saved** to remove it from the crate.
+
+The crate lives in this browser at the address you used. The localhost demo, Wi-Fi demo and offline file can have different collections. If browser storage is blocked, the crate lasts until you reload or close the tab.
+
 The [comparison recording](Noodle-Radio.mp3) plays twelve seconds from the previous engine and twelve from the current engine for each song in that order. The player generates music independently of this recording. Open the info button near the clock to select Low power.
 
 ## Where development left off
@@ -40,16 +44,17 @@ The current engine passed checks on 2,400 scores, twelve song transitions and of
 
 ### What works today
 
-The pink player has a Tokyo clock and a record sleeve for each station. The spectrum responds to the audio, and the star and sticker move to the beat. **Next song** generates a fresh composition on the current station. **Replay** brings the current song back from the beginning. A link such as `?station=lofi&seed=23` lets someone else hear the same composition on their own time.
+The spectrum responds to the audio, and the star and sticker move to the beat. **Next song** generates a fresh composition on the current station. **Replay** brings the current song back from the beginning. A link such as `?station=lofi&seed=23` lets someone else hear the same composition on their own time.
 
 **Dancing noodle mascot.** The headphone-wearing bowl now dances to all six stations. Try the [listening examples](#listening-guide), then switch to Sunset Express for a two-step, Night Market for a finger snap on beats two and four or Last Train for a gentle shuffle. The mascot settles on pause and follows the audible song through replay, skips and automatic changes. Reduced motion and Low power keep it still. Hiding the tab stops the animation while the music continues.
 
 **Tokyo day and night.** A lavender morning fades into the original pink afternoon. The sun sets beside Tokyo Tower, then windows light up and the lettering glows against the night sky. The lighting follows Tokyo time even when playback is paused. It catches up when you return to the tab and works offline.
 
-### Next two priorities
+**Collectible album covers.** Each song has a sleeve and a catalogue number. The station and seed determine the illustration, palette and lettering. A replay or a listening link brings back the same artwork. The [Record crate](#listening-guide) keeps favorite songs and covers on this device and works offline.
 
-1. **Collectible album covers.** Give each song its own artwork. Use the station and song seed to choose the illustration, palette and typography so replaying or sharing a track brings back the same sleeve. Let listeners keep the covers they love.
-2. **Shared live broadcast.** Let people tuning into the same station around the world hear the same song at roughly the same point. Have each browser calculate the current track and playback position from a common schedule and UTC time. Test joining midway through a song and resuming after sleep. Device clock differences can affect synchronization.
+### Next priority
+
+**Shared live broadcast.** Let people tuning into the same station around the world hear the same song at roughly the same point. Have each browser calculate the current track and playback position from a common schedule and UTC time. Test joining midway through a song and resuming after sleep. Device clock differences can affect synchronization.
 
 ### More ways to listen
 
@@ -60,7 +65,6 @@ The pink player has a Tokyo clock and a record sleeve for each station. The spec
 
 ### Collect and share
 
-- **Personal vinyl collection.** Save favorite songs and their sleeves on the listener’s device. Store the station, seed and generator version so the collection stays small and changes to the engine can be tracked.
 - **Shareable mixtapes.** Put an ordered list of songs into one link. A friend can open it and play through the sequence in their browser.
 - **Daily limited-edition records.** Release a special composition and matching collectible cover each Tokyo day. Use the Tokyo date to give everyone the same daily pick.
 
@@ -68,6 +72,6 @@ Keep the site deployable as static files. Generate the music locally, preserve o
 
 ## Verification
 
-Run `npm test` for scores, transport, listening links, dancing and a full day of Tokyo lighting. The tests cover reduced motion, a simulated hidden tab and station contrast at every minute. Run `npm run test:playback` for rapid switching, touch controls and automatic changes of song and tempo. These tests use Chromium at `/usr/bin/chromium`.
+Run `npm test` for scores, transport, listening links, dancing, a full day of Tokyo lighting and the Record crate. The tests include offline cover downloads, saved playback after a reload and blocked storage. Run `npm run test:playback` for rapid switching, touch controls and automatic changes of song, tempo and cover. These tests use Chromium at `/usr/bin/chromium`.
 
 The generated HTML and older builds under `previous/` stay local. The current build and tests need no archived files. For comparisons in another checkout, supply the earlier HTML to `source/audition.cjs` or use `node measure.cjs 24 skip` from `source/` to profile just the current player.

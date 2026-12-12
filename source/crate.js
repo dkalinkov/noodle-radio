@@ -1,3 +1,36 @@
+// The SVG shares the player's typefaces in the document. An image decoded
+// separately for download needs its own copy of those embedded font rules.
+async function exportCover(record) {
+  const fonts = Array.from(document.styleSheets)
+    .flatMap((sheet) => Array.from(sheet.cssRules))
+    .filter(
+      (rule) =>
+        rule.type === CSSRule.FONT_FACE_RULE &&
+        ['Bric', 'Shrikhand', 'Archivo'].includes(rule.style.fontFamily),
+    )
+    .map((rule) => rule.cssText)
+    .join('')
+  const art = sleeveArt(record)
+    .replace('<svg ', '<svg width="1440" height="1440" ')
+    .replace('</svg>', '<style>' + fonts + '</style></svg>')
+  const image = new Image()
+  image.src = URL.createObjectURL(new Blob([art], { type: 'image/svg+xml' }))
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1440
+  try {
+    await image.decode()
+    canvas.getContext('2d').drawImage(image, 0, 0)
+  } finally {
+    URL.revokeObjectURL(image.src)
+  }
+  const png = await new Promise((resolve) => canvas.toBlob(resolve))
+  const link = document.createElement('a')
+  link.download = `Noodle Radio - ${record.title} - ${route[record.channel]}-${record.seed}.png`
+  link.href = URL.createObjectURL(png)
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+
 function recordCrate() {
   const storageKey = 'noodle-records-v1'
   const crate = $('#crate')
@@ -130,6 +163,18 @@ function recordCrate() {
     mark()
     if (crate.open) list()
   })
+  $('#export-record').onclick = async (event) => {
+    const button = event.currentTarget
+    button.disabled = true
+    try {
+      await exportCover(viewing)
+    } catch {
+      note.textContent = 'Could not download this cover. Please try again.'
+    } finally {
+      button.disabled = false
+    }
+  }
+
   return (record) => {
     if (!current || key(current) !== key(record)) {
       current = record
