@@ -1,6 +1,11 @@
-const fs = require('fs'),
-  read = (p) => fs.readFileSync(p, 'utf8')
+const fs = require('node:fs')
+const { resolve } = require('node:path')
 const { buildSync } = require('esbuild')
+const { PNG } = require('pngjs')
+
+process.chdir(resolve(__dirname, '../..'))
+const read = (file) => fs.readFileSync(file, 'utf8')
+
 function bundle(entry, platform = 'browser') {
   return buildSync({
     entryPoints: [entry],
@@ -14,11 +19,6 @@ function bundle(entry, platform = 'browser') {
     legalComments: 'inline',
   }).outputFiles[0].text
 }
-const { resolve } = require('node:path')
-process.chdir(resolve(__dirname, '../..'))
-fs.mkdirSync('dist/test', { recursive: true })
-write('dist/test/engine.cjs', bundle('src/engine/index.ts', 'node'))
-const { PNG } = require('pngjs')
 
 // The original sprite was flattened against pink. Key the paper once, here,
 // so the moving parts can share a single transparent texture on every sky.
@@ -100,7 +100,12 @@ function write(file, contents) {
     fs.rmSync(pending, { force: true })
   }
 }
-write('dist/test/Noodle-Radio.html', page('tests/browser/entry.js'))
+if (process.argv.includes('--test')) {
+  fs.mkdirSync('.cache/test', { recursive: true })
+  write('.cache/test/engine.cjs', bundle('tests/engine/entry.js', 'node'))
+  write('.cache/test/Noodle-Radio.html', page('tests/browser/entry.js'))
+}
+fs.mkdirSync('dist', { recursive: true })
 const standalone = page('src/player/main.ts')
 write('dist/Noodle-Radio.html', standalone)
 write('Noodle-Radio.html', standalone)

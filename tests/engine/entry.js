@@ -1,0 +1,8 @@
+export { makeSong } from '../../src/engine/composition/director.js'
+export { identity, successor, charts, sketch } from '../../src/engine/composition/composer.js'
+export { harmony } from '../../src/engine/composition/harmony.js'
+export { station, broadcastSong } from '../../src/radio/playlist.js'
+export { SR, channels } from '../../src/shared/stations.js'
+export { broadcastAt, broadcastHour, hourFrames } from '../../src/radio/broadcast.js'
+export { instruments } from '../../src/engine/instruments/acoustic.js'
+export { createRenderer } from '../../src/audio/renderer.js'

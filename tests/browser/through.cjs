@@ -1,6 +1,6 @@
 const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
-const { successor } = require('../../dist/test/engine.cjs')
+const { successor } = require('../../.cache/test/engine.cjs')
 ;(async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
   try {
