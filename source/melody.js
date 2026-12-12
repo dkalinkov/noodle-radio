@@ -1,4 +1,4 @@
-import trio from './trio.json'
+import trio from '../assets/models/trio.json'
 import { dice } from './song.js'
 
 // Plan a whole four-bar arc before assigning it to the player. A remembered

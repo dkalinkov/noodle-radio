@@ -25,3 +25,4 @@ __pycache__/
 
 /source/engine.cjs
 /.migration/
+/.cache/

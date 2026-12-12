@@ -6,17 +6,17 @@ from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, soundfile as sf
 from scipy import signal
-from download import download
+from tools.download import download
 
-folder = Path("articulations")
-folder.mkdir(exist_ok=True)
+folder = Path(".cache/articulations")
+folder.mkdir(parents=True, exist_ok=True)
 
 
 rev = "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e"
 vs = json.loads(
     download(
         "https://api.github.com/repos/sgossner/VCSL/git/trees/" + rev + "?recursive=1",
-        Path("vs.json"),
+        Path(".cache/vs.json"),
     ).read_text()
 )
 todo = {}
@@ -44,7 +44,7 @@ for file in vs["tree"]:
         todo[url] = ("rim", 0.53, int("v5" in name), False)
     if "Player_PedOff_00" in name and name.endswith(("0.wav", "1.wav")):
         todo[url] = ("pedal", 0.45, 0, False)
-for name, url in json.loads(Path("urls.json").read_text()).items():
+for name, url in json.loads(Path("tools/sampling/urls.json").read_text()).items():
     if "noise_muted" in name:
         todo[url] = ("ghost", 0.25, 0, False)
     if "fingering1" in name:
@@ -125,7 +125,7 @@ for url, (name, duration, layer, tuned) in todo.items():
     parts.extend([x, np.zeros(2000)])
     pos += len(x) + 2000
 print({k: len(v) for k, v in cues.items()})
-Path("touch.json").write_text(json.dumps(cues, separators=(",", ":")))
+Path("assets/samples/touch.json").write_text(json.dumps(cues, separators=(",", ":")))
 subprocess.run(
     [
         "ffmpeg",
@@ -144,7 +144,7 @@ subprocess.run(
         "libmp3lame",
         "-q:a",
         "2",
-        "touch.mp3",
+        "assets/samples/touch.mp3",
     ],
     input=np.concatenate(parts).astype("<f4").tobytes(),
     check=True,

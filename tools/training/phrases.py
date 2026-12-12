@@ -2,7 +2,7 @@
 
 import io
 import zipfile
-from download import trio_archive
+from tools.download import trio_archive
 
 import mido
 import numpy as np
@@ -77,4 +77,4 @@ if __name__ == "__main__":
                 print(i, len(rows), flush=True)
     data = np.asarray(rows, dtype=np.int16)
     print(data.shape, np.bincount(data[:, 9]), np.bincount(data[:, 10]))
-    np.save("phrases.npy", data)
+    np.save(".cache/phrases.npy", data)

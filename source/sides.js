@@ -1,6 +1,6 @@
 import * as Tonal from 'tonal'
-import records from './records.json'
-import drumming from './drumming.json'
+import records from '../assets/models/records.json'
+import drumming from '../assets/models/drumming.json'
 import { dice, songGroups, overlapFrames } from './song.js'
 import { SR } from './stations.js'
 import { harmony } from './harmony.js'

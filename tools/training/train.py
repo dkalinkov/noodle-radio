@@ -6,14 +6,14 @@ from pathlib import Path
 
 import numpy as np
 
-from phrases import collect
+from .phrases import collect
 
 rng = np.random.default_rng(92173)
 dim = 40
 offsets = np.cumsum([0] + [20, 13] * 4)
-records = json.loads(Path("records.json").read_text())
+records = json.loads(Path("assets/models/records.json").read_text())
 lessons = []
-for line in Path("studies.txt").read_text().splitlines():
+for line in Path("tools/training/studies.txt").read_text().splitlines():
     if line.startswith("["):
         lessons.append([])
     elif line and not line.startswith("#"):
@@ -28,7 +28,7 @@ for i, group in enumerate(records):
         notes = [tuple(map(int, token.split()[:2])) for token in line.split(",")]
         lessons[i + 3].extend(collect(notes))
 
-data = np.load("phrases.npy")
+data = np.load(".cache/phrases.npy")
 # Hold out entire performances before any fitting.
 train = data[data[:, 12] % 17 != 0]
 test = data[data[:, 12] % 17 == 0]
@@ -141,6 +141,6 @@ for i, study in enumerate(lessons):
         flush=True,
     )
     models.append(packed)
-Path("models.json").write_text(
+Path("assets/models/models.json").write_text(
     json.dumps(dict(width=dim, models=models), separators=(",", ":"))
 )

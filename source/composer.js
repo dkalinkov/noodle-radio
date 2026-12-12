@@ -1,5 +1,5 @@
 import * as Tonal from 'tonal'
-import records from './records.json'
+import records from '../assets/models/records.json'
 import { SR } from './stations.js'
 import { dice, songInfo, songGroups, overlapFrames } from './song.js'
 import { makeSide } from './sides.js'

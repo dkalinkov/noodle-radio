@@ -1,4 +1,4 @@
-import weights from './models.json'
+import weights from '../assets/models/models.json'
 import { dice } from './song.js'
 import { sketch } from './composer.js'
 

@@ -1,13 +1,13 @@
 """Rebuild keys.mp3 and the performance maps. Python 3, mido, numpy, scipy, soundfile, ffmpeg."""
 import csv, json, zipfile, subprocess, re
-from download import download
+from tools.download import download
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote
 import mido, soundfile as sf, numpy as np
 from scipy import signal
-folder=Path('assets')
-folder.mkdir(exist_ok=True)
+folder=Path('.cache/assets')
+folder.mkdir(parents=True, exist_ok=True)
 rev='8c3e581acda3594b553948ff0222d4f84a698376'
 repo='sfzinstruments/GregSullivan.E-Pianos'
 def pull(url,file,**options):
@@ -57,8 +57,8 @@ for p,(name,note,layer,corr) in sorted(clips.items()):
     a,b=round(f*.95*4),round(f*1.05*4)
     peak=(a+np.argmax(z[a:b]))/4
     print(name,note,layer,round(len(x)/R,1),round(gain,2),'cents',round(1200*np.log2(peak/f)),corr)
-Path('keys.json').write_text(json.dumps(cues,separators=(',',':')))
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(R),'-ac','1','-i','-','-c:a','libmp3lame','-q:a','2','keys.mp3'],input=np.concatenate(parts).astype('<f4').tobytes(),check=True)
+Path('assets/samples/keys.json').write_text(json.dumps(cues,separators=(',',':')))
+subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(R),'-ac','1','-i','-','-c:a','libmp3lame','-q:a','2','assets/samples/keys.mp3'],input=np.concatenate(parts).astype('<f4').tobytes(),check=True)
 archive=pull('https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip','groove.zip',
              digest='651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e')
 with zipfile.ZipFile(archive) as z:
@@ -82,5 +82,5 @@ with zipfile.ZipFile(archive) as z:
             bars.append(bar)
         maps[i]=bars
         lines.append(f'{path} (bars {start+1} to {start+count})')
-Path('drumming.json').write_text(json.dumps(maps,separators=(',',':')))
-Path('takes.txt').write_text('\n'.join(lines)+'\n')
+Path('assets/models/drumming.json').write_text(json.dumps(maps,separators=(',',':')))
+Path('assets/samples/takes.txt').write_text('\n'.join(lines)+'\n')

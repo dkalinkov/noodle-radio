@@ -9,6 +9,7 @@ from zipfile import is_zipfile
 
 def download(url, path, *, minimum=1, digest=None, timeout=60):
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
 
     def valid(file):
         if not file.is_file() or file.stat().st_size < minimum:
@@ -43,7 +44,7 @@ def download(url, path, *, minimum=1, digest=None, timeout=60):
 def trio_archive():
     return download(
         "https://github.com/HuwCheston/Jazz-Trio-Database/releases/download/v02/jazz-trio-database-v02.zip",
-        "trio.zip",
+        ".cache/trio.zip",
         digest="42c3df0700e0cd6e73231b9ed111283600750305e2e9cf451f80664d1ec90025",
         timeout=0,
     )

@@ -3,11 +3,11 @@ import json
 from pathlib import Path
 import zipfile
 
-from download import download
+from tools.download import download
 
-folder = Path("in")
-folder.mkdir(exist_ok=True)
-urls = json.loads(Path("urls.json").read_text())
+folder = Path(".cache/in")
+folder.mkdir(parents=True, exist_ok=True)
+urls = json.loads(Path("tools/sampling/urls.json").read_text())
 
 
 def fetch(name):
@@ -16,7 +16,7 @@ def fetch(name):
 
 for name, kit in [("jazz", "virtuosity-jazz"), ("perc", "virtuosity-percussion")]:
     url = f"https://audizer.com/sample-packs/{kit}-wav.zip"
-    with zipfile.ZipFile(download(url, name + ".zip", timeout=0)) as archive:
+    with zipfile.ZipFile(download(url, ".cache/" + name + ".zip", timeout=0)) as archive:
         for path in archive.namelist():
             if path.endswith(".wav"):
                 target = folder / Path(path).name.split(" - ")[-1]

@@ -34,7 +34,7 @@ def add(track,file,seconds,note=0,vel=0,correction=0,hi=50,lo=13500):
  pos+=len(x)+2000
 def pitch(t,octave):
  return int(t[-1])*12+octave+{'c':0,'d':2,'eb':3,'e':4,'f#':6,'gb':6,'g#':8,'a':9,'a#':10}[t[:-1].lower()]
-for p in sorted(Path('in').glob('*.wav')):
+for p in sorted(Path('.cache/in').glob('*.wav')):
  f=p.stem
  if f.startswith('vc-JHPiano'):
   n=pitch(f.split('_')[3],12)
@@ -69,5 +69,5 @@ for i in [1,2]:
 x=np.concatenate(parts)
 print('seconds',len(x)/SR,'takes',sum(map(len,cues.values())))
 print({k:len(v) for k,v in cues.items()})
-Path('cues.json').write_text(json.dumps(cues,separators=(',',':')))
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-q:a','2','notes.mp3'],input=x.astype('<f4').tobytes(),check=True)
+Path('assets/samples/cues.json').write_text(json.dumps(cues,separators=(',',':')))
+subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-q:a','2','assets/samples/notes.mp3'],input=x.astype('<f4').tobytes(),check=True)

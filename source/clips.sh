@@ -8,5 +8,5 @@ for i in 3 4 5; do
 done
 ffmpeg -v error -y -i 3.wav -i 4.wav -i 5.wav -filter_complex "[0:a][1:a][2:a]concat=n=3:v=0:a=1" \
   -codec:a libmp3lame -b:a 192k -metadata title="Lo-fi • Vaporwave • Techno Funk" -metadata album="Noodle Radio" \
-  -metadata comment="$(cat credits.txt takes.txt vendor/jtd.LICENSE)" "Three-voices.mp3"
+  -metadata comment="$(cat ../assets/samples/{credits,takes}.txt ../assets/licenses/jtd.LICENSE)" "Three-voices.mp3"
 ffmpeg -hide_banner -nostats -i "Three-voices.mp3" -af ebur128=peak=true -f null - 2>&1 |tail -15

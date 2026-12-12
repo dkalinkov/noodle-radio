@@ -1,7 +1,7 @@
 """Fit aggregate distributions from JTD v0.2. Requires numpy, mido, Python 3."""
 
 import io, json, zipfile
-from download import trio_archive
+from tools.download import trio_archive
 from pathlib import Path
 import numpy as np
 import mido
@@ -116,4 +116,4 @@ print(
     result["art"][1],
     flush=True,
 )
-Path("trio.json").write_text(json.dumps(result, separators=(",", ":")))
+Path("assets/models/trio.json").write_text(json.dumps(result, separators=(",", ":")))

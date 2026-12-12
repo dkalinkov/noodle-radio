@@ -53,11 +53,11 @@ const fontLicenses = fs.readdirSync('../assets/fonts')
   .map((name) => read('../assets/fonts/' + name))
 
 const data = {
-  takes: fs.readFileSync('notes.mp3').toString('base64'),
-  keys: fs.readFileSync('keys.mp3').toString('base64'),
-  touch: fs.readFileSync('touch.mp3').toString('base64'),
-  'session-credits': [read('credits.txt'), read('takes.txt'), read('vendor/jtd.LICENSE')].join('\n'),
-  'tonal-license': read('vendor/tonal.LICENSE'),
+  takes: fs.readFileSync('../assets/samples/notes.mp3').toString('base64'),
+  keys: fs.readFileSync('../assets/samples/keys.mp3').toString('base64'),
+  touch: fs.readFileSync('../assets/samples/touch.mp3').toString('base64'),
+  'session-credits': [read('../assets/samples/credits.txt'), read('../assets/samples/takes.txt'), read('../assets/licenses/jtd.LICENSE')].join('\n'),
+  'tonal-license': read('../assets/licenses/tonal.LICENSE'),
   'font-licenses': fontLicenses.join('\n'),
   synthesis: bundle('worker.js'),
 }

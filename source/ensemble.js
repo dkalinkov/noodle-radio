@@ -1,4 +1,4 @@
-import trio from './trio.json'
+import trio from '../assets/models/trio.json'
 import { dice } from './song.js'
 
 // Take one joint bass/piano draw per beat. On the newer stations, interpolate
