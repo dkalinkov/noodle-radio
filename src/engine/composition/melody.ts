@@ -1,9 +1,11 @@
+import type { Theme } from '../score.js'
+import type { Identity } from '../../shared/music.js'
 import trio from '../../../assets/models/trio.json'
 import { dice } from '../../shared/song.js'
 
 // Plan a whole four-bar arc before assigning it to the player. A remembered
 // rhythm makes the reprise recognizable even when the harmony moves.
-export function themes(meta, originals) {
+export function themes(meta: Identity, originals: Theme[][]) {
   const rng = dice(meta.seed ^ 0x261ae22)
   const { pick, random } = rng
   const club = meta.channel === 5,
@@ -11,8 +13,8 @@ export function themes(meta, originals) {
   const bend = pick([-1, 1, 1, 1])
   const lift = pick([-3, -2, 0, 1, 2, 4])
   const center = club ? 66 : 71
-  function write(score, partner, alt) {
-    const bars = score.map((b) => ({ ...b, phrase: [] }))
+  function write(score: Theme[], partner: Theme[], alt: boolean) {
+    const bars: Theme[] = score.map((b) => ({ ...b, phrase: [] }))
     const events = []
     const change = pick([0, 1, 2])
     const shift = pick([-1, -1, 1, 2])
@@ -46,7 +48,7 @@ export function themes(meta, originals) {
     const shape = alt ? 1 : bend
     const tonic = center + lift + (alt ? -1 : 0)
     const head = pick([-3, 0, 2, 4])
-    let paths = [{ cost: 0, pitches: [] }]
+    let paths: { cost: number, pitches: number[] }[] = [{ cost: 0, pitches: [] }]
     for (const [j, ev] of events.entries()) {
       const b = score[ev.i]
       const target = tonic + shape * (ev.p - start) * 0.68 + head * (1 - j / events.length)
@@ -64,11 +66,11 @@ export function themes(meta, originals) {
         const taste = -Math.log(-Math.log(0.0001 + 0.9998 * random())) * 0.64
         for (const path of paths) {
           const seq = path.pitches
-          const prev = seq.at(-1),
+          const prev = seq[seq.length - 1],
             d = n - prev
           if (j && Math.abs(d) > 9) continue
-          const a = prev - seq.at(-2),
-            c = seq.at(-2) - seq.at(-3)
+          const a = prev - seq[seq.length - 2],
+            c = seq[seq.length - 2] - seq[seq.length - 3]
           if (j >= 2 && Math.abs(d) > 5 && Math.abs(a) > 4) continue
           const learned = j >= 3 ? trio.cost[c + 9][a + 9][d + 9] / 16 : 0
           let cost = path.cost + penalty - taste + learned * (club ? 0.28 : 0.47)

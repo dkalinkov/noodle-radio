@@ -1,3 +1,5 @@
+import type { Bar, Phrase, Song } from '../score.js'
+import type { StationId } from '../../shared/music.js'
 import weights from '../../../assets/models/models.json'
 import { dice } from '../../shared/song.js'
 import { sketch } from './composer.js'
@@ -5,17 +7,23 @@ import { sketch } from './composer.js'
 // One 40-unit network per station. The first head predicts the next onset.
 // After we choose a gap, the second predicts the interval to sing over it.
 // Only the active network is unpacked, once, in the generation worker.
-let loadedModel
-function network(channel) {
+interface Network {
+  channel: StationId
+  predict(history: Uint8Array, step: number): Float32Array
+  intervals(gap: number): Float32Array
+}
+let loadedModel: Network | undefined
+function network(channel: StationId): Network {
   if (loadedModel?.channel === channel) return loadedModel
-  const [E, T, G, P] = weights.models[channel].map(([scale, bytes]) =>
-    Float32Array.from(atob(bytes), (x) => ((x.charCodeAt(0) << 24) >> 24) * scale),
-  )
+  const [E, T, G, P] = weights.models[channel].map(([scale, bytes]) => {
+    if (typeof scale !== 'number' || typeof bytes !== 'string') throw Error('Invalid network weights')
+    return Float32Array.from(atob(bytes), (x) => ((x.charCodeAt(0) << 24) >> 24) * scale)
+  })
   const n = weights.width,
     h = new Float32Array(n)
   const timing = new Float32Array(12),
     pitch = new Float32Array(19)
-  function predict(history, step) {
+  function predict(history: Uint8Array, step: number) {
     h.set(E.subarray((132 + step) * n, (133 + step) * n))
     for (let k = 0; k < 4; k++) {
       const row = k * 33
@@ -30,7 +38,7 @@ function network(channel) {
     }
     return timing
   }
-  function intervals(gap) {
+  function intervals(gap: number) {
     pitch.fill(0)
     const offset = (Math.min(12, gap) - 1) * n
     for (let i = 0; i < n; i++) {
@@ -44,22 +52,22 @@ function network(channel) {
 
 // Gumbel-max sampling from logits. Keep the RNG completely separate from
 // instrument selection, timing and dynamics so playback can be reproduced.
-function auditionPhrase(guide, channel, net, random, locked) {
+function auditionPhrase(guide: Bar[], channel: StationId, net: Network, random: () => number, locked: (Phrase | null)[] | null) {
   const funk = channel === 1 || channel === 5
   const jazz = channel === 2
   const low = channel === 5 ? 56 : channel >= 3 ? 59 : 60
   const high = channel === 5 ? 77 : channel === 1 ? 80 : 81
   const history = new Uint8Array(8)
   const noise = () => -Math.log(-Math.log(0.00001 + 0.99998 * random()))
-  let previous, time, anchor
+  let previous: number | undefined, time: number, anchor: number | undefined
   return guide.map((bar, i) => {
-    const line = []
+    const line: Phrase = []
     for (const [k, [step, note, length]] of bar.phrase.entries()) {
       const at = i * 16 + step
       const known = locked?.[i]?.[k]
       let t = known ? known[0] + 16 * i : at
       let p = known?.[1] ?? note
-      const end = ((known ? locked[i] : bar.phrase)[k + 1]?.[0] ?? 16) + 16 * i
+      const end = ((known ? locked![i]! : bar.phrase)[k + 1]?.[0] ?? 16) + 16 * i
       if (previous !== undefined && t - time <= 16) {
         const onsets = net.predict(history, time % 16)
         // Keep the main rhythmic landmarks. Move inner attacks within the
@@ -98,7 +106,7 @@ function auditionPhrase(guide, channel, net, random, locked) {
               Math.abs(q - note) * (bar.solo ? 0.17 : 0.32) -
               Math.max(0, Math.abs(jump) - 5) * 0.49 -
               (jump === 0 ? (history[0] === 10 ? 3 : funk ? 0.21 : 0.92) : 0) -
-              (i === 2 && k === 0 ? Math.abs(q - anchor) * 0.18 : 0)
+              (i === 2 && k === 0 ? Math.abs(q - anchor!) * 0.18 : 0)
             if (value > best) {
               p = q
               best = value
@@ -114,7 +122,7 @@ function auditionPhrase(guide, channel, net, random, locked) {
         }
       } else history.fill(0)
       if (line.length) {
-        const last = line.at(-1)
+        const last = line.at(-1)!
         last[2] = Math.min(last[2], (t % 16) - last[0])
       }
       line.push([t % 16, p, Math.min(known?.[2] ?? length, end - t)])
@@ -129,7 +137,7 @@ function auditionPhrase(guide, channel, net, random, locked) {
 // Judge the complete four bars, including the seam with the previous phrase.
 // Prefer a singable contour, an answer to the opening figure and a landing
 // note. A short approach must actually resolve after all pitches are known.
-function review(take, guide, prior, channel) {
+function review(take: Phrase[], guide: Bar[], prior: number | undefined, channel: StationId) {
   const funk = channel === 1 || channel === 5
   let cost = 0,
     last = prior,
@@ -182,15 +190,15 @@ function review(take, guide, prior, channel) {
   return cost
 }
 
-function direct(song) {
+function direct(song: Song) {
   const {
     bars,
     meta: { seed, channel },
   } = song
   const random = dice(seed ^ 0xad082bda).random
   const net = network(channel),
-    memory = new Map()
-  let prior
+    memory = new Map<string, Phrase[]>()
+  let prior: number | undefined
   for (let base = 0; base < bars.length; base += 4) {
     const guide = bars.slice(base, base + 4)
     const first = guide[0]
@@ -229,11 +237,11 @@ function direct(song) {
       const b = guide[i]
       b.phrase = line
       b.expression = (channel === 1 || channel === 5 ? [0.99, 0.96, 1.05, 0.98] : [0.96, 1.035, 1.1, 0.9])[i]
-      if (line.length) prior = line.at(-1)[1]
+      if (line.length) prior = line.at(-1)![1]
     }
   }
   return song
 }
-export function makeSong(channel, seed) {
+export function makeSong(channel: StationId, seed: number) {
   return direct(sketch(channel, seed))
 }

@@ -1,3 +1,6 @@
+import type { Song, Harmony, Phrase, AcousticBar, Theme, Voice } from '../score.js'
+import type { StationId, Identity } from '../../shared/music.js'
+import type { PickOne } from '../../shared/song.js'
 import * as Tonal from 'tonal'
 import records from '../../../assets/models/records.json'
 import { SR } from '../../shared/stations.js'
@@ -5,7 +8,7 @@ import { dice, songInfo, songGroups, overlapFrames } from '../../shared/song.js'
 import { makeSide } from '../stations/sides.js'
 import { harmony } from './harmony.js'
 
-export function identity(channel, seed) {
+export function identity(channel: StationId, seed: number): Identity {
   const draws = dice(seed)
   const info = songInfo(channel, seed, draws)
   const openings = channel < 3 ? charts[channel].verse.length : records[channel - 3].length
@@ -13,7 +16,7 @@ export function identity(channel, seed) {
 }
 // Both the automatic advance and Skip choose the same successor.
 // Keep adjacent songs apart in tempo, tonic, title and rhythm section.
-export function successor(meta) {
+export function successor(meta: Identity) {
   const { random } = dice(meta.seed ^ 0xad7182a3)
   for (;;) {
     const seed = Math.floor(random() * 4294967296)
@@ -116,7 +119,7 @@ export const charts = [
     tag: ['IIm9 V7b9 Imaj9', 'IIm9 V13 I6', 'IVm9 bVII13 Imaj9', 'IIm9 bII13 Imaj9'],
   },
 ]
-function harmonicPlan(channel, meta, pick) {
+function harmonicPlan(channel: StationId, meta: Identity, pick: PickOne) {
   const set = charts[channel]
   const start = set.verse[meta.opening]
   const hook = pick(set.hook.filter((x) => x !== start))
@@ -134,7 +137,7 @@ function harmonicPlan(channel, meta, pick) {
     outro: resolve + ' ' + tag,
   }
 }
-function formFor(channel, tempo, pick) {
+function formFor(channel: StationId, tempo: number, pick: PickOne) {
   const length = songGroups(channel, tempo, pick) - 1
   const form = pick([
     ['verse', 'chorus', 'verse'],
@@ -189,7 +192,7 @@ const attacks = [
     [0, 2, 6, 12],
   ],
 ]
-function motif(channel, pick, random) {
+function motif(channel: StationId, pick: PickOne, random: () => number) {
   const { RhythmPattern, Pattern } = Tonal
   const grid = channel === 2 ? 8 : 16
   const phrase = () => {
@@ -217,7 +220,7 @@ function motif(channel, pick, random) {
   const pattern = Pattern.arpeggio(pick(['up-down', 'down-up', 'thumb-up', 'converge', 'diverge']), 4)
   return { call, answer, middle, pattern, register: pick([68, 69, 71, 72, 73]), direction: pick([-1, 1]) }
 }
-function melodyFor(channel, harmonies, idea, pick, random, solo = false) {
+function melodyFor(channel: StationId, harmonies: Harmony[], idea: ReturnType<typeof motif>, pick: PickOne, random: () => number, solo = false) {
   const center = idea.register,
     low = 60,
     high = channel === 1 ? 80 : 81
@@ -229,8 +232,8 @@ function melodyFor(channel, harmonies, idea, pick, random, solo = false) {
     let hits = phrase.times.slice()
     if (reply && hits.length > 3) hits.pop()
     if (rest) hits = hits.filter((s) => s < 10).slice(0, channel === 1 ? 3 : 2)
-    if (solo && !rest && hits.at(-1) < 12) hits.push(12, 14)
-    const line = []
+    if (solo && !rest && hits.at(-1)! < 12) hits.push(12, 14)
+    const line: Phrase = []
     const color = h.tones.filter((n) => n !== (h.home + 1) % 12)
     const upper = [...new Set([...color, ...h.chord.map((n) => n % 12)])]
     const mode = h.third === 3 ? 'minor pentatonic' : 'major pentatonic'
@@ -276,7 +279,7 @@ function melodyFor(channel, harmonies, idea, pick, random, solo = false) {
     return line
   })
 }
-export function sketch(channel, seed) {
+export function sketch(channel: StationId, seed: number): Song {
   const meta = identity(channel, seed)
   if (channel >= 3) return makeSide(meta)
   const { pick, random } = dice(seed ^ 0xf97aedb1)
@@ -286,7 +289,7 @@ export function sketch(channel, seed) {
   const form = formFor(channel, tempo, pick)
   const map = harmonicPlan(channel, meta, pick)
   const head = motif(channel, pick, random)
-  const books = {}
+  const books: Record<string,Theme[]> = {}
   for (const [section, symbols] of Object.entries(map)) {
     const changes = harmony(key, symbols)
     const idea =
@@ -294,19 +297,19 @@ export function sketch(channel, seed) {
     const phrase = melodyFor(channel, changes, idea, pick, random, section === 'solo')
     books[section] = changes.map((chord, i) => ({ ...chord, phrase: phrase[i] }))
   }
-  const leads = jazz
+  const leads: Voice[] = jazz
     ? ['piano', 'piano', 'tenor', 'piano']
     : funk
       ? ['tenor', 'guitar', 'piano', 'tenor']
       : ['piano', 'guitar', 'piano', 'tenor']
-  const front = jazz
+  const front: Voice = jazz
     ? 'piano'
     : funk
       ? pick(['tenor', 'tenor', 'guitar'])
       : pick(['piano', 'guitar', 'piano'])
   const second = jazz && groove % 2 === 0 ? 'piano' : pick(leads.filter((x) => x !== front))
-  const visits = {},
-    bars = []
+  const visits: Record<string,number> = {},
+    bars: AcousticBar[] = []
   for (const [sectionIndex, name] of form.entries()) {
     const repeat = visits[name] || 0
     visits[name] = repeat + 1
@@ -369,7 +372,7 @@ export function sketch(channel, seed) {
     }
   }
   const fade = overlapFrames(channel, tempo)
-  meta.duration = (bars.reduce((sum, b) => sum + b.frames, 0) - fade) / SR
+  const duration = (bars.reduce((sum, b) => sum + b.frames, 0) - fade) / SR
   const feel = (jazz ? [0.76, 1.12, 0.93, 1.24] : [0.67, 1.16, 0.94, 1.36])[groove]
-  return { meta, bars, form, feel, fade, front }
+  return { meta: { ...meta, duration }, bars, form, feel, fade, front }
 }

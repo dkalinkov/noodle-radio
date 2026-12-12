@@ -1,3 +1,5 @@
+import type { ProducedScore, ProducedBar, Theme, Voice } from '../score.js'
+import type { Identity } from '../../shared/music.js'
 import * as Tonal from 'tonal'
 import records from '../../../assets/models/records.json'
 import drumming from '../../../assets/models/drumming.json'
@@ -13,7 +15,7 @@ const performers = [
   [4, 877, 3, 6],
   [13, 490, 1080, 40],
 ]
-export function makeSide(meta) {
+export function makeSide(meta: Identity): ProducedScore {
   const { random, pick } = dice(meta.seed ^ 0xb2ea84)
   const { channel, tempo, key, opening, groove } = meta
   const side = channel - 3,
@@ -21,11 +23,11 @@ export function makeSide(meta) {
     slow = side === 1,
     crate = records[side]
   // A & B must belong to the same mode so the sampled phrases sit together.
-  const minor = (x) => /^(Im9|bVImaj9)/.test(x[0])
+  const minor = (x: string[]) => /^(Im9|bVImaj9)/.test(x[0])
   const A = crate[opening],
     B = pick(crate.filter((x) => x !== A && (fast || minor(x) === minor(A))))
-  const transpose = ((Tonal.Note.chroma(key) + 5) % 12) - 5
-  function band([chart, line]) {
+  const transpose = ((Tonal.Note.chroma(key)! + 5) % 12) - 5
+  function band([chart, line]: string[]): Theme[] {
     const notes = line.split(',').map((s) => s.trim().split(' ').map(Number))
     return harmony(key, chart).map((changes, i) => ({
       ...changes,
@@ -48,14 +50,14 @@ export function makeSide(meta) {
   if (fast && form.at(-1) === 'build') form[form.length - 1] = 'groove'
   if (!fast && form.at(-1) === 'break') form[form.length - 1] = 'bridge'
   form.push(fast ? 'build' : 'break', fast ? 'drop' : 'hook', 'outro')
-  const main = slow ? 'pianet' : fast ? 'wurli' : pick(['pianet', 'wurli', 'piano'])
-  const leadChoice = fast
+  const main: Voice = slow ? 'pianet' : fast ? 'wurli' : pick(['pianet', 'wurli', 'piano'])
+  const leadChoice: Voice = fast
     ? pick(['guitar', 'wurli', 'clav'])
     : slow
       ? pick(['tenor', 'pianet', 'guitar'])
       : pick(['guitar', 'piano', 'wurli'])
   const lead = !fast && (leadChoice === main || (!slow && meta.seed % 4 === 0)) ? 'vibes' : leadChoice
-  const bars = []
+  const bars: ProducedBar[] = []
   let frames = 0
   for (const [section, name] of form.entries()) {
     for (let i = 0; i < 8; i++) {
@@ -111,10 +113,11 @@ export function makeSide(meta) {
     }
   }
   const fade = overlapFrames(channel, tempo)
-  meta.duration = (frames - fade) / SR
-  const drums = drumming[performers[side][groove]]
+  const duration = (frames - fade) / SR
+  const patterns: Record<number, number[][][]> = drumming
+  const drums = patterns[performers[side][groove]]
   return {
-    meta,
+    meta: { ...meta, duration },
     bars,
     form,
     fade,
