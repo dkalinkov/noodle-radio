@@ -1,0 +1,43 @@
+// Retain exactly one compact bank across station changes. The UI transfers
+// each decoded mono buffer once, then drops its reference.
+const bank = {}
+let compose,
+  current,
+  expensive = 0,
+  healthy = 0,
+  conserve = false
+const quality = { light: false }
+onmessage = ({ data }) => {
+  if (data.bank) {
+    const raw = data.samples
+    const compact = new Int16Array(raw.length)
+    for (let i = 0; i < raw.length; i++)
+      compact[i] = Math.round(Math.min(32767, Math.max(-32768, raw[i] * 32768)))
+    bank[data.bank] = compact
+    return
+  }
+  if (data.ch !== undefined) {
+    const seed = data.skip ? successor(data.skip) : data.seed
+    compose = station(data.ch, seed, bank, quality)
+    current = data.id
+  }
+  if (current !== data.id || !compose) return
+  quality.light = conserve || !!data.low
+  const started = performance.now()
+  const block = compose()
+  const elapsed = performance.now() - started
+  // Compare wall time with playable audio. Ignore ordinary startup costs.
+  // Two slow bars or one severe stall enable savings. Use a much slower
+  // recovery so the player doesn't flutter between settings under load.
+  const fraction = (elapsed * SR) / (1000 * block.left.length)
+  if (!data.low) {
+    expensive = fraction > 0.055 && !block.track ? expensive + 1 : 0
+    healthy = fraction < 0.022 ? healthy + 1 : 0
+    if (fraction > 0.16 || expensive >= 2) conserve = true
+    else if (healthy >= 16) conserve = false
+  }
+  block.id = current
+  block.light = quality.light
+  block.ms = elapsed
+  postMessage(block, [block.left.buffer, block.right.buffer])
+}

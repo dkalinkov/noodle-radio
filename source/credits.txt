@@ -1,0 +1,41 @@
+NOODLE RADIO  /  THE SESSION
+Original scores, arrangements and live sequencing. The acoustic kit, strings, shaker, bass, piano and sax listed in this section are CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Steinway B grand piano and damper releases, upright pedal sounds, tenor saxophone, vibraphone, hi-hat, snare and shaker
+Versilian Community Sample Library by Versilian Studios
+https://versilian-studios.com/vcsl/
+https://github.com/sgossner/VCSL
+
+Electric guitar, electric bass, pizzicato double bass and brushes
+Karoryfer Samples, Emilyguitar, Swagbass, Meatbass and Swirly Drums
+https://shop.karoryfer.com/pages/free-samples
+
+Acoustic kit and congas
+Virtuosity Drums by Versilian Studios, performed by Austin McMahon
+https://versilian-studios.com/virtuosity-drums/
+Natural mix via the Audizer Virtuosity Jazz and Percussion kits
+https://audizer.com/free-drum-kits/acoustic/
+
+Selected takes are trimmed, filtered, mixed down to mono, level-matched and encoded for offline playback. The embedded MP3 stores isolated notes and drum hits. All music is assembled locally.
+
+ELECTRIC PIANOS  /  CC BY 3.0
+Wurlitzer EP200 and Pianet T by Greg Sullivan (http://www.sullivang.net/). SFZ mapping by kinwie.
+https://github.com/sfzinstruments/GregSullivan.E-Pianos
+https://creativecommons.org/licenses/by/3.0/
+Selected notes were trimmed, filtered, normalized, mixed to mono and compressed. The radio repitches and layers them with other instruments.
+
+DRUM PERFORMANCE DATA  /  CC BY 4.0
+Groove MIDI Dataset v1.0.0 by Google LLC. Learning to Groove with Inverse Sequence Transformations, Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman (2019).
+https://magenta.withgoogle.com/datasets/groove
+https://creativecommons.org/licenses/by/4.0/
+Selected excerpts were converted to relative timing, mapped onto a new kit, retimed, edited and layered with additional percussion. The player uses MIDI performance data. All drum sounds come from the samples credited above or local synthesis.
+
+PERFORMANCE MODEL  /  MIT
+Fitted using public note and beat annotations from Jazz Trio Database v0.2.
+Huw Cheston, Joshua L. Schlichting, Ian Cross and Peter M. C. Harrison (2024). Jazz Trio Database, Transactions of the International Society for Music Information Retrieval.
+https://doi.org/10.5334/tismir.186
+https://github.com/HuwCheston/Jazz-Trio-Database
+The player includes performance statistics and six small neural networks trained on note timing and pitch intervals. Original station studies guide each network. No songs or recordings from the database are packaged.
+
+Groove MIDI performances and measures

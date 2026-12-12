@@ -1,0 +1,122 @@
+# Noodle Radio
+
+The playable demo lives one directory up. A refresh loads the current HTML. The static launcher serves only the player and its listening sample. No client requests are needed for instruments or artwork.
+
+## Sound and power
+
+Open the info button next to the Tokyo clock and select **Low power** to reduce instrument layers, chorus modulation and movement. The setting is saved in this browser when local storage is available. Use `?power=low` or `?power=auto` for a single visit. A change to the sound takes effect as the next bars are generated. Existing audio can play for up to about ten seconds first.
+
+The default mode watches the time taken to make each bar. Two ordinary bars above 5.5% of their playing time or one bar above 16% enable the lighter mix. Automatic recovery requires 16 consecutive bars below 2.2%. Devices reporting two or fewer logical processors or at most 2 GiB of RAM start and remain in the lighter mode. These thresholds guide the renderer. They do not cap CPU or measure battery use.
+
+Both modes use the same neural composition, harmony, rhythm and duration for a given seed. Low power keeps the main instrument takes and the modelled clavinet. It drops some additional resonances, halves the number of vaporwave pad voices, fades the modulated chorus and slows the spectrum display. Replay on a fixed mode reproduces the performance. Adaptive changes can affect the timbre during playback.
+
+## Editing the music
+
+Use Node from this directory. The mockup directory contains the art, fonts, licenses and template. Install test dependencies with `npm ci` at the project root. The instrument banks are already built. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the Tokyo clock for the musicians, sources and licenses.
+
+- stations.js defines the station names and tempo ranges.
+- composer.js builds one score per seed using Tonal. See [the library comparison](LIBRARIES.md).
+- sides.js holds the written hooks and arrangements for Lo-fi, Vaporwave and Techno Funk. Each song pairs two themes, changes key, and chooses a new groove, arrangement and instrument mix from the seed. Lo-fi opens by default.
+- melody.js generates a theme, answer, bridge variation and reprise over the harmony. The beam search weighs chord tones, contours and learned probabilities for note intervals.
+- director.js uses the active station’s network from models.json to propose pitches and onset times. It scores up to six alternatives for each four-bar phrase before rendering. It can recall a previous hook, write a new answer or leave a sparse arrangement intact.
+- acoustic.js uses a fractional-delay string model for the clavinet, guitar and bass. A separate set of decaying resonances adds hammer attack and sustain to keys and vibraphone.
+- ensemble.js chooses the timing of the bass and keys together, using the drummer as a reference. It models touch for a four-note chord and how much of each note to hold.
+- production.js layers sampled instruments, hand-played drum patterns from drumming.json and synthesized voices on three stereo buses. Each renderer keeps its tape, delay, room and filter state across buffers.
+- radio.js plays the score with real instrument samples, room effects and an overlapped ending. The last chord of a song rings into the next intro.
+- worker.js returns one bar per request. Metadata for the first block of a song includes its seed and precise playback duration.
+- player.js transfers the three decoded banks to a single worker. It keeps at most one render request in flight and schedules up to six seconds plus one more bar in Web Audio. Pause stops refills. An already requested bar can finish. Rendering resumes on demand.
+- pack.cjs produces the standalone HTML in this directory.
+- check.cjs exercises the offline player using Playwright and local Chromium.
+
+```bash
+node pack.cjs
+node validate.cjs 400
+node check.cjs
+node links.cjs
+node pressure.cjs
+node through.cjs 8
+```
+
+The last test plays the first song and checks that the audio and title advance together. Its optional speed argument accelerates Web Audio playback for testing. Omit it for normal speed.
+
+Select the station at the top. The forward button skips to a fresh song on that station. The circular arrow plays the current composition again from its original seed.
+
+Open the app with ?station=lofi&seed=23 to play Rain Notes. Other station names in URLs are vaporwave, techno, sunset, market and train. Omitting the seed starts a fresh song.
+
+## Listening comparison
+
+Run `node audition.cjs` after building the HTML. This opens two offline Chromium pages and captures the worker output before playback. The previous version defaults to ../previous/ensemble/Noodle-Radio.html and can be overridden with the first argument. The resulting Noodle-Radio.mp3 plays 12 seconds per take, old first, across Lo-fi, Vaporwave and Techno Funk. Each pair uses the same seed and section. FFmpeg matches loudness and adds short fades at the edges.
+
+## Rendering a separate sampler of just the new music
+
+```bash
+ffmpeg -v error -y -i notes.mp3 -f f32le notes.bin
+ffmpeg -v error -y -i keys.mp3 -f f32le keys.bin
+ffmpeg -v error -y -i touch.mp3 -f f32le touch.bin
+node render.cjs full | tee logs.txt
+node boundary.cjs
+bash clips.sh
+```
+
+The full render writes two complete songs and the start of a third for each station. Three-voices.mp3 takes 25 seconds each from Rain Notes (Lo-fi at 0:00), Crystal Suite (Vaporwave at 0:25) and Turbo Hook (Techno Funk at 0:50). Each excerpt starts at the first verse. The audio credits are included in the MP3 comment. The browser independently generates each performance.
+
+For a faster check, `node render.cjs 2 421` renders only two bars per station using seed 421. These files are separate from the sampler inputs.
+
+## Updating the local demo
+
+After checking the outputs, copy the new version into the serving directory.
+
+```bash
+for file in Noodle-Radio.html Noodle-Radio.mp3
+do
+  cp "$file" "../$file.new" && mv "../$file.new" "../$file"
+done
+```
+
+## Rebuilding the instrument bank
+
+Only needed when changing the recordings. Requires Python 3, NumPy, SciPy, SoundFile, curl and FFmpeg. See credits.txt and urls.json for sources. The downloads are several hundred MB. Run the following in this directory, then regenerate the HTML and sampler.
+
+```bash
+python fetch.py
+python prepare.py
+python prepare-sides.py
+python prepare-touch.py
+```
+
+The prepare-sides.py step also requires mido. It fetches a pinned version of the electric piano samples and the Groove MIDI Dataset, then regenerates keys.mp3, keys.json, takes.txt and drumming.json. The prepare-touch.py step builds the articulation samples. Both of these scripts also run independently.
+
+## Rebuilding the performance model
+
+Run `python learn.py` with NumPy and mido. This downloads the public Jazz Trio Database v0.2 annotations, verifies the archive digest and fits trio.json. The HTML embeds these statistics. It needs no external model files or server during playback.
+
+## Training the station networks
+
+The player already contains all the weights. To recreate them, run the following after `learn.py` has downloaded trio.zip. Python needs NumPy and mido. The training script reads the sketches in sides.js via Node and the additional melodies in studies.txt. See [training notes](LIBRARIES.md) for what the data represents.
+
+```bash
+python phrases.py
+OPENBLAS_NUM_THREADS=1 python train.py
+node pack.cjs
+```
+
+## Resource checks
+
+- `node speed.cjs` generates about two minutes per station offline in Chromium and measures elapsed time per second of audio. Add `Noodle-Radio.html 115 low` for the low-power path.
+- `node measure.cjs 24` profiles real-time playback of Crystal Suite on Linux, first using the archived player and then both new modes. Each trial starts an isolated Chromium instance with GPU acceleration disabled. The script samples renderer proportional set size and sums CPU time across the browser’s processes. A reading of 100% is one logical core. Pass `skip` as the second argument to omit the archive.
+- `node pressure.cjs` checks touch input, the saved power preference, pause during startup, dozens of station changes, bounded scheduling and continuity under Chromium CPU throttling.
+- `node recovery.cjs` requires the three .bin files from the sampler instructions. It tests the worker using simulated render times, checks pitch for isolated physical models, and checks deterministic replay after recovery.
+
+## Local test results
+
+This build was tested offline on an Intel Core Ultra 7 255H using Chromium 159.0.8154.58 with GPU acceleration disabled. For the 24-second playback test, the song was Crystal Suite, seed 30. The page was visible and the volume was set to 72%. CPU is summed across Chromium processes and expressed as a percentage of one logical core. Memory is the mean proportional set size of the renderer processes during playback. These measurements vary with browser memory reclamation and scheduling.
+
+| Playback | CPU | Renderer memory | Click to track display |
+| --- | ---: | ---: | ---: |
+| Previous build | 12.71% | 419 MiB | 815 ms |
+| Automatic, full sound | 9.43% | 225 MiB | 731 ms |
+| Low power | 3.93% | 196 MiB | 809 ms |
+
+A separate offline generation test produced 694.2 seconds across the six stations. Full mode took 7.29 ms of elapsed worker round-trip time per second of music, averaged across those tracks, excluding initial instrument decoding. The compact decoded bank occupies 35.84 MiB. The rest of the renderer footprint includes the page, graphics, buffers, browser allocations and temporary data.
+
+The structural checks covered 400 scores per station. The audio checks covered 12 handoffs, accelerated continuous playback and simulated recovery from slow generation. Touch and throttling tests used desktop Chromium emulation. Device thermals and battery life on physical phones are unmeasured.

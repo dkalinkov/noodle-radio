@@ -1,0 +1,72 @@
+@font-face {
+  font-family: DM;
+  src: url(fonts/dm-sans-normal.woff2);
+  font-weight: 100 1000;
+}
+@font-face {
+  font-family: Archivo;
+  src: url(fonts/archivo-normal.woff2);
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+}
+@font-face {
+  font-family: Archivo;
+  src: url(fonts/archivo-italic.woff2);
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: italic;
+}
+@font-face {
+  font-family: Space;
+  src: url(fonts/space-mono-normal.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+h1,
+h2,
+p,
+figure,
+ul {
+  margin: 0;
+  padding: 0;
+}
+body {
+  width: 1440px;
+  height: 900px;
+  position: relative;
+  overflow: hidden;
+  font:
+    500 16px/1.2 DM,
+    sans-serif;
+}
+svg,
+img {
+  display: block;
+}
+.flex,
+nav,
+header,
+footer {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  position: absolute;
+  justify-content: space-between;
+}
+.abs {
+  position: absolute;
+}
+.center {
+  display: grid;
+  place-items: center;
+}
+.circle {
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+}

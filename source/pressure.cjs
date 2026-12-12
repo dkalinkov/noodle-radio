@@ -1,0 +1,85 @@
+const { chromium } = require('playwright-core')
+const assert = require('node:assert/strict')
+const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
+;(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+  try {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    await p.context().setOffline(true)
+    const errors = []
+    p.setDefaultTimeout(9000)
+    p.on('pageerror', (err) => errors.push(err.message))
+    await p.addInitScript(() => {
+      window.test = { jobs: 0, backlog: 0, max: 0, sent: 0, banks: 0, peak: 0, lost: 0 }
+      const Base = window.Worker
+      window.Worker = class extends Base {
+        constructor(...a) {
+          super(...a)
+          test.jobs++
+          this.addEventListener('message', ({ data }) => {
+            test.backlog--
+            if (data.id === generation && loaded && ahead < ctx.currentTime + 0.03) test.lost++
+            test.peak = Math.max(test.peak, Math.max(0, ahead - ctx.currentTime) + data.left.length / SR)
+          })
+        }
+        postMessage(data, transfer) {
+          if (data.bank) test.banks++
+          else {
+            test.sent++
+            test.max = Math.max(test.max, ++test.backlog)
+          }
+          super.postMessage(data, transfer)
+        }
+      }
+    })
+    await p.goto(url + '?station=vaporwave&seed=30')
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390)
+    await p.tap('.control')
+    await p.waitForFunction(() => loaded && now && !busy)
+    await p.tap('#info')
+    await p.check('#low')
+    await p.click('dialog button')
+    await p.tap('.again')
+    await p.waitForFunction(() => loaded && now && !busy && light)
+    await p.tap('.control')
+    await p.waitForFunction(() => ctx.state === 'suspended' && !busy)
+    const sent = await p.evaluate(() => test.sent)
+    await p.waitForTimeout(500)
+    assert.equal(await p.evaluate(() => test.sent), sent)
+    await p.reload()
+    assert(await p.isChecked('#low'))
+    await p.evaluate(() => {
+      low.click()
+      toggle.click()
+      toggle.click()
+    })
+    await p.waitForFunction(() => ready)
+    await p.evaluate(() => ready)
+    assert.equal(await p.evaluate(() => test.sent), 0)
+    await p.tap('.control')
+    await p.waitForFunction(() => now)
+    await p.evaluate(async () => {
+      for (let i = 0; i < 36; i++) {
+        controls[i % 6].click()
+        await new Promise((resolve) => setTimeout(resolve, 17))
+      }
+      controls[2].click()
+    })
+    await p.waitForFunction(() => now?.channel === 5 && loaded && !busy)
+    await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: 6 })
+    await p.waitForTimeout(10400)
+    const stats = await p.evaluate(() => ({ ...test, nodes: sources.size, seconds: ahead - ctx.currentTime }))
+    console.log('Rapid switches and pause/resume', stats)
+    assert.equal(stats.jobs, 1)
+    assert.equal(stats.banks, 3)
+    assert.equal(stats.max, 1)
+    assert.equal(stats.lost, 0)
+    assert(stats.peak < 10.1 && stats.nodes <= 6)
+    assert.deepEqual(errors, [])
+  } finally {
+    await b.close()
+  }
+})().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

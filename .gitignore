@@ -1,0 +1,23 @@
+node_modules
+# Built HTML, local snapshots and test output
+/Noodle-Radio.html
+/*.new
+/previous/
+/source/Noodle-Radio.html
+/source/Noodle-Radio.mp3
+/source/Three-voices.mp3
+/source/*.bin
+/source/*.pcm
+/source/*.wav
+/source/*.png
+/source/*.log
+/source/logs.txt
+# Inputs and intermediate files for training and assembling the instrument banks
+__pycache__/
+.venv/
+/source/*.zip
+/source/*.npy
+/source/in/
+/source/assets/
+/source/articulations/
+/source/vs.json

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Noodle Radio — On air</title>
+    <link rel="stylesheet" href="shared.css" />
+    <style>
+      @font-face {
+        font-family: JP;
+        src: url(fonts/noto-sans-jp-119-wght-normal.woff2);
+        font-weight: 100 900;
+        unicode-range: U+30cc, U+30fc, U+30c9, U+30eb, U+30e9, U+30b8, U+30aa;
+      }
+
+      @font-face {
+        font-family: Shrikhand;
+        src: url(fonts/shrikhand-normal.woff2);
+      }
+      @font-face {
+        font-family: Bric;
+        src: url(fonts/bricolage-grotesque-normal.woff2);
+        font-weight: 200 800;
+      }
+      body {
+        --paper: #fff5d9;
+        --ink: #160f0a;
+        --tomato: #ff4228;
+        --butter: #ffdc42;
+        --pink: #fda9c5;
+        background: var(--pink);
+        color: var(--ink);
+        font:
+          730 19px/1 Bric,
+          sans-serif;
+      }
+      header {
+        left: 58px;
+        right: 60px;
+        height: 110px;
+      }
+      .brand {
+        gap: 12px;
+      }
+      .brand strong {
+        font: 900 23px/1 JP;
+        font-feature-settings: 'palt';
+        letter-spacing: -0.05em;
+        -webkit-text-stroke: 1px;
+      }
+      nav {
+        gap: 46px;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        letter-spacing: -0.03em;
+      }
+      nav span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        position: relative;
+      }
+      nav svg.swash {
+        position: absolute;
+        top: 24px;
+        left: -4px;
+      }
+      .clock {
+        gap: 10px;
+        font-weight: 720;
+        letter-spacing: -0.02em;
+        font-size: 17px;
+      }
+      .art {
+        position: absolute;
+        left: 785px;
+        top: 113px;
+        width: 590px;
+        height: 590px;
+      }
+      .art img {
+        width: 100%;
+        height: 100%;
+        mask-image:
+          linear-gradient(to right, transparent, #000 1.6%, #000 98.4%, transparent),
+          linear-gradient(to bottom, transparent, #000 2%, #000 98%, transparent);
+        mask-composite: intersect;
+      }
+      .type {
+        width: 705px;
+        height: 510px;
+        position: absolute;
+        top: 155px;
+        left: 69px;
+        transform: rotate(-8deg);
+      }
+      .type svg {
+        overflow: visible;
+      }
+      text.title-line {
+        font: 400 202px Shrikhand;
+        letter-spacing: 0.011em;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        paint-order: stroke fill;
+      }
+      .accent {
+        position: absolute;
+        left: 87px;
+        top: 172px;
+        transform: rotate(3deg);
+      }
+      .star {
+        position: absolute;
+        left: 644px;
+        top: 126px;
+        transform: rotate(9deg);
+      }
+      .sticker {
+        position: absolute;
+        width: 131px;
+        top: 426px;
+        left: 628px;
+        transform: rotate(12deg);
+      }
+      .sticker text {
+        fill: currentColor;
+        font: 900 37px Archivo;
+        letter-spacing: -1.9px;
+      }
+      .player {
+        bottom: 51px;
+        height: 121px;
+        left: 61px;
+        right: 61px;
+        color: var(--ink);
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        border-radius: 29px;
+        box-shadow: 0 6px 0 var(--ink);
+        padding: 0 32px 0 25px;
+        justify-content: flex-start;
+      }
+      .control {
+        width: 74px;
+        height: 74px;
+        background: var(--tomato);
+        color: var(--ink);
+        border: 3px solid var(--ink);
+      }
+      .cover {
+        margin-left: 31px;
+        width: 106px;
+        position: relative;
+        height: 77px;
+      }
+      .vinyl {
+        position: absolute;
+        left: 28px;
+        top: 0;
+        width: 77px;
+        height: 77px;
+        border: 2px solid currentColor;
+        background: repeating-radial-gradient(
+          circle,
+          #241c18 0px,
+          #241c18 1.5px,
+          #3b3330 1.8px,
+          #19140f 2.8px
+        );
+      }
+      .vinyl:after {
+        content: '';
+        border-radius: 100%;
+        width: 24px;
+        height: 24px;
+        background: var(--tomato);
+      }
+      .sleeve {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 77px;
+        background: url(images/sleeves.png) 0% 0%/201% 201%;
+        border: 2px solid currentColor;
+        border-radius: 4px;
+      }
+      .track {
+        margin-left: 21px;
+        width: 235px;
+      }
+      .track h2 {
+        font-size: 23px;
+        letter-spacing: -0.05em;
+        font-weight: 820;
+      }
+      .track p {
+        font-size: 16px;
+        font-weight: 550;
+        letter-spacing: -0.015em;
+        margin-top: 8px;
+      }
+      .like {
+        margin-right: 35px;
+      }
+      .wave {
+        width: 343px;
+        height: 64px;
+      }
+      .live {
+        gap: 8px;
+        color: #ce2315;
+        font: 800 15px/1 Archivo;
+        letter-spacing: 0.025em;
+        margin-left: 20px;
+        margin-right: 32px;
+      }
+      .live:before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        background: #ed341b;
+        border-radius: 50%;
+      }
+      .vol {
+        padding: 9px 0 9px 28px;
+        border-left: 2px solid var(--ink);
+        gap: 14px;
+      }
+      .vol b {
+        width: 101px;
+        height: 5px;
+        border-radius: 5px;
+        background: linear-gradient(to right, var(--ink) 70%, #c9bfa9 70%);
+        display: flex;
+        align-items: center;
+      }
+      .vol b:before {
+        content: '';
+        width: 15px;
+        height: 15px;
+        background: var(--ink);
+        display: block;
+        margin-left: 64%;
+        border-radius: 100%;
+      }
+      .list {
+        margin-left: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand flex">
+        <svg viewBox="0 0 60 60" width="56" fill="currentColor">
+          <g transform="rotate(-16 30 30)">
+            <circle cx="30" cy="30" r="28" />
+            <circle cx="30" cy="30" r="17.5" fill="#ffdd4c" />
+            <path
+              d="M7.5 31A22 22 0 0 1 17 12M10 31A20 20 0 0 1 14 18M52.5 29A22 22 0 0 1 43 48M49.5 29A20 20 0 0 1 46 42"
+              stroke="#fff4e3"
+              stroke-width="1.25"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <ellipse cx="25" cy="26.5" rx="2.1" ry="4.3" />
+            <ellipse cx="35" cy="26.5" rx="2.1" ry="4.3" />
+            <path
+              d="M21 33Q30 46 39 33"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="2.45"
+              stroke-linecap="round"
+            />
+          </g>
+        </svg>
+        <strong lang="ja">ヌードルラジオ</strong>
+      </div>
+      <nav>
+        <span
+          >On air<svg class="swash" width="65" height="9" viewBox="0 0 65 9">
+            <path d="M1 6Q21 -1 61 2Q68 3 62 5Q28 4 3 8Q0 8 1 6Z" fill="currentColor" /></svg
+        ></span>
+        <span>Schedule</span><span>Mixtapes</span
+        ><span
+          >Shop<svg
+            width="16"
+            viewBox="0 0 18 18"
+            stroke="currentColor"
+            stroke-width="2.4"
+            fill="none"
+            stroke-linejoin="round"
+          >
+            <path d="M2 16L16 2M3 2H16V15" /></svg
+        ></span>
+      </nav>
+      <div class="clock flex">
+        <svg
+          width="25"
+          viewBox="0 0 26 26"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <circle cx="13" cy="13" r="11.5" />
+          <path d="M8 10L13 13L6.6 15.85" /></svg
+        >Tokyo, 9:41 PM
+      </div>
+    </header>
+    <div class="art"><img src="images/noodle.png" alt="A walking ramen bowl dancing in headphones" /></div>
+    <h1 class="type" aria-label="Noodle Radio">
+      <svg viewBox="0 0 705 510">
+        <defs>
+          <g id="type">
+            <text
+              class="title-line"
+              x="12"
+              y="227"
+              rotate="-2 0 -3 0 2 0"
+              textLength="655"
+              lengthAdjust="spacingAndGlyphs"
+            >
+              Noodle
+            </text>
+            <text
+              class="title-line"
+              x="27"
+              y="408"
+              rotate="-2 2 0 1 -2"
+              textLength="498"
+              lengthAdjust="spacingAndGlyphs"
+            >
+              Radio
+            </text>
+          </g>
+        </defs>
+        <use
+          href="#type"
+          fill="currentColor"
+          stroke="currentColor"
+          transform="translate(-3 10)"
+          stroke-width="9"
+        />
+        <use
+          href="#type"
+          fill="currentColor"
+          stroke="currentColor"
+          transform="translate(-1 5)"
+          stroke-width="9"
+        />
+        <use href="#type" fill="#fff5d9" stroke="currentColor" stroke-width="9" />
+        <path
+          d="M54 453Q250 425 492 453Q519 458 487 460Q265 453 102 477Q82 482 54 453Z"
+          fill="#ff4228"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </h1>
+    <svg class="accent" width="81" height="81" viewBox="0 0 81 81" fill="currentColor">
+      <path
+        d="M28 11Q30 0 39 7L55 52Q56 55 53 53ZM68 5Q75 1 78 9L70 43Q68 47 67 43ZM6 50Q1 40 14 40L42 61Q47 67 40 65Z"
+      />
+    </svg>
+    <svg class="star" width="64" viewBox="0 0 63 72">
+      <path
+        d="M32 2Q28 30 2 36Q27 40 32 70Q35 41 61 36Q37 33 32 2Z"
+        fill="#ffdc42"
+        stroke="currentColor"
+        stroke-linejoin="round"
+        stroke-width="4"
+      />
+    </svg>
+    <svg class="sticker" viewBox="0 0 140 140">
+      <path id="burst" fill="#ffdb39" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round" />
+      <text x="70" y="83" text-anchor="middle" transform="skewX(-5) translate(6)">24/7</text>
+    </svg>
+    <footer class="player">
+      <div class="control circle">
+        <svg width="26" height="30" viewBox="0 0 26 30" fill="currentColor">
+          <rect x="1" width="9" height="30" rx="2" />
+          <rect x="16" width="9" height="30" rx="2" />
+        </svg>
+      </div>
+      <div class="cover">
+        <div class="vinyl circle"></div>
+        <div class="sleeve"></div>
+      </div>
+      <div class="track">
+        <h2>Sunset Express</h2>
+        <p>City Pop with DJ Yuzu</p>
+      </div>
+      <svg
+        class="like"
+        width="28"
+        viewBox="0 0 28 26"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M14 24C9 20 1.6 14.5 1.6 8.3A6.7 6.7 0 0 1 14 5.1A6.7 6.7 0 0 1 26.4 8.3C26.4 14.5 19 20 14 24Z"
+        />
+      </svg>
+      <svg
+        class="wave"
+        viewBox="0 0 320 60"
+        stroke="currentColor"
+        stroke-width="3.25"
+        stroke-linecap="round"
+      ></svg>
+      <div class="live flex">LIVE</div>
+      <div class="vol flex">
+        <svg width="28" viewBox="0 0 28 28">
+          <path
+            d="M2 10H7L14 4V24L7 18H2Z"
+            fill="currentColor"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M18 9Q22 14 18 19M22 5Q30 14 22 23"
+            stroke="currentColor"
+            stroke-width="2.5"
+            fill="none"
+            stroke-linecap="round"
+          /></svg
+        ><b></b>
+      </div>
+      <svg
+        class="list"
+        width="31"
+        viewBox="0 0 32 30"
+        stroke="currentColor"
+        stroke-linejoin="round"
+        stroke-width="2.8"
+        stroke-linecap="round"
+      >
+        <path d="M2 5H30M2 14H17M2 23H13" />
+        <path d="M22 13L30 19L22 25Z" fill="currentColor" />
+      </svg>
+    </footer>
+    <script>
+      const burst = Array.from({ length: 32 }, (_, i) => {
+        const a = (i / 32) * Math.PI * 2,
+          r = i % 2 ? 54 : 68
+        return (i ? 'L' : 'M') + (70 + r * Math.cos(a)) + ' ' + (70 + r * Math.sin(a))
+      })
+      document.getElementById('burst').setAttribute('d', burst.join('') + 'Z')
+      let seed = 2
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647
+        return seed / 2147483647
+      }
+      const wave = Array.from({ length: 65 }, (_, i) => {
+        const h =
+          2 +
+          24 *
+            (0.18 + 0.82 * rand()) *
+            Math.pow(Math.abs(Math.cos(i * 0.175 + 0.6 * Math.sin(i * 0.27) + 1)), 0.6)
+        return '<path d="M' + (2 + i * 4.93) + ' ' + (30 - h) + 'v' + h * 2 + '"/>'
+      })
+      document.querySelector('.wave').innerHTML = wave.join('')
+    </script>
+  </body>
+</html>

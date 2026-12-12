@@ -1,0 +1,105 @@
+const fs = require('fs'),
+  read = (p) => fs.readFileSync(p, 'utf8')
+const { source, cues, load } = require('./load.cjs')
+const { channels } = load()
+let template = read('mockup/noodle-radio.html')
+const icon = template
+  .match(/<svg[\s\S]*?<\/svg>/)[0]
+  .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+const favicon =
+  '<link rel="icon" href="data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64') + '">'
+let header = template
+  .slice(0, template.indexOf('      <nav>'))
+  .replace('<title>', '<meta name="viewport" content="width=device-width,initial-scale=1"><title>')
+  .replace('<link rel="stylesheet" href="shared.css" />', '<style>' + read('mockup/shared.css') + '</style>')
+  .replace('</head>', favicon + '<style>' + read('player.css') + '</style></head>')
+  .replace('<body>', '<body><main id="panel">')
+header +=
+  '<nav aria-label="Stations">' +
+  [3, 4, 5, 0, 1, 2]
+    .map((i) => {
+      const c = channels[i]
+      return '<button data-id="' + i + '" title="' + c.style + '">' + (c.label || c.name) + '</button>'
+    })
+    .join('') +
+  '</nav><div class="flex info"><div class="clock"></div><button id="info" aria-label="Music credits" title="Music credits"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6 M12 7v2"/></svg></button></div></header>'
+let hero = template.slice(template.indexOf('<div class="art">'), template.indexOf('<footer'))
+let player = template.slice(template.indexOf('<footer'), template.indexOf('      let seed'))
+player = player
+  .replace(
+    '<div class="control circle">',
+    '<button class="control circle" aria-label="Play"><svg class="play" width="31" viewBox="0 0 30 30"><path d="M4 1L28 15L4 29Z" fill="currentColor"/></svg>',
+  )
+  .replace('<svg width="26"', '<svg class="pause" width="26"')
+  .replace('</div>', '</button>')
+player = player.replace(
+  /<svg\s+class="like"[\s\S]*?<\/svg>/,
+  '<button class="again" aria-label="Replay song" title="Replay song"><svg width="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a9 9 0 1 1 1 9M3 3v6h6"/></svg></button>',
+)
+player = player
+  .replace(
+    '<svg width="28" viewBox="0 0 28 28">',
+    '<button id="mute" aria-label="Mute"><svg width="28" viewBox="0 0 28 28"><path class="mute-cross" d="M18 10L26 18M26 10L18 18" stroke="currentColor" stroke-width="2.5"/>',
+  )
+  .replace('d="M18 9Q22', 'class="sound" d="M18 9Q22')
+  .replace(
+    /<b><\/b>/,
+    '</button><input id="level" type="range" min="0" max="100" value="72" aria-label="Volume">',
+  )
+  .replace(
+    /<svg\s+class="list"[\s\S]*?<\/svg>/,
+    '<button class="list" aria-label="Next song" title="Next song"><svg width="29" viewBox="0 0 28 28" fill="currentColor"><path d="M3 4L20 14L3 24Z"/><rect x="21" y="4" width="4" height="20" rx="1"/></svg></button>',
+  )
+  .replace('<div class="track">', '<div class="track" aria-live="polite">')
+player = player.replace(
+  '</p>',
+  '</p><div class="timeline" aria-hidden="true" hidden><time class="elapsed"></time><span><i></i></span><time class="total"></time></div>',
+)
+const samples =
+  '<script type="text/plain" id="takes">' + fs.readFileSync('notes.mp3').toString('base64') + '</script>'
+const credits =
+  '<script type="text/plain" id="session-credits">' +
+  read('credits.txt') +
+  read('takes.txt') +
+  '\n' +
+  read('vendor/jtd.LICENSE') +
+  '</script>'
+
+const worker = 'const cues=' + JSON.stringify(cues) + ';\n' + source + '\n' + read('worker.js')
+const notices = '<script type="text/plain" id="tonal-license">' + read('vendor/tonal.LICENSE') + '</script>'
+let page =
+  header +
+  hero +
+  player +
+  '</script></main>' +
+  samples +
+  '<script type="text/plain" id="keys">' +
+  fs.readFileSync('keys.mp3').toString('base64') +
+  '</script>' +
+  '<script type="text/plain" id="touch">' +
+  fs.readFileSync('touch.mp3').toString('base64') +
+  '</script>' +
+  credits +
+  '<dialog aria-label="Music credits"><form method="dialog"><strong>Session credits</strong><button aria-label="Close credits">×</button></form><label class="power" for="low"><input id="low" type="checkbox"><span>Low power<small id="mode"></small></span></label><pre></pre></dialog>' +
+  notices +
+  '<script type="text/plain" id="synthesis">' +
+  worker +
+  '</script><script>' +
+  read('stations.js') +
+  '\n' +
+  read('player.js') +
+  '</script>'
+const uri = (p) =>
+  'data:' +
+  (p.endsWith('png') ? 'image/png' : 'font/woff2') +
+  ';base64,' +
+  fs.readFileSync('mockup/' + p).toString('base64')
+page = page
+  .replace(/url\(((?:fonts|images)\/[^)]+)\)/g, (_, p) => 'url(' + uri(p) + ')')
+  .replace('src="images/noodle.png"', 'src="' + uri('images/noodle.png') + '"')
+const licenses = fs
+  .readdirSync('mockup/fonts')
+  .filter((x) => x.endsWith('.txt') && !/instrument|cormorant/.test(x))
+  .map((x) => read('mockup/fonts/' + x))
+page += '<script type="text/plain" id="font-licenses">' + licenses.join('\n') + '</script></body></html>'
+fs.writeFileSync('Noodle-Radio.html', page)
