@@ -1,11 +1,11 @@
-import { SR } from './stations.js'
-import { dice } from './song.js'
+import { SR } from '../../shared/stations.js'
+import { dice } from '../../shared/song.js'
 import { answer, bandClock } from './ensemble.js'
 import { produce } from './production.js'
-import { room } from './room.js'
-import { carry } from './carry.js'
-import { instruments } from './acoustic.js'
-import { cues, extraTakes } from './samples.js'
+import { room } from '../mixing/room.js'
+import { carry } from '../mixing/carry.js'
+import { instruments } from '../instruments/acoustic.js'
+import { cues, extraTakes } from '../instruments/samples.js'
 
 const levels = {
   bass: 0.825,

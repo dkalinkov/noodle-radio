@@ -1,4 +1,4 @@
-import { SR } from './stations.js'
+import { SR } from '../src/shared/stations.js'
 import { $ } from './dom.js'
 
 // Decode sequentially, transferring ownership as soon as each bank is ready.

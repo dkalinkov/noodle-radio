@@ -1,5 +1,5 @@
-import { dice } from './song.js'
-import { SR } from './stations.js'
+import { dice } from '../../shared/song.js'
+import { SR } from '../../shared/stations.js'
 
 // The clocks and dynamics belong to the score. Performance changes only
 // affect the instrument layers and mix. They never consume musical RNG.

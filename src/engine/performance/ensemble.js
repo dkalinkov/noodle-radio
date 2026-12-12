@@ -1,5 +1,5 @@
-import trio from '../assets/models/trio.json'
-import { dice } from './song.js'
+import trio from '../../../assets/models/trio.json'
+import { dice } from '../../shared/song.js'
 
 // Take one joint bass/piano draw per beat. On the newer stations, interpolate
 // relative to the drummer's actual strokes. Keep club quarter notes on time.

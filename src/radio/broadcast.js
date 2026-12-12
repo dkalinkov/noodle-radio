@@ -1,5 +1,5 @@
-import { SR } from './stations.js'
-import { dice, songInfo, songGroups, overlapFrames } from './song.js'
+import { SR } from '../shared/stations.js'
+import { dice, songInfo, songGroups, overlapFrames } from '../shared/song.js'
 
 // Both the sleeve preview and the worker can locate a show without composing
 // the earlier songs. All timestamps here are integer frames since the Unix epoch.

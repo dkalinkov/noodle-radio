@@ -14,7 +14,7 @@ function bundle(entry, platform = 'browser') {
     legalComments: 'inline',
   }).outputFiles[0].text
 }
-write('engine.cjs', bundle('engine.js', 'node'))
+write('engine.cjs', bundle('../src/engine/index.js', 'node'))
 const { channels } = require('./engine.cjs')
 const { PNG } = require('pngjs')
 

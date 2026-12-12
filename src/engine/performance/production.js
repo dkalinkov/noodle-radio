@@ -1,8 +1,8 @@
-import { SR } from './stations.js'
-import { dice } from './song.js'
+import { SR } from '../../shared/stations.js'
+import { dice } from '../../shared/song.js'
 import { answer, bandClock } from './ensemble.js'
-import { room } from './room.js'
-import { carry } from './carry.js'
+import { room } from '../mixing/room.js'
+import { carry } from '../mixing/carry.js'
 
 // The same sampled instruments can be heard dry, on a worn tape, or through
 // the club mix. Oscillators add the frequency ranges the acoustic kit lacks.

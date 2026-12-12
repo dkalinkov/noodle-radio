@@ -1,5 +1,5 @@
-import trio from '../assets/models/trio.json'
-import { dice } from './song.js'
+import trio from '../../../assets/models/trio.json'
+import { dice } from '../../shared/song.js'
 
 // Plan a whole four-bar arc before assigning it to the player. A remembered
 // rhythm makes the reprise recognizable even when the harmony moves.

@@ -1,8 +1,8 @@
 import * as Tonal from 'tonal'
-import records from '../assets/models/records.json'
-import { SR } from './stations.js'
-import { dice, songInfo, songGroups, overlapFrames } from './song.js'
-import { makeSide } from './sides.js'
+import records from '../../../assets/models/records.json'
+import { SR } from '../../shared/stations.js'
+import { dice, songInfo, songGroups, overlapFrames } from '../../shared/song.js'
+import { makeSide } from '../stations/sides.js'
 import { harmony } from './harmony.js'
 
 export function identity(channel, seed) {

@@ -1,9 +1,9 @@
-import { SR } from './stations.js'
-import { overlapFrames } from './song.js'
+import { SR } from '../shared/stations.js'
+import { overlapFrames } from '../shared/song.js'
 import { broadcastAt } from './broadcast.js'
-import { perform } from './perform.js'
-import { successor } from './composer.js'
-import { makeSong } from './director.js'
+import { perform } from '../engine/performance/perform.js'
+import { successor } from '../engine/composition/composer.js'
+import { makeSong } from '../engine/composition/director.js'
 
 // Keep the pitch and all the score's rubato. Spread the difference between
 // the planned slot and the exact score over the bars before synthesis.

@@ -1,5 +1,5 @@
-import weights from '../assets/models/models.json'
-import { dice } from './song.js'
+import weights from '../../../assets/models/models.json'
+import { dice } from '../../shared/song.js'
 import { sketch } from './composer.js'
 
 // One 40-unit network per station. The first head predicts the next onset.

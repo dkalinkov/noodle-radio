@@ -1,10 +1,10 @@
 import * as Tonal from 'tonal'
-import records from '../assets/models/records.json'
-import drumming from '../assets/models/drumming.json'
-import { dice, songGroups, overlapFrames } from './song.js'
-import { SR } from './stations.js'
-import { harmony } from './harmony.js'
-import { themes } from './melody.js'
+import records from '../../../assets/models/records.json'
+import drumming from '../../../assets/models/drumming.json'
+import { dice, songGroups, overlapFrames } from '../../shared/song.js'
+import { SR } from '../../shared/stations.js'
+import { harmony } from '../composition/harmony.js'
+import { themes } from '../composition/melody.js'
 
 // Four-bar themes written against the changes in C. Timing in sixteenths,
 // MIDI pitch and length. Gaps are part of the phrase.
