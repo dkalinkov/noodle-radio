@@ -37,20 +37,20 @@ function mascot(bytes) {
   return PNG.sync.write(image)
 }
 
-const template = read('mockup/noodle-radio.html')
+const template = read('../src/player/index.html')
 const icon = template.match(/<svg[\s\S]*?<\/svg>/)[0].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
-const styles = ['mockup/shared', 'mockup/poster', 'player', 'crate']
-  .map((file) => read(file + '.css'))
+const styles = ['shared', 'poster', 'player', 'collection/crate']
+  .map((file) => read('../src/player/' + file + '.css'))
   .join('\n')
   .replace(/url\(((?:fonts|images)\/[^)]+)\)/g, (_, file) => {
-    const bytes = fs.readFileSync('mockup/' + file)
+    const bytes = fs.readFileSync('../assets/' + file)
     const asset = file === 'images/noodle.png' ? mascot(bytes) : bytes
     const type = file.endsWith('png') ? 'image/png' : 'font/woff2'
     return 'url(data:' + type + ';base64,' + asset.toString('base64') + ')'
   })
-const fontLicenses = fs.readdirSync('mockup/fonts')
+const fontLicenses = fs.readdirSync('../assets/fonts')
   .filter((name) => name.endsWith('-LICENSE.txt') && !/^(dm-sans|space-mono)-/.test(name))
-  .map((name) => read('mockup/fonts/' + name))
+  .map((name) => read('../assets/fonts/' + name))
 
 const data = {
   takes: fs.readFileSync('notes.mp3').toString('base64'),
@@ -68,8 +68,8 @@ const parts = {
     const c = channels[id]
     return `<button data-id="${id}" title="${c.style}">${c.label || c.name}</button>`
   }).join(''),
-  tokyo: read('tokyo.html'),
-  crate: read('crate.html'),
+  tokyo: read('../src/player/tokyo/tokyo.html'),
+  crate: read('../src/player/collection/crate.html'),
   data: Object.entries(data).map(([id, value]) => `<script type="text/plain" id="${id}">${value}</script>`).join('\n'),
 }
 function page(entry) {
