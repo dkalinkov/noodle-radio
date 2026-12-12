@@ -99,7 +99,12 @@ function syncTrack() {
   const clock = listeningTime()
   while (pending.length && clock >= pending[0].when) {
     bar = pending.shift()
-    if (!bar.track) continue
+    // A worker stall can leave silence between scheduled bars. Anchor the
+    // song to the bar reaching the speakers, so silence never counts as music.
+    if (!bar.track) {
+      now.start = bar.start - bar.offset / SR
+      continue
+    }
     now = bar.track
     record = now
     updateListeningLink()
@@ -109,14 +114,10 @@ function syncTrack() {
   if (!now) return
   // Web Audio can stop during device sleep. Also catch slow drift or a
   // corrected device clock using the existing draw and refill callbacks.
-  if (live && Math.abs((utcFrame() - now.utc) / SR - (clock - now.start)) > 0.35) {
-    discardAudio()
-    tune(selected, 'live')
-    show()
-    return
-  }
+  const played = Math.min(clock, bar.end) - now.start
+  if (live && Math.abs((utcFrame() - now.utc) / SR - played) > 0.35) return rejoinLive()
   if (document.hidden) return
-  const elapsed = Math.max(0, Math.min(now.duration, clock - now.start))
+  const elapsed = Math.max(0, Math.min(now.duration, played))
   if (Math.floor(elapsed) !== lastSecond) {
     $('.elapsed').textContent = stamp(elapsed)
     lastSecond = Math.floor(elapsed)
@@ -146,12 +147,12 @@ function show() {
         (parseFloat(getComputedStyle(heading).fontSize) * heading.clientWidth) / heading.scrollWidth - 0.3,
       ) + 'px'
   }
-  timeline.hidden = !now || (live && !active)
+  timeline.hidden = !now
   if (now) {
     $('.total').textContent = stamp(now.duration)
     $('.elapsed').textContent = stamp(Math.max(0, lastSecond))
   }
-  $('.again').disabled = !now
+  $('.again').disabled = !now && !(live && !active)
   $('.list').disabled = active && !now
   $('.track p').textContent = c.style + '  ·  ' + record.tempo + ' BPM'
   toggle.setAttribute('aria-label', active ? 'Pause' : live ? 'Play live' : 'Play')
@@ -216,8 +217,13 @@ low.onchange = () => {
 }
 const sources = new Set()
 function release(bus, when) {
-  if (!bus) return
-  for (const source of sources) if (source.bus === bus) source.stop(when)
+  let playing = false
+  for (const source of sources) {
+    if (source.bus !== bus) continue
+    playing = true
+    source.stop(when)
+  }
+  if (!playing) bus.disconnect()
 }
 // A paused context can still hold several seconds of scheduled audio,
 // including the outgoing side of a fade. Never resume it for a new selection.
@@ -265,11 +271,16 @@ $('#mute').onclick = () => {
 // Only one outstanding bar, and at most six seconds plus one bar queued.
 // Refill from onended so playback continues when the UI is hidden.
 function fill() {
-  if (!active || !job || busy || !request || ahead - ctx.currentTime >= 6) return
+  if (!active || !job || busy || !request || ctx.state !== 'running' || ahead - ctx.currentTime >= 6) return
   busy = true
   if (live && request.ch !== undefined) request.liveFrame = utcFrame()
   job.postMessage({ ...request, low: low.checked || small })
   request = { id: generation }
+}
+function rejoinLive() {
+  discardAudio()
+  tune(selected, 'live')
+  show()
 }
 function receive({ data }) {
   busy = false
@@ -284,7 +295,7 @@ function receive({ data }) {
     joining = track || joining
     const barStart = listeningTime() + (joining.utc + data.bar.offset - utcFrame()) / SR
     const delay = start - barStart
-    if (delay < -0.5 || delay > left.length / SR + 1) return tune(selected, 'live')
+    if (delay < -0.5 || delay > left.length / SR + 1) return rejoinLive()
     if (delay >= left.length / SR - 0.09) return fill()
     start = Math.max(start, barStart)
     offset = start - barStart
@@ -324,13 +335,22 @@ function receive({ data }) {
   if (!loaded) {
     const old = audible
     if (old) {
-      const fade = stream.fade
-      old.gain.cancelScheduledValues(ctx.currentTime)
-      old.gain.setValueAtTime(old.gain.value, ctx.currentTime)
-      old.gain.linearRampToValueAtTime(0, start + fade)
-      release(old, start + fade)
+      const t = ctx.currentTime
+      if (old.when > t) {
+        // A rapid second switch can supersede an intro before its first sample.
+        release(old, t)
+      } else {
+        const level = old.gain.value
+        if (old.gain.cancelAndHoldAtTime) old.gain.cancelAndHoldAtTime(t)
+        else old.gain.cancelScheduledValues(t)
+        old.gain.setValueAtTime(level, t)
+        old.gain.linearRampToValueAtTime(0, start + stream.fade)
+        release(old, start + stream.fade)
+      }
     }
+    stream.when = start
     if (old || live) {
+      stream.gain.value = 0
       stream.gain.setValueAtTime(0, start)
       stream.gain.linearRampToValueAtTime(1, start + (old ? stream.fade : 0.055))
     }
@@ -398,7 +418,10 @@ async function play(ch = selected, action = null, savedSeed) {
       ctx = new AudioContext({ latencyHint: 'playback' })
       ctx.onstatechange = () => {
         if (ctx.state === 'closed') fail()
-        else requestDraw()
+        else {
+          fill()
+          requestDraw()
+        }
       }
       mixer = ctx.createGain()
       scope = ctx.createAnalyser()
@@ -431,7 +454,9 @@ toggle.onclick = () => {
     // A resumed broadcast starts at the new wall time. Discard buffered
     // sources now so none can play briefly when the context wakes up.
     generation++
-    request = null
+    now = bar = request = joining = null
+    loaded = false
+    lastSecond = -1
     discardAudio()
   }
   const context = ctx

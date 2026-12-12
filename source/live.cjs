@@ -119,16 +119,34 @@ async function listenTogether(browser) {
   const earlier = await synced(a, 3)
   assert.equal(second.now.seed, earlier.now.seed)
   assert(Math.abs(second.error - earlier.error) < 0.12)
-  assert(await b.evaluate(() => light && !document.querySelector('.mascot.dancing')))
+  assert(await b.evaluate(() => ui.classList.contains('low') && !document.querySelector('.mascot.dancing')))
   console.log('Staggered offline joins in two time zones, difference in ms',
     Math.round(1000 * Math.abs(second.error - earlier.error)))
 
   await b.tap('.control')
   await b.waitForFunction(() => ctx.state === 'suspended')
-  await b.evaluate(() => { window.shift += 420000 })
+  const preview = await b.evaluate(() => {
+    window.shift += 420000
+    window.dispatchEvent(new Event('pageshow'))
+    const resume = ctx.resume.bind(ctx)
+    ctx.resume = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 270))
+      return resume()
+    }
+    const send = job.postMessage.bind(job)
+    window.sentEarly = false
+    job.postMessage = (...args) => {
+      if (ctx.state !== 'running') window.sentEarly = true
+      return send(...args)
+    }
+    return { title: $('h2').textContent, hidden: timeline.hidden, expected: broadcastAt(selected, utcFrame()).title }
+  })
+  assert(preview.hidden)
+  assert.equal(preview.title, preview.expected)
   await b.tap('.control')
   const resumed = await synced(b, 3)
   assert.notEqual(resumed.now.seed, first.now.seed)
+  assert.equal(await b.evaluate(() => sentEarly), false)
   // Simulate a device that suspended the audio clock while the tab was hidden.
   await a.evaluate(async () => {
     Object.defineProperty(document, 'hidden', { value: true, configurable: true })
@@ -140,6 +158,21 @@ async function listenTogether(browser) {
   })
   await a.waitForFunction((id) => generation !== id, first.generation)
   assert.equal((await synced(a, 3)).now.seed, resumed.now.seed)
+  // Hold a real refill until the speaker queue has run dry. Check the
+  // returned bar against UTC independently of the song start timestamp.
+  const stalled = await a.evaluate(() => {
+    const receive = job.onmessage
+    job.onmessage = (event) => {
+      job.onmessage = receive
+      setTimeout(() => receive(event), (ahead - ctx.currentTime + 0.7) * 1000)
+    }
+    return generation
+  })
+  await a.waitForFunction((id) => generation > id && loaded && now, stalled, { timeout: 15000 })
+  const caughtUp = await synced(a, 3)
+  const actual = caughtUp.bar.offset / SR + caughtUp.elapsed + caughtUp.now.start - caughtUp.bar.start
+  assert(Math.abs(actual - (frame(caughtUp.clock) - caughtUp.now.utc) / SR) < 0.18)
+  console.log('Delayed device resume, paused live preview and underrun recovery')
   for (const ch of [0, 1, 2, 4, 5]) {
     await a.click('nav button[data-id="' + ch + '"]')
     await synced(a, ch)

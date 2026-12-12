@@ -30,7 +30,7 @@ const { successor } = require('./load.cjs').load()
             const node = super.createBufferSource(),
               start = node.start.bind(node)
             node.playbackRate.value = rate
-            node.start = (when) => start(when / rate)
+            node.start = (when, offset) => start(when / rate, offset)
             return node
           }
         }

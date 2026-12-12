@@ -20,7 +20,7 @@ The local demo runs as the user service `noodle-radio-demo.service` on port 8787
 
 Press **Play** for a personal session or **Go live** to hear what’s playing on the station right now. Try [live Lo-fi](http://localhost:8787/?station=lofi&live=1) in two tabs and press Play a minute apart. Both tabs should be playing the same phrase. To listen with a friend on Wi-Fi, open the LAN address printed by the launcher and copy the link while live.
 
-Switching stations keeps you live. Pause stops the sound on your device. Play rejoins the current broadcast. Tap the yellow **Live** button or **Replay** to start the song from the beginning in personal mode. **Next** and playing a record from the crate also switch to personal mode. Tap **Go live** to catch up again.
+Switching stations keeps you live. Pause stops the sound on your device while the cover follows the broadcast. Play rejoins the current song. Tap the yellow **Live** button or **Replay** to start the song from the beginning in personal mode. **Next** and playing a record from the crate also switch to personal mode. Tap **Go live** to catch up again.
 
 The broadcast works offline with the same build and reasonably accurate device clocks. Every browser plays the score locally. Clock differences, audio hardware and Bluetooth latency can put listeners slightly apart.
 
@@ -32,7 +32,7 @@ The sky follows Tokyo time. Tap the clock to try **Pastel morning**, **Pink afte
 
 Tap the album cover beside Play to open the **Record crate**. Choose **Save** to keep a song, or **Download cover** for a 1440 × 1440 PNG. Pick any saved sleeve to see it up close, then press **Play** to listen. Press **Saved** to remove it from the crate.
 
-The crate lives in this browser at the address you used. The localhost demo, Wi-Fi demo and offline file can have different collections. If browser storage is blocked, the crate lasts until you reload or close the tab.
+The crate lives in this browser at the address you used. The localhost demo, Wi-Fi demo and offline file can have different collections. If browser storage is blocked or full, changes stay in this tab. The player tries to save them again the next time you add or remove a record. Closing or reloading the tab discards any changes that still haven’t been saved.
 
 The [comparison recording](Noodle-Radio.mp3) plays twelve seconds from the previous engine and twelve from the current engine for each song in that order. The player generates music independently of this recording. Open the info button near the clock to select Low power.
 

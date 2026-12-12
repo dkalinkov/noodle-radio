@@ -6,7 +6,7 @@ The playable demo lives one directory up. A refresh loads the current HTML. The 
 
 Open the info button next to the Tokyo clock and select **Low power** to reduce instrument layers, chorus modulation and movement. The setting is saved in this browser when local storage is available. Use `?power=low` or `?power=auto` for a single visit. A change to the sound takes effect as the next bars are generated. Existing audio can play for up to about ten seconds first.
 
-The default mode watches the time taken to make each bar. Two ordinary bars above 5.5% of their playing time or one bar above 16% enable the lighter mix. Automatic recovery requires 16 consecutive bars below 2.2%. Devices reporting two or fewer logical processors or at most 2 GiB of RAM start and remain in the lighter mode. These thresholds guide the renderer. They do not cap CPU or measure battery use.
+The default mode watches the time taken to make each bar. It skips the first block of each song because that block also includes composition and any warm-up for a live join. Two measured bars in a row above 5.5% of their playing time or one above 16% enable the lighter mix. Automatic recovery requires 16 consecutive measured bars below 2.2%. Devices reporting two or fewer logical processors or at most 2 GiB of RAM start and remain in the lighter mode. These thresholds guide the renderer. They do not cap CPU or measure battery use.
 
 Both modes use the same neural composition, harmony, rhythm and duration for a given seed. Low power keeps the main instrument takes and the modelled clavinet. It drops some additional resonances, halves the number of vaporwave pad voices, fades the modulated chorus, slows the spectrum display and keeps the mascot still. Replay on a fixed mode reproduces the performance. Adaptive changes can affect the timbre during playback.
 
@@ -34,13 +34,13 @@ Tap the clock to preview the lighting or open the player with `?light=morning`, 
 
 ## Live radio
 
-The player defaults to personal playback. Press **Go live** or open `?station=lofi&live=1` and press Play. A valid station and seed take precedence over the live flag. The HTTP demo updates its address once the new song reaches the speakers. Opening the standalone file directly also supports live playback.
+The player defaults to personal playback. Press **Go live** or open `?station=lofi&live=1` and press Play. A valid station and seed take precedence over the live flag. The HTTP demo updates seeded and live links once the new song reaches the speakers. An unseeded personal session keeps its random start on reload. Opening the standalone file directly also supports live playback.
 
 [broadcast.js](broadcast.js) runs in both the page and the worker. A UTC hour and station seed a search for 15 contrasting songs whose estimated durations add up to within 0.1% of an hour. The search keeps the closest complete set if it reaches its limit. The duration estimate uses the same eight-bar counts and overlaps as the composer, with an allowance for rubato. Integer frame boundaries partition the hour exactly. A new listener can find the current song without rendering the preceding ones.
 
 [radio.js](radio.js) distributes the small timing adjustment across a live song’s bars before synthesis. The original pitch, arrangement and relative bar lengths are preserved. A private replay uses the score’s original duration. During a join, the worker advances the band’s random choices and sample history through the earlier bars, renders one preceding bar to restore room and sustain, then returns the requested bar. Arrivals during an overlap also get the preceding song’s tail. Small differences in effects tails can remain shortly after joining.
 
-[player.js](player.js) measures the elapsed wall time again when the audio is ready and starts the buffer at the corresponding offset. Playback, progress, the sleeve and the dance use the same Web Audio timeline. A difference of more than 350 ms from UTC triggers a fresh join. The existing draw, visibility and audio callbacks check for drift, including after device sleep. Pause in live mode discards the queue. Personal pause preserves it. This design assumes a common build and synchronized device clocks and requires no server, accounts or network time requests.
+[player.js](player.js) waits for the audio device to resume, measures wall time again when the audio is ready and starts the buffer at the corresponding offset. Playback, progress, the sleeve and the dance use the same Web Audio timeline. Each bar carries its position in the score so a gap in playback never advances the song clock. A difference of more than 350 ms from UTC triggers a fresh join. The existing draw, visibility and audio callbacks check for drift, including after device sleep. Pause in live mode discards the queue and follows the station’s current cover. Personal pause preserves the queue. This design assumes a common build and synchronized device clocks and requires no server, accounts or network time requests.
 
 ## Editing the music
 
@@ -141,7 +141,7 @@ node pack.cjs
 - `node measure.cjs 24` profiles real-time playback of Crystal Suite on Linux, first using the archived player and then both new modes. Each trial starts an isolated Chromium instance with GPU acceleration disabled. The script samples renderer proportional set size and sums CPU time across the browser’s processes. A reading of 100% is one logical core. Pass `skip` as the second argument to omit the archive.
 - `node pressure.cjs` checks touch input, the saved power preference, pause during startup, dozens of station changes, bounded scheduling and continuity under Chromium CPU throttling.
 - `node live.cjs` checks two days of schedules for all six stations and compares real Web Audio joins in two offline Chromium contexts. It covers staggered starts, Low power, mobile touch input, station switches, personal playback, simulated sleep and a handoff at UTC New Year.
-- `node recovery.cjs` requires the three .bin files from the sampler instructions. It tests the worker using simulated render times, checks pitch for isolated physical models, and checks deterministic replay after recovery. It also compares a live join three quarters of the way through each of six songs with uninterrupted rendering.
+- `node recovery.cjs` requires the three .bin files from the sampler instructions. It tests the worker using simulated render times, checks pitch for isolated physical models, and checks deterministic replay after recovery. It exercises joins during the opening crossfade, at the second bar and three quarters of the way through each of six songs.
 
 ## Local test results
 
