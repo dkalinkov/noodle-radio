@@ -30,8 +30,18 @@ export function broadcastSong(slot: BroadcastSlot) {
 
 // Save just the final chord and room tail. The next block begins on the new
 // song's clock, so the timestamp, song ID and sound stay in sync during overlap.
-export function station(channel: StationId, seed: number, samples: Instruments, quality = { light: false }, liveFrame?: number) {
-  let song: Song | null = null, render: () => Stereo, index: number, offset: number, tail: Stereo | null = null
+export function station(
+  channel: StationId,
+  seed: number,
+  samples: Instruments,
+  quality = { light: false },
+  liveFrame?: number,
+) {
+  let song: Song | null = null,
+    render: () => Stereo,
+    index: number,
+    offset: number,
+    tail: Stereo | null = null
   const live = liveFrame !== undefined
   // Joining during a crossfade also needs the previous band's last chord.
   if (liveFrame !== undefined) {

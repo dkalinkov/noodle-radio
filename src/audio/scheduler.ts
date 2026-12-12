@@ -10,7 +10,7 @@ interface ScheduledBar extends BarPosition {
   end: number
   track: TimedTrack | null
 }
-type Bus = GainNode & { fade: number, when: number }
+type Bus = GainNode & { fade: number; when: number }
 type Source = AudioBufferSourceNode & { bus: Bus }
 
 // All times here are seconds on the audio device's clock. A bar may already
@@ -45,7 +45,8 @@ export class Scheduler {
     if (output?.performanceTime && output.contextTime !== undefined) {
       const age = (performance.now() - output.performanceTime) / 1000
       // The first timestamp on resume can still be from before suspension.
-      if (age < Math.max(0.05, 2 * ctx.baseLatency)) return Math.min(ctx.currentTime, output.contextTime + age)
+      if (age < Math.max(0.05, 2 * ctx.baseLatency))
+        return Math.min(ctx.currentTime, output.contextTime + age)
     }
     return ctx.currentTime - (ctx.outputLatency || 0)
   }

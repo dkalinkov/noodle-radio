@@ -48,7 +48,7 @@ export function themes(meta: Identity, originals: Theme[][]) {
     const shape = alt ? 1 : bend
     const tonic = center + lift + (alt ? -1 : 0)
     const head = pick([-3, 0, 2, 4])
-    let paths: { cost: number, pitches: number[] }[] = [{ cost: 0, pitches: [] }]
+    let paths: { cost: number; pitches: number[] }[] = [{ cost: 0, pitches: [] }]
     for (const [j, ev] of events.entries()) {
       const b = score[ev.i]
       const target = tonic + shape * (ev.p - start) * 0.68 + head * (1 - j / events.length)

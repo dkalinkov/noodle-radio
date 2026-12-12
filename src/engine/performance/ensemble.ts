@@ -96,7 +96,15 @@ export function bandClock(song: Song) {
 
 // Sparse answer from another instrument. Resolve towards the following harmony
 // in the rest after the lead. Omit the answer when the lead fills that space.
-export function answer<Bus>(song: Song, idx: number, front: Voice, music: Bus, when: (s: number) => number, step: number, play: Play<Bus>) {
+export function answer<Bus>(
+  song: Song,
+  idx: number,
+  front: Voice,
+  music: Bus,
+  when: (s: number) => number,
+  step: number,
+  play: Play<Bus>,
+) {
   const b = song.bars[idx],
     next = song.bars[idx + 1]
   if (!next || b.final || b.name === 'outro' || b.name === 'build' || b.index % 2 === 0) return

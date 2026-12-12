@@ -13,7 +13,20 @@ export function instruments(seed: number, quality: Quality) {
   // triangle at the pluck point. Fractional delay tunes the loop between
   // integer samples, and the low-pass reflection absorbs the bright modes.
   // Read two points on the string to model the position of the pickup.
-  function string(L: Float32Array, R: Float32Array, start: number, n: number, pitch: number, sustain: number, release: number, level: number, pan: number, kind: Voice, force: number, silent: boolean) {
+  function string(
+    L: Float32Array,
+    R: Float32Array,
+    start: number,
+    n: number,
+    pitch: number,
+    sustain: number,
+    release: number,
+    level: number,
+    pan: number,
+    kind: Voice,
+    force: number,
+    silent: boolean,
+  ) {
     const bass = kind !== 'guitar' && kind !== 'clav'
     const upright = kind === 'plucked' || kind === 'upright'
     const clav = kind === 'clav'
@@ -61,7 +74,20 @@ export function instruments(seed: number, quality: Quality) {
 
   // Free vibration of a struck bar. Solve each damped mode with a second
   // order recurrence. The hammer excites upper modes more on a hard attack.
-  function tine(L: Float32Array, R: Float32Array, start: number, n: number, pitch: number, sustain: number, release: number, level: number, pan: number, kind: Voice, force: number, silent: boolean) {
+  function tine(
+    L: Float32Array,
+    R: Float32Array,
+    start: number,
+    n: number,
+    pitch: number,
+    sustain: number,
+    release: number,
+    level: number,
+    pan: number,
+    kind: Voice,
+    force: number,
+    silent: boolean,
+  ) {
     const vibes = kind === 'vibes',
       piano = kind === 'piano'
     const hz = frequency(pitch)
@@ -99,7 +125,20 @@ export function instruments(seed: number, quality: Quality) {
       mode(vibes ? 9.91 : 6.266, 0.13 + force * 0.23, vibes ? 9 : 17)
     }
   }
-  function body(L: Float32Array, R: Float32Array, kind: Voice, start: number, pitch: number, length: number, release: number, volume: number, pan: number, layer: number, detune: number, silent: boolean) {
+  function body(
+    L: Float32Array,
+    R: Float32Array,
+    kind: Voice,
+    start: number,
+    pitch: number,
+    length: number,
+    release: number,
+    volume: number,
+    pan: number,
+    layer: number,
+    detune: number,
+    silent: boolean,
+  ) {
     const sustain = length * SR,
       off = release * SR
     const n = Math.min(L.length - start, Math.ceil(sustain + off))
@@ -109,7 +148,20 @@ export function instruments(seed: number, quality: Quality) {
       string(L, R, start, n, pitch, sustain, off, volume * 0.89, pan, kind, hit, silent)
     } else if (!quality.light && length > 0.07) {
       if (kind === 'guitar' || bass) {
-        string(L, R, start, n, pitch + detune, sustain, off, volume * (bass ? 0.074 : 0.098), pan, kind, hit, silent)
+        string(
+          L,
+          R,
+          start,
+          n,
+          pitch + detune,
+          sustain,
+          off,
+          volume * (bass ? 0.074 : 0.098),
+          pan,
+          kind,
+          hit,
+          silent,
+        )
       } else if (
         kind === 'vibes' ||
         kind === 'pianet' ||

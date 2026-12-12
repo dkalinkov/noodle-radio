@@ -29,9 +29,12 @@ export function broadcastHour(channel: StationId, hour: number): BroadcastSlot[]
     const prev = tracks.at(-1)
     if (
       prev &&
-      (prev.key === song.key || prev.groove === song.groove ||
-        Math.abs(prev.tempo - song.tempo) < 4 || prev.title === song.title)
-    ) continue
+      (prev.key === song.key ||
+        prev.groove === song.groove ||
+        Math.abs(prev.tempo - song.tempo) < 4 ||
+        prev.title === song.title)
+    )
+      continue
     const frames = plannedFrames(song)
     tracks.push({ ...song, frames })
     length += frames

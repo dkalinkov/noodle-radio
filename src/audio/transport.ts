@@ -29,16 +29,23 @@ export class Transport {
   adaptive = false
   record: SongInfo
 
-  constructor(public selected: StationId, seed: number | null, public live: boolean, private listener: Listener) {
+  constructor(
+    public selected: StationId,
+    seed: number | null,
+    public live: boolean,
+    private listener: Listener,
+  ) {
     this.record = live ? broadcastAt(selected, utcFrame()) : songInfo(selected, seed ?? randomSeed())
   }
 
-  get loaded() { return !!this.audio?.loaded }
+  get loaded() {
+    return !!this.audio?.loaded
+  }
 
   preview() {
     const slot = broadcastAt(this.selected, utcFrame())
     this.record = slot
-    return (slot.end - utcFrame()) * 1000 / SR + 1
+    return ((slot.end - utcFrame()) * 1000) / SR + 1
   }
 
   syncTrack() {
@@ -142,16 +149,18 @@ export class Transport {
       }
       this.ready = loadInstruments(worker)
     }
-    this.ready.then(() => {
-      if (id !== this.generation || !this.job) return
-      this.request = { id, ch: channel, seed, skip: action === 'skip' }
-      this.fill()
-    }).catch((err) => {
-      if (id === this.generation) {
-        console.error(err)
-        this.fail()
-      }
-    })
+    this.ready
+      .then(() => {
+        if (id !== this.generation || !this.job) return
+        this.request = { id, ch: channel, seed, skip: action === 'skip' }
+        this.fill()
+      })
+      .catch((err) => {
+        if (id === this.generation) {
+          console.error(err)
+          this.fail()
+        }
+      })
   }
 
   async play(ch = this.selected, action: Action = null, savedSeed?: number) {

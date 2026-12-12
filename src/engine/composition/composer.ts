@@ -220,7 +220,14 @@ function motif(channel: StationId, pick: PickOne, random: () => number) {
   const pattern = Pattern.arpeggio(pick(['up-down', 'down-up', 'thumb-up', 'converge', 'diverge']), 4)
   return { call, answer, middle, pattern, register: pick([68, 69, 71, 72, 73]), direction: pick([-1, 1]) }
 }
-function melodyFor(channel: StationId, harmonies: Harmony[], idea: ReturnType<typeof motif>, pick: PickOne, random: () => number, solo = false) {
+function melodyFor(
+  channel: StationId,
+  harmonies: Harmony[],
+  idea: ReturnType<typeof motif>,
+  pick: PickOne,
+  random: () => number,
+  solo = false,
+) {
   const center = idea.register,
     low = 60,
     high = channel === 1 ? 80 : 81
@@ -289,7 +296,7 @@ export function sketch(channel: StationId, seed: number): Song {
   const form = formFor(channel, tempo, pick)
   const map = harmonicPlan(channel, meta, pick)
   const head = motif(channel, pick, random)
-  const books: Record<string,Theme[]> = {}
+  const books: Record<string, Theme[]> = {}
   for (const [section, symbols] of Object.entries(map)) {
     const changes = harmony(key, symbols)
     const idea =
@@ -308,7 +315,7 @@ export function sketch(channel: StationId, seed: number): Song {
       ? pick(['tenor', 'tenor', 'guitar'])
       : pick(['piano', 'guitar', 'piano'])
   const second = jazz && groove % 2 === 0 ? 'piano' : pick(leads.filter((x) => x !== front))
-  const visits: Record<string,number> = {},
+  const visits: Record<string, number> = {},
     bars: AcousticBar[] = []
   for (const [sectionIndex, name] of form.entries()) {
     const repeat = visits[name] || 0

@@ -52,7 +52,13 @@ function network(channel: StationId): Network {
 
 // Gumbel-max sampling from logits. Keep the RNG completely separate from
 // instrument selection, timing and dynamics so playback can be reproduced.
-function auditionPhrase(guide: Bar[], channel: StationId, net: Network, random: () => number, locked: (Phrase | null)[] | null) {
+function auditionPhrase(
+  guide: Bar[],
+  channel: StationId,
+  net: Network,
+  random: () => number,
+  locked: (Phrase | null)[] | null,
+) {
   const funk = channel === 1 || channel === 5
   const jazz = channel === 2
   const low = channel === 5 ? 56 : channel >= 3 ? 59 : 60

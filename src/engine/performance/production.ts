@@ -164,7 +164,13 @@ const funkLines = [
     [15, 1, 7],
   ],
 ]
-export function produce(song: ProducedScore, quality: Quality, play: Play<Stereo>, first: number, beginBar: (index: number) => void) {
+export function produce(
+  song: ProducedScore,
+  quality: Quality,
+  play: Play<Stereo>,
+  first: number,
+  beginBar: (index: number) => void,
+) {
   const { meta, side, bars, drums, main, swing, offset } = song
   const { tempo, groove } = meta
   const lofi = side === 0,
@@ -177,7 +183,10 @@ export function produce(song: ProducedScore, quality: Quality, play: Play<Stereo
   const mix = consoleMix(song, quality, cursor)
   const clock = bandClock(song)
   let bar = 0
-  const buses: Stereo[] = Array.from({ length: 3 }, () => [new Float32Array(9 * SR), new Float32Array(9 * SR)])
+  const buses: Stereo[] = Array.from({ length: 3 }, () => [
+    new Float32Array(9 * SR),
+    new Float32Array(9 * SR),
+  ])
   function arrange(t: number) {
     beginBar(bar)
     const b = bars[bar],
