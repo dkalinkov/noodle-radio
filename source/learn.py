@@ -1,29 +1,12 @@
 """Fit aggregate distributions from JTD v0.2. Requires numpy, mido, Python 3."""
 
-import hashlib, io, json, zipfile, subprocess
+import io, json, zipfile
+from download import trio_archive
 from pathlib import Path
 import numpy as np
 import mido
 
-archive = Path("trio.zip")
-if not archive.exists():
-    subprocess.run(
-        [
-            "curl",
-            "-fsSL",
-            "--retry",
-            "3",
-            "-o",
-            str(archive),
-            "https://github.com/HuwCheston/Jazz-Trio-Database/releases/download/v02/jazz-trio-database-v02.zip",
-        ],
-        check=True,
-    )
-assert (
-    hashlib.sha256(archive.read_bytes()).hexdigest()
-    == "42c3df0700e0cd6e73231b9ed111283600750305e2e9cf451f80664d1ec90025"
-)
-z = zipfile.ZipFile(archive)
+z = zipfile.ZipFile(trio_archive())
 sync = np.zeros((4, 9, 9))
 interval = np.zeros((19, 19, 19))
 touch = [[] for _ in range(4)]

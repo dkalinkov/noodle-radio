@@ -1,5 +1,6 @@
 """Rebuild keys.mp3 and the performance maps. Python 3, mido, numpy, scipy, soundfile, ffmpeg."""
-import csv, json, zipfile, subprocess, hashlib, re
+import csv, json, zipfile, subprocess, re
+from download import download
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote
@@ -9,11 +10,8 @@ folder=Path('assets')
 folder.mkdir(exist_ok=True)
 rev='8c3e581acda3594b553948ff0222d4f84a698376'
 repo='sfzinstruments/GregSullivan.E-Pianos'
-def pull(url,file):
-    path=folder/file
-    if not path.exists():
-        subprocess.run(['curl','-fsSL','--retry','3','--max-time','60',url,'-o',str(path)],check=True)
-    return path
+def pull(url,file,**options):
+    return download(url,folder/file,**options)
 def instrument(path,local):
     return pull('https://raw.githubusercontent.com/'+repo+'/'+rev+'/'+quote(path),local)
 tree=json.loads(pull('https://api.github.com/repos/'+repo+'/git/trees/'+rev+'?recursive=1','ep.json').read_text())
@@ -61,8 +59,8 @@ for p,(name,note,layer,corr) in sorted(clips.items()):
     print(name,note,layer,round(len(x)/R,1),round(gain,2),'cents',round(1200*np.log2(peak/f)),corr)
 Path('keys.json').write_text(json.dumps(cues,separators=(',',':')))
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(R),'-ac','1','-i','-','-c:a','libmp3lame','-q:a','2','keys.mp3'],input=np.concatenate(parts).astype('<f4').tobytes(),check=True)
-archive=pull('https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip','groove.zip')
-assert hashlib.sha256(archive.read_bytes()).hexdigest()=='651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e'
+archive=pull('https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip','groove.zip',
+             digest='651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e')
 with zipfile.ZipFile(archive) as z:
     import io
     records=list(csv.DictReader(io.StringIO(z.read('groove/info.csv').decode())))

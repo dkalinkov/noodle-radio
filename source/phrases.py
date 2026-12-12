@@ -1,18 +1,11 @@
-"""Prepare interval and onset examples. Run learn.py first to fetch trio.zip."""
+"""Prepare interval and onset examples. Reuse the cached Jazz Trio Database when available."""
 
-import hashlib
 import io
 import zipfile
-from pathlib import Path
+from download import trio_archive
 
 import mido
 import numpy as np
-
-archive = Path("trio.zip")
-assert (
-    hashlib.sha256(archive.read_bytes()).hexdigest()
-    == "42c3df0700e0cd6e73231b9ed111283600750305e2e9cf451f80664d1ec90025"
-)
 
 
 def collect(notes):
@@ -74,7 +67,7 @@ def examples(db, file):
 
 
 if __name__ == "__main__":
-    with zipfile.ZipFile(archive) as z:
+    with zipfile.ZipFile(trio_archive()) as z:
         files = sorted(f for f in z.namelist() if f.endswith("beats.csv"))
         rows = []
         for i, file in enumerate(files):

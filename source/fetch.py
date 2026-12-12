@@ -1,19 +1,27 @@
-from pathlib import Path
-import json,zipfile,subprocess
 from concurrent.futures import ThreadPoolExecutor
-Path('in').mkdir(exist_ok=True)
-urls=json.load(open('urls.json'))
-def fetch(k):
- path=Path('in',k)
- if path.exists() and path.stat().st_size>10000:return
- r=subprocess.run(['curl','-fsSL','--max-time','35','--retry','2',urls[k],'-o',str(path)],capture_output=True)
- if r.returncode or path.stat().st_size<10000:raise RuntimeError(k+': '+r.stderr.decode(errors='replace')[-160:])
-for nm,kit in [('jazz','virtuosity-jazz'),('perc','virtuosity-percussion')]:
- if not Path(nm+'.zip').exists():
-  subprocess.run(['curl','-fsSL','--retry','2','https://audizer.com/sample-packs/'+kit+'-wav.zip','-o',nm+'.zip'],check=True)
- f=zipfile.ZipFile(nm+'.zip')
- for p in f.namelist():
-  if p.endswith('.wav'):Path('in',Path(p).name.split(' - ')[-1]).write_bytes(f.read(p))
+import json
+from pathlib import Path
+import zipfile
 
-print(len(urls),flush=True)
-with ThreadPoolExecutor(8) as pool:list(pool.map(fetch,urls))
+from download import download
+
+folder = Path("in")
+folder.mkdir(exist_ok=True)
+urls = json.loads(Path("urls.json").read_text())
+
+
+def fetch(name):
+    download(urls[name], folder / name, minimum=10000, timeout=35)
+
+
+for name, kit in [("jazz", "virtuosity-jazz"), ("perc", "virtuosity-percussion")]:
+    url = f"https://audizer.com/sample-packs/{kit}-wav.zip"
+    with zipfile.ZipFile(download(url, name + ".zip", timeout=0)) as archive:
+        for path in archive.namelist():
+            if path.endswith(".wav"):
+                target = folder / Path(path).name.split(" - ")[-1]
+                target.write_bytes(archive.read(path))
+
+print(len(urls), flush=True)
+with ThreadPoolExecutor(8) as pool:
+    list(pool.map(fetch, urls))

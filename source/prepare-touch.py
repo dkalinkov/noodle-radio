@@ -6,23 +6,15 @@ from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, soundfile as sf
 from scipy import signal
+from download import download
 
 folder = Path("articulations")
 folder.mkdir(exist_ok=True)
 
 
-def fetch(url, file):
-    if not file.exists():
-        subprocess.run(
-            ["curl", "-fsSL", "--retry", "3", "--max-time", "60", url, "-o", str(file)],
-            check=True,
-        )
-    return file
-
-
 rev = "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e"
 vs = json.loads(
-    fetch(
+    download(
         "https://api.github.com/repos/sgossner/VCSL/git/trees/" + rev + "?recursive=1",
         Path("vs.json"),
     ).read_text()
@@ -66,7 +58,7 @@ def local(url):
 
 
 with ThreadPoolExecutor(6) as pool:
-    list(pool.map(lambda url: fetch(url, local(url)), todo))
+    list(pool.map(lambda url: download(url, local(url)), todo))
 SR = 32000
 mark = np.zeros(4000)
 mark[1600:1664] = np.sin(np.pi * np.arange(64) / 64) ** 2 * 0.82
