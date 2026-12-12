@@ -71,6 +71,7 @@ const parts = {
     const c = channels[id]
     return `<button data-id="${id}" title="${c.style}">${c.label || c.name}</button>`
   }).join(''),
+  clock: read('src/player/tokyo/clock.html'),
   tokyo: read('src/player/tokyo/tokyo.html'),
   crate: read('src/player/collection/crate.html'),
   data: Object.entries(data).map(([id, value]) => `<script type="text/plain" id="${id}">${value}</script>`).join('\n'),
