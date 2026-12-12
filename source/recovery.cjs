@@ -1,24 +1,9 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
-const { source, cues } = require('./load.cjs')
-// Feed simulated wall times to the same worker handler. All synthesis,
-// mixing, compaction and messages are real. No deliberate busy-wait.
-const factory = new Function(
-  'cues',
-  'performance',
-  'postMessage',
-  'let onmessage;' +
-    source +
-    '\n' +
-    fs.readFileSync('worker.js', 'utf8') +
-    '\nreturn {send:data=>onmessage({data}), bank, instruments, SR, makeSong, sketch, network, broadcastHour, station};',
-)
-let last,
-  now = 0,
-  delay = 0
-const api = factory(cues, { now: () => (now += delay) }, (v) => {
-  last = v
-})
+const engine = require('./load.cjs').load()
+// The same renderer runs in the worker. Only the time readings are simulated.
+let last, now = 0, delay = 0
+const api = { ...engine, ...engine.createRenderer((v) => { last = v }, () => (now += delay)) }
 for (const bank of ['notes', 'touch', 'keys']) {
   const buf = fs.readFileSync(bank + '.bin')
   api.send({ bank, samples: new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4) })

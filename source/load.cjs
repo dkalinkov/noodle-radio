@@ -23,6 +23,7 @@ const source = [
   read('carry.js'),
   read('perform.js'),
   read('radio.js'),
+  read('renderer.js'),
 ].join('\n')
 const cues = { ...require('./cues.json'), ...require('./keys.json'), ...require('./touch.json') }
 module.exports = {
@@ -33,6 +34,6 @@ module.exports = {
       'cues',
       source +
         ';return {makeSong,identity,successor,station,SR,channels,charts,harmony,' +
-        'broadcastAt,broadcastHour,hourFrames,broadcastSong}',
+        'broadcastAt,broadcastHour,hourFrames,broadcastSong,createRenderer,sketch,instruments}',
     )(cues),
 }
