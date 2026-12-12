@@ -1,7 +1,7 @@
 import './tokyo/tokyo.js'
 import './mascot/burst.js'
 import './controls/layout.js'
-import { $ } from './dom.js'
+import { $ } from '../shared/dom.js'
 import { Transport } from '../audio/transport.js'
 import { stationId } from '../shared/routes.js'
 import { channels } from '../shared/stations.js'

@@ -1,5 +1,5 @@
 import type { StationName } from '../../shared/routes.js'
-import { $ } from '../dom.js'
+import { $ } from '../../shared/dom.js'
 // The bowl carries the snapping arm, loose lead and front leg. The other
 // sneaker pivots on the floor, so a dip reads as weight on the back foot.
 export function dancer(art: HTMLElement) {

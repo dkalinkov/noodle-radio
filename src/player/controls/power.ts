@@ -1,4 +1,4 @@
-import { $ } from '../dom.js'
+import { $ } from '../../shared/dom.js'
 import { params } from './links.js'
 
 export const low = $<HTMLInputElement>('#low')

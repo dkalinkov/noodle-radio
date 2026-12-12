@@ -2,7 +2,7 @@ import type { Transport } from '../../audio/transport.js'
 import { route } from '../../shared/routes.js'
 import { SR } from '../../shared/stations.js'
 import { lowPower } from '../controls/power.js'
-import { $ } from '../dom.js'
+import { $ } from '../../shared/dom.js'
 import { dancer } from './dance.js'
 
 export function animation(player: Transport) {

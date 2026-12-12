@@ -1,6 +1,6 @@
 import type { LoadBank } from '../shared/messages.js'
 import { SR } from '../shared/stations.js'
-import { $ } from '../player/dom.js'
+import { $ } from '../shared/dom.js'
 
 // Decode sequentially, transferring ownership as soon as each bank is ready.
 // The active Worker owns all instrument data for the lifetime of the player.

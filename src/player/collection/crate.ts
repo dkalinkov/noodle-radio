@@ -1,7 +1,7 @@
 import type { RecordId, SongInfo } from '../../shared/music.js'
 import { channels } from '../../shared/stations.js'
 import { route, routeId } from '../../shared/routes.js'
-import { $ } from '../dom.js'
+import { $ } from '../../shared/dom.js'
 import { songInfo } from '../../shared/song.js'
 import { sleeveArt } from './sleeves.js'
 

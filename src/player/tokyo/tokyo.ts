@@ -1,4 +1,4 @@
-import { $ } from '../dom.js'
+import { $ } from '../../shared/dom.js'
 // The shop follows Tokyo wall time, even while the audio clock is paused.
 
 const root = document.documentElement

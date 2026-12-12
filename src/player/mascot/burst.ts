@@ -1,4 +1,4 @@
-import { $ } from '../dom.js'
+import { $ } from '../../shared/dom.js'
 const burst = Array.from({ length: 32 }, (_, i) => {
   const a = (i / 32) * Math.PI * 2,
     r = i % 2 ? 54 : 68

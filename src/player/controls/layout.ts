@@ -1,4 +1,4 @@
-import { $ } from '../dom.js'
+import { $ } from '../../shared/dom.js'
 const ui = $('#panel')
 function resize() {
   const w = document.documentElement.clientWidth,
