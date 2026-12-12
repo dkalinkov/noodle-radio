@@ -11,19 +11,19 @@ import { selected, seed, live, updateListeningLink } from './controls/links.js'
 import { low, lowPower, status } from './controls/power.js'
 
 const ui = $('#panel'),
-  controls = [...document.querySelectorAll('nav button')],
+  controls = [...document.querySelectorAll<HTMLButtonElement>('nav button')],
   toggle = $('.control'),
   broadcast = $('.live')
 $('#info').onclick = () => {
   $('#credits pre').textContent = $('#session-credits').textContent
-  $('#credits').showModal()
+  $<HTMLDialogElement>('#credits').showModal()
 }
 
-const level = $('#level')
+const level = $<HTMLInputElement>('#level')
 let lastSecond = -1
-let previewTimer
+let previewTimer: number | undefined
 const timeline = $('.timeline'), progress = $('.timeline i')
-const stamp = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStart(2, '0')
+const stamp = (t: number) => Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStart(2, '0')
 export const player = new Transport(selected, seed, live, {
   change: show,
   redraw: () => display.requestDraw(),
@@ -78,8 +78,8 @@ function show() {
     $('.total').textContent = stamp(now.duration)
     $('.elapsed').textContent = stamp(Math.max(0, lastSecond))
   }
-  $('.again').disabled = !now && !(live && !active)
-  $('.list').disabled = active && !now
+  $<HTMLButtonElement>('.again').disabled = !now && !(live && !active)
+  $<HTMLButtonElement>('.list').disabled = active && !now
   $('.track p').textContent = c.style + '  ·  ' + record.tempo + ' BPM'
   toggle.setAttribute('aria-label', active ? 'Pause' : live ? 'Play live' : 'Play')
   ui.classList.toggle('playing', active)
@@ -87,12 +87,12 @@ function show() {
   if (active && !loaded) $('.track p').textContent = 'Tuning in…'
   if (failed) $('.track p').textContent = 'Tap Play to retry'
   broadcast.setAttribute('aria-pressed', String(live && active))
-  broadcast.querySelector('span').textContent = live && active ? 'Live' : 'Go live'
+  broadcast.querySelector('span')!.textContent = live && active ? 'Live' : 'Go live'
   broadcast.title = live && active
     ? 'Leave live and play this song from the start'
     : 'Join the live broadcast on this station'
-  $('.again').title = live ? 'Replay in personal mode' : 'Replay song'
-  $('.list').title = live ? 'Next song in personal mode' : 'Next song'
+  $<HTMLButtonElement>('.again').title = live ? 'Replay in personal mode' : 'Replay song'
+  $<HTMLButtonElement>('.list').title = live ? 'Next song in personal mode' : 'Next song'
   toggle.title = active ? 'Pause' : live ? 'Join live now' : 'Play'
 }
 

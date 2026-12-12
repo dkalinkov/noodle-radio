@@ -94,6 +94,6 @@ function write(file, contents) {
   }
 }
 write('dist/test/Noodle-Radio.html', page('tests/browser/entry.js'))
-const standalone = page('src/player/main.js')
+const standalone = page('src/player/main.ts')
 write('dist/Noodle-Radio.html', standalone)
 write('Noodle-Radio.html', standalone)
