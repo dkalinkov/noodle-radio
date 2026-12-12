@@ -1,8 +1,9 @@
+import { $ } from '../dom.js'
 // The shop follows Tokyo wall time, even while the audio clock is paused.
-;(() => {
+
   const root = document.documentElement
-  const picker = document.getElementById('lighting')
-  const clock = document.querySelector('.clock time')
+  const picker = $<HTMLSelectElement>('#lighting')
+  const clock = $<HTMLTimeElement>('.clock time')
   const tokyo = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Tokyo',
     hourCycle: 'h23',
@@ -18,29 +19,30 @@
     night:   ['241640', '834485', 'fc6d9e', '713466', '331840'],
   }
   // Tokyo minutes since midnight. Dawn follows the twilight colors in reverse.
-  const stops = [
+  type Sky = keyof typeof palettes
+  const stops: [number, Sky][] = [
     [0, 'night'], [270, 'night'], [330, 'dusk'], [405, 'morning'], [510, 'morning'],
     [660, 'day'], [870, 'day'], [1005, 'sunset'], [1050, 'sunset'],
     [1110, 'dusk'], [1200, 'night'], [1440, 'night'],
   ]
-  function paintSky(minutes) {
+  function paintSky(minutes: number) {
     const next = stops.findIndex(([at]) => minutes < at)
     const [start, a] = stops[next - 1]
     const [end, b] = stops[next]
     const t = (minutes - start) / (end - start)
-    const mix = (x, y) => x + (y - x) * t
-    const weight = (name) => mix(Number(a === name), Number(b === name))
+    const mix = (x: number, y: number) => x + (y - x) * t
+    const weight = (name: Sky) => mix(Number(a === name), Number(b === name))
     const colors = palettes[a].map((hex, i) =>
       [0, 2, 4].map((offset) => {
-        const channel = (s) => parseInt(s.slice(offset, offset + 2), 16)
+        const channel = (s: string) => parseInt(s.slice(offset, offset + 2), 16)
         return Math.round(mix(channel(hex), channel(palettes[b][i])))
       }),
     )
     const properties = ['sky', 'middle', 'horizon', 'far', 'near']
     colors.forEach((rgb, i) => root.style.setProperty('--' + properties[i], 'rgb(' + rgb.join(',') + ')'))
     const neon = weight('night') + 0.4 * weight('dusk')
-    root.style.setProperty('--neon', neon)
-    root.style.setProperty('--sun', weight('sunset'))
+    root.style.setProperty('--neon', String(neon))
+    root.style.setProperty('--sun', String(weight('sunset')))
     // Station labels sit entirely on the top color. Use the higher contrast
     // foreground, including during the short crossing through mid-tones.
     const [r, g, blue] = colors[0].map((x) => ((x / 255 + 0.055) / 1.055) ** 2.4)
@@ -50,10 +52,10 @@
     root.dataset.light = t < 0.5 ? a : b
   }
 
-  const previews = { morning: 450, day: 720, sunset: 1020, night: 0 }
+  const previews: Partial<Record<string, number>> = { morning: 450, day: 720, sunset: 1020, night: 0 }
   const requested = new URLSearchParams(location.search).get('light')
-  if (Object.hasOwn(previews, requested)) picker.value = requested
-  let timer
+  if (requested && Object.hasOwn(previews, requested)) picker.value = requested
+  let timer: number | undefined
   function update() {
     clearTimeout(timer)
     if (document.hidden) return
@@ -70,4 +72,3 @@
   document.addEventListener('visibilitychange', update)
   window.addEventListener('pageshow', update)
   update()
-})()

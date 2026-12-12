@@ -1,21 +1,24 @@
+import type { StationName } from '../../shared/routes.js'
+import { $ } from '../dom.js'
 // The bowl carries the snapping arm, loose lead and front leg. The other
 // sneaker pivots on the floor, so a dip reads as weight on the back foot.
-export function dancer(art) {
-  const bowl = art.querySelector('.bowl'),
-    heel = art.querySelector('.heel'),
-    kick = art.querySelector('.kick'),
-    snap = art.querySelector('.snap'),
-    spark = art.querySelector('.spark'),
-    cord = art.querySelector('.cord'),
-    notes = art.querySelector('.notes')
-  const rotate = (angle) => 'rotate(' + angle.toFixed(2) + 'deg)'
-  const translate = (x, y) => 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) '
+export function dancer(art: HTMLElement) {
+  const part = (selector: string) => $(selector, art)
+  const bowl = part('.bowl'),
+    heel = part('.heel'),
+    kick = part('.kick'),
+    snap = part('.snap'),
+    spark = part('.spark'),
+    cord = part('.cord'),
+    notes = part('.notes')
+  const rotate = (angle: number) => 'rotate(' + angle.toFixed(2) + 'deg)'
+  const translate = (x: number, y: number) => 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) '
   function rest() {
     if (!bowl.style.transform) return
     art.classList.remove('dancing')
     for (const part of [bowl, heel, kick, snap, cord, spark, notes]) part.style.transform = ''
   }
-  function move(station, beat, strength) {
+  function move(station: StationName, beat: number, strength: number) {
     // Land just behind the drummer, then lift. The hand answers the downbeat
     // and the cable trails the head. Vary the kick over a four-bar phrase.
     const pi = Math.PI
