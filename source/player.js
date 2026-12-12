@@ -25,6 +25,7 @@ let ctx,
   ahead,
   active = false,
   loaded = false,
+  failed = false,
   live = preset === null && params.get('live') === '1',
   previewTimer,
   joining,
@@ -68,7 +69,7 @@ function listeningTime() {
   if (output?.performanceTime > 0) {
     const age = (performance.now() - output.performanceTime) / 1000
     // The first timestamp on resume can still be from before suspension.
-    if (age < Math.max(0.05, 2 * ctx.baseLatency)) return Math.min(ctx.currentTime, output.contextTime + age)
+    if (age < Math.max(0.05, 2 * (ctx.baseLatency || 0))) return Math.min(ctx.currentTime, output.contextTime + age)
   }
   return ctx.currentTime - (ctx.outputLatency || 0)
 }
@@ -145,18 +146,19 @@ function show() {
         (parseFloat(getComputedStyle(heading).fontSize) * heading.clientWidth) / heading.scrollWidth - 0.3,
       ) + 'px'
   }
-  timeline.hidden = !now
+  timeline.hidden = !now || (live && !active)
   if (now) {
     $('.total').textContent = stamp(now.duration)
     $('.elapsed').textContent = stamp(Math.max(0, lastSecond))
   }
   $('.again').disabled = !now
-  $('.list').disabled = !!job && !now
+  $('.list').disabled = active && !now
   $('.track p').textContent = c.style + '  ·  ' + record.tempo + ' BPM'
   toggle.setAttribute('aria-label', active ? 'Pause' : live ? 'Play live' : 'Play')
   ui.classList.toggle('playing', active)
 
   if (active && !loaded) $('.track p').textContent = 'Tuning in…'
+  if (failed) $('.track p').textContent = 'Tap Play to retry'
   broadcast.setAttribute('aria-pressed', String(live && active))
   broadcast.querySelector('span').textContent = live && active ? 'Live' : 'Go live'
   broadcast.title = live && active
@@ -220,19 +222,21 @@ function release(bus, when) {
 // A paused context can still hold several seconds of scheduled audio,
 // including the outgoing side of a fade. Never resume it for a new selection.
 function discardAudio() {
+  const buses = new Set([audible, stream])
   for (const source of sources) {
+    buses.add(source.bus)
     source.onended = null
     source.stop()
     source.disconnect()
   }
   sources.clear()
-  audible?.disconnect()
-  if (stream !== audible) stream?.disconnect()
+  for (const bus of buses) bus?.disconnect()
   stream = audible = null
   pending = []
 }
 function fail() {
   generation++
+  failed = true
   active = loaded = busy = light = false
   now = bar = request = joining = null
   job?.terminate()
@@ -244,7 +248,6 @@ function fail() {
     ctx = scope = mixer = null
   }
   show()
-  $('.track p').textContent = 'Audio stopped. Tap play to retry.'
 }
 function volume() {
   muted = $('#level').valueAsNumber === 0
@@ -303,6 +306,9 @@ function receive({ data }) {
   source.onended = () => {
     source.disconnect()
     sources.delete(source)
+    if (source.bus !== audible && ![...sources].some((other) => other.bus === source.bus)) {
+      source.bus.disconnect()
+    }
     if (id === generation) {
       syncTrack()
       fill()
@@ -387,6 +393,7 @@ async function play(ch = selected, action = null, savedSeed) {
   let context
   try {
     if (ctx?.state === 'closed') fail()
+    failed = false
     if (!ctx) {
       ctx = new AudioContext({ latencyHint: 'playback' })
       ctx.onstatechange = () => {
