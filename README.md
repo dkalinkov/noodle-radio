@@ -1,6 +1,12 @@
 # Noodle Radio
 
+> An infinite supply of freshly cooked music. 🍜
+
+Imagine a Tokyo ramen shop with its own 24/7 radio station. The same bowl of noodles wears headphones at the counter through the morning rush, the sunset and the last train home.
+
 Noodle Radio makes continuous music in the browser. Press Play for Lo-fi, or tune in to Vaporwave, Techno Funk, Sunset Express, Night Market or Last Train. The player runs offline once loaded. A song’s seed determines the score, so you can replay it or share the same composition.
+
+See the [roadmap](#roadmap) for the next four priorities and the ideas that follow.
 
 ## Start here
 
@@ -27,6 +33,36 @@ The current engine passed checks on 2,400 scores, twelve song transitions and of
 - The [engine guide](source/README.md) covers station logic, training, performance budgets and test results. The [library notes](source/LIBRARIES.md) explain the model and data choices.
 - The [visual template](source/mockup/noodle-radio.html), [artwork prompts](source/mockup/prompts.md), fonts, licenses and images live under `source/mockup/`. Edit the template, scripts and styles under `source/`, then rebuild.
 - The [music credits](source/credits.txt) and [drum takes](source/takes.txt) describe the source material. Keep the credits bundled with the player.
+
+## Roadmap
+
+### What works today
+
+The pink player has a Tokyo clock, a static noodle mascot and a record sleeve for each station. The spectrum responds to the audio, and the star and sticker move to the beat. **Next song** generates a fresh composition on the current station. **Replay** brings the current song back from the beginning. A link such as `?station=lofi&seed=23` lets someone else hear the same composition on their own time.
+
+### First four priorities
+
+1. **Dancing noodle mascot.** Start with a relaxed head nod for Lo-fi, a slow sway for Vaporwave and a sharper bounce for Techno Funk. Follow the audible beat, settle into a resting pose on pause and pick up the new tempo when the station changes.
+2. **Tokyo day and night.** Use the existing Tokyo clock to shift the shop from pastel mornings through golden hour to neon signs at midnight. Keep the controls legible throughout the day, wherever the listener lives.
+3. **Collectible album covers.** Give each song its own artwork. Use the station and song seed to choose the illustration, palette and typography so replaying or sharing a track brings back the same sleeve. Let listeners keep the covers they love.
+4. **Shared live broadcast.** Let people tuning into the same station around the world hear the same song at roughly the same point. Have each browser calculate the current track and playback position from a common schedule and UTC time. Test joining midway through a song and resuming after sleep. Device clock differences can affect synchronization.
+
+For the first change, start with the mascot in the [visual template](source/mockup/noodle-radio.html) and the existing audio clock in [player.js](source/player.js). Try the three [listening examples](#listening-guide) to check that each dance fits its groove. Keep the mascot still when reduced motion is enabled and stop animation work when the tab is hidden.
+
+### More ways to listen
+
+- **Live and personal modes.** Join the shared broadcast or start a private, endless session. Let listeners skip, replay and experiment in personal mode, then return to the live point with one tap.
+- **Play with the band.** Let listeners change instruments, edit rhythms and bring parts in or out while the music plays. Apply changes on the next bar so the band stays together.
+- **Ambient soundscapes.** Give Tokyo rain, ramen shop chatter, passing trains and vinyl crackle their own optional volume controls.
+- **A world for each station.** Give each station its own illustration, colors, mascot outfit and atmosphere. Extend the music-reactive animation into the scene with details like steam rising on a snare hit or a sign pulsing with the bass.
+
+### Collect and share
+
+- **Personal vinyl collection.** Save favorite songs and their sleeves on the listener’s device. Store the station, seed and generator version so the collection stays small and changes to the engine can be tracked.
+- **Shareable mixtapes.** Put an ordered list of songs into one link. A friend can open it and play through the sequence in their browser.
+- **Daily limited-edition records.** Release a special composition and matching collectible cover each Tokyo day. Use the Tokyo date to give everyone the same daily pick.
+
+Keep the site deployable as static files. Generate the music locally, preserve offline personal listening and keep sharing independent of accounts or a backend. Check the cost of new visuals and sound layers in Low power mode and on a physical phone.
 
 ## Verification
 
