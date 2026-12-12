@@ -2,6 +2,9 @@
 // separately for download needs its own copy of those embedded font rules.
 async function exportCover(record) {
   const fonts = Array.from(document.styleSheets)
+    // All bundled faces are inline. A host's external stylesheet can be
+    // cross-origin and throw when reading cssRules.
+    .filter((sheet) => !sheet.href)
     .flatMap((sheet) => Array.from(sheet.cssRules))
     .filter(
       (rule) =>
@@ -47,21 +50,31 @@ function recordCrate() {
     temporary = false
 
   function read() {
-    const records = new Map()
+    let raw
     try {
-      const entries = JSON.parse(localStorage.getItem(storageKey) || '[]')
-      for (const entry of entries) {
-        const channel = route.indexOf(entry?.station)
-        const seed = entry?.seed
-        if (channel < 0 || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) continue
-        records.set(key({ channel, seed }), { channel, seed })
-      }
+      raw = localStorage.getItem(storageKey)
     } catch {
       temporary = true
+      return null
+    }
+    const records = new Map()
+    let entries
+    try {
+      entries = JSON.parse(raw)
+    } catch {
+      // Bad data should not prevent the next save from repairing the crate.
+      return records
+    }
+    if (!Array.isArray(entries)) return records
+    for (const entry of entries) {
+      const channel = route.indexOf(entry?.station)
+      const seed = entry?.seed
+      if (channel < 0 || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) continue
+      records.set(key({ channel, seed }), { channel, seed })
     }
     return records
   }
-  let saved = read()
+  let saved = read() ?? new Map()
 
   function mark() {
     cover.classList.toggle('collected', saved.has(key(current)))
@@ -113,7 +126,13 @@ function recordCrate() {
       button.title = record.title + ' · ' + (station.label || station.name)
       button.setAttribute('aria-label', button.title)
       button.innerHTML = sleeveArt(record)
-      button.onclick = () => inspect(record)
+      button.onclick = () => {
+        inspect(record)
+        if (crate.scrollTop > 0) {
+          crate.scrollTop = 0
+          listen.focus({ preventScroll: true })
+        }
+      }
       shelf.appendChild(button)
     }
     buttons()
@@ -141,7 +160,11 @@ function recordCrate() {
   }
   save.onclick = () => {
     const id = key(viewing)
-    if (saved.has(id)) saved.delete(id)
+    // Apply the action the listener saw to the latest list. A storage event
+    // from another tab may still be waiting behind this click.
+    const remove = saved.has(id)
+    if (!temporary) saved = read() ?? saved
+    if (remove) saved.delete(id)
     else {
       saved = new Map([[id, viewing], ...saved])
       page = 0
@@ -159,7 +182,7 @@ function recordCrate() {
   }
   window.addEventListener('storage', (event) => {
     if (temporary || (event.key !== storageKey && event.key !== null)) return
-    saved = read()
+    saved = read() ?? saved
     mark()
     if (crate.open) list()
   })

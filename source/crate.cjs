@@ -72,6 +72,11 @@ async function testCrate(p) {
   await p.reload()
   await p.click('.cover')
   assert.equal(await p.getAttribute('#save-record', 'aria-pressed'), 'false')
+  // An unrelated stylesheet with inaccessible CSS rules must not block export.
+  await p.route('https://theme.test/site.css', (route) =>
+    route.fulfill({ contentType: 'text/css', body: 'aside { color: red }' }),
+  )
+  await p.addStyleTag({ url: 'https://theme.test/site.css' })
   const download = p.waitForEvent('download')
   await p.click('#export-record')
   const file = await download
@@ -117,10 +122,45 @@ async function testStorageFallback(p) {
   console.log('Touch controls and session-only collection with storage blocked')
 }
 
+async function testStorageUpdates(p) {
+  const key = 'noodle-records-v1'
+  await p.goto(url + query)
+  await p.evaluate((key) => localStorage.setItem(key, 'invalid JSON'), key)
+  await p.reload()
+  await p.click('.cover')
+  await p.click('#save-record')
+  const read = () => p.evaluate((key) => JSON.parse(localStorage.getItem(key)), key)
+  const rain = { station: 'lofi', seed: 23 }
+  const other = { station: 'train', seed: 44 }
+  assert.deepEqual(await read(), [rain])
+
+  // Simulate a second tab writing before this tab gets its storage event.
+  const update = (entries) => p.evaluate(({ key, entries }) => {
+    localStorage.setItem(key, JSON.stringify(entries))
+    document.querySelector('#save-record').click()
+  }, { key, entries })
+  await update([other, rain])
+  assert.deepEqual(await read(), [other])
+  await update([rain, other]) // The other tab saved this song too.
+  assert.deepEqual(await read(), [rain, other])
+  assert.equal(await p.locator('#shelf button').count(), 2)
+  await p.setViewportSize({ width: 844, height: 390 })
+  await p.click('#shelf button[data-record="train/44"]')
+  assert(await p.evaluate(() => {
+    const print = document.querySelector('#print').getBoundingClientRect()
+    return print.top >= document.querySelector('#crate form').getBoundingClientRect().bottom
+  }))
+  await p.keyboard.press('Escape')
+  await p.setViewportSize({ width: 320, height: 568 })
+  await p.waitForFunction(() => document.querySelector('.player').getBoundingClientRect().bottom <= innerHeight)
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320)
+  console.log('Malformed storage, pending saves from a second tab and small screens')
+}
+
 ;(async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
   try {
-    for (const test of [testCrate, testStorageFallback]) {
+    for (const test of [testCrate, testStorageFallback, testStorageUpdates]) {
       const mobile = test === testStorageFallback
       const p = await browser.newPage({
         viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 },
