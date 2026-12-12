@@ -1,0 +1,12 @@
+{
+  "singleQuote": true,
+  "semi": false,
+  "printWidth": 110,
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": "*.html",
+      "options": { "embeddedLanguageFormatting": "off", "htmlWhitespaceSensitivity": "ignore" }
+    }
+  ]
+}
