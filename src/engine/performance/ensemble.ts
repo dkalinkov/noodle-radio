@@ -1,9 +1,10 @@
+import type { Song, Voice, Play } from '../score.js'
 import trio from '../../../assets/models/trio.json'
 import { dice } from '../../shared/song.js'
 
 // Take one joint bass/piano draw per beat. On the newer stations, interpolate
 // relative to the drummer's actual strokes. Keep club quarter notes on time.
-export function bandClock(song) {
+export function bandClock(song: Song) {
   const { meta } = song
   const { random, pick } = dice(meta.seed ^ 0xadc08)
   const intensity = [0.44, 0.4, 0.85, 0.77, 0.57, 0.22][meta.channel]
@@ -17,7 +18,7 @@ export function bandClock(song) {
   let bass = 0,
     keys = 0,
     energy = 1
-  return (i, events = []) => {
+  return (i: number, events: number[][] = []) => {
     const bar = song.bars[i]
     const { index, name } = bar
     const response = index % 4 === 3
@@ -28,8 +29,8 @@ export function bandClock(song) {
       [0, -0.045, 0.038, 0.002, 0.023, -0.026, 0.061, -0.026][index % 8] +
       random() * 0.043 -
       0.021
-    const follow = Array(17).fill(0)
-    const priority = Array(17).fill(0)
+    const follow = Array<number>(17).fill(0)
+    const priority = Array<number>(17).fill(0)
     if (!tight)
       for (const [stamp, number, velocity] of events) {
         const n = Math.round(stamp / 1000)
@@ -39,7 +40,7 @@ export function bandClock(song) {
           follow[n] = Math.max(-0.032, Math.min(0.032, (stamp * 0.001 - n) * pulse * 0.25))
         }
       }
-    const offsets = []
+    const offsets: number[][] = []
     for (let q = 0; q < 4; q++) {
       const v = random()
       const choice = density[q].findIndex((x) => x >= v)
@@ -47,14 +48,14 @@ export function bandClock(song) {
       keys = keys * 0.34 + ((choice % 9) - 4) * 0.0066
       offsets.push([bass * intensity, keys * intensity])
     }
-    const shift = (tick, part) => {
+    const shift = (tick: number, part: 0 | 1) => {
       const q = Math.min(3, Math.max(0, Math.floor(tick / 4)))
       const nearest = Math.round(tick)
       const anchor = priority[nearest] ? follow[nearest] : follow[q * 4] * 0.52
       return anchor * (part === 0 ? 0.85 : 0.57) + offsets[q][part]
     }
-    const gain = (s) => from + ((energy - from) * s) / 16
-    const hand = (s) => {
+    const gain = (s: number) => from + ((energy - from) * s) / 16
+    const hand = (s: number) => {
       const roll = !tight && s === 0 && random() < (bar.down || response ? 0.63 : 0.26) ? pick([-1, 1, 1]) : 0
       const samples = trio.touch.map((row) => pick(row))
       const values = samples.map(([timing, power, duration], n) => ({
@@ -75,7 +76,7 @@ export function bandClock(song) {
       const strength = (k === 0 ? 1.07 : !next && len < 3 ? 0.84 : long ? 1.08 : 0.96) * gain(s)
       const arc = Math.max(0.82, Math.min(1.18, 0.37 + 0.63 * velocity * 0.01))
       return {
-        dynamic: strength * arc * bar.expression,
+        dynamic: strength * arc * (bar.expression ?? 1),
         gate: connected
           ? Math.min(0.998, 0.67 + gate * 0.0035)
           : Math.min(1, (long ? 0.82 : 0.61) + gate * 0.0037),
@@ -95,7 +96,7 @@ export function bandClock(song) {
 
 // Sparse answer from another instrument. Resolve towards the following harmony
 // in the rest after the lead. Omit the answer when the lead fills that space.
-export function answer(song, idx, front, music, when, step, play) {
+export function answer<Bus>(song: Song, idx: number, front: Voice, music: Bus, when: (s: number) => number, step: number, play: Play<Bus>) {
   const b = song.bars[idx],
     next = song.bars[idx + 1]
   if (!next || b.final || b.name === 'outro' || b.name === 'build' || b.index % 2 === 0) return
@@ -109,10 +110,10 @@ export function answer(song, idx, front, music, when, step, play) {
   const mallet = !club && front !== 'vibes' && channel !== 0
   const voice = mallet ? 'vibes' : front === 'guitar' ? 'piano' : 'guitar'
   const start = Math.max(rest + 1, pick([9, 10, 11, 12]))
-  const target = next.phrase[0]?.[1] ?? next.chord.at(-1) + 8
+  const target = next.phrase[0]?.[1] ?? next.chord.at(-1)! + 8
   const tones = []
   for (let n = club ? 57 : 62; n <= (club ? 73 : 79); n++) if (b.tones.includes(n % 12)) tones.push(n)
-  const cost = (n) => Math.abs(n - target) + (last && n === last[1] ? 4 : 0)
+  const cost = (n: number) => Math.abs(n - target) + (last && n === last[1] ? 4 : 0)
   tones.sort((a, b) => cost(a) - cost(b))
   const end = tones[0]
   const lead = pick(tones.filter((x) => Math.abs(x - end) <= 7 && x !== end))

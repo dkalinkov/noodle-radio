@@ -17,7 +17,7 @@ function bundle(entry, platform = 'browser') {
 const { resolve } = require('node:path')
 process.chdir(resolve(__dirname, '../..'))
 fs.mkdirSync('dist/test', { recursive: true })
-write('dist/test/engine.cjs', bundle('src/engine/index.js', 'node'))
+write('dist/test/engine.cjs', bundle('src/engine/index.ts', 'node'))
 const { channels } = require('../../dist/test/engine.cjs')
 const { PNG } = require('pngjs')
 

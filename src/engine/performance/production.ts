@@ -1,3 +1,4 @@
+import type { Voice, ProducedBar, ProducedScore, Quality, Play, Stereo } from '../score.js'
 import { SR } from '../../shared/stations.js'
 import { dice } from '../../shared/song.js'
 import { answer, bandClock } from './ensemble.js'
@@ -9,13 +10,13 @@ import { carry } from '../mixing/carry.js'
 const cycle = 32768,
   mask = cycle - 1
 const sine = Float32Array.from({ length: cycle }, (_, i) => Math.sin((i * 2 * Math.PI) / cycle))
-const wave = (x) => sine[(x | 0) & mask]
-function strike(pair, at, length, draw) {
+const wave = (x: number) => sine[(x | 0) & mask]
+function strike(pair: Stereo, at: number, length: number, draw: (t: number, i: number) => void) {
   const start = Math.max(0, Math.round((at + 0.071) * SR)),
     n = Math.min(pair[0].length - start, Math.ceil(length * SR))
   for (let i = 0; i < n; i++) draw(i / SR, start + i)
 }
-function bassDrum(pair, at, level, club) {
+function bassDrum(pair: Stereo, at: number, level: number, club: boolean) {
   let phase = 0
   const fall = club ? 56 : 36
   strike(pair, at, club ? 0.43 : 0.34, (t, i) => {
@@ -26,7 +27,7 @@ function bassDrum(pair, at, level, club) {
     pair[1][i] += x
   })
 }
-function clap([L, R], at, level, rand, gate) {
+function clap([L, R]: Stereo, at: number, level: number, rand: () => number, gate: boolean) {
   let lp = 0,
     lo = 0,
     air = 0
@@ -41,7 +42,7 @@ function clap([L, R], at, level, rand, gate) {
     R[i] += env * (lp - 0.8 * lo - 0.2 * air)
   })
 }
-function tone(pair, at, note, length, level, voice, pan = 0) {
+function tone(pair: Stereo, at: number, note: number, length: number, level: number, voice: string, pan = 0) {
   const pad = voice === 'pad',
     low = voice === 'sub'
   const step = (cycle / SR) * 440 * 2 ** ((note - 69) / 12)
@@ -80,7 +81,7 @@ function tone(pair, at, note, length, level, voice, pan = 0) {
     }
   })
 }
-const kits = {
+const kits: Partial<Record<number, Voice>> = {
   36: 'kick',
   38: 'snare',
   40: 'snare',
@@ -163,7 +164,7 @@ const funkLines = [
     [15, 1, 7],
   ],
 ]
-export function produce(song, quality, play, first, beginBar) {
+export function produce(song: ProducedScore, quality: Quality, play: Play<Stereo>, first: number, beginBar: (index: number) => void) {
   const { meta, side, bars, drums, main, swing, offset } = song
   const { tempo, groove } = meta
   const lofi = side === 0,
@@ -171,19 +172,19 @@ export function produce(song, quality, play, first, beginBar) {
     club = side === 2
   const { random, advance } = dice(meta.seed ^ 0xfad103)
   const step = (15 / tempo) * (song.stretch || 1)
-  const r = (a, b) => a + (b - a) * random()
+  const r = (a: number, b: number) => a + (b - a) * random()
   const cursor = bars.slice(0, first).reduce((sum, b) => sum + b.frames, 0)
   const mix = consoleMix(song, quality, cursor)
   const clock = bandClock(song)
   let bar = 0
-  const buses = Array.from({ length: 3 }, () => [new Float32Array(9 * SR), new Float32Array(9 * SR)])
-  function arrange(t) {
+  const buses: Stereo[] = Array.from({ length: 3 }, () => [new Float32Array(9 * SR), new Float32Array(9 * SR)])
+  function arrange(t: number) {
     beginBar(bar)
     const b = bars[bar],
       { index, name, root, chord, final } = b
     const [kit, bottom, music] = buses
     const audible = bar >= first
-    const snareClap = (at, level, gate) => {
+    const snareClap = (at: number, level: number, gate: boolean) => {
       if (audible) clap(kit, at, level, random, gate)
       else advance(Math.ceil((gate ? 0.48 : 0.23) * SR))
     }
@@ -198,10 +199,10 @@ export function produce(song, quality, play, first, beginBar) {
     const end = index === 7,
       cut = end && (bars[bar + 1]?.name === 'drop' || bars[bar + 1]?.name === 'break')
     const dropOut = (stripped && (index < 4 || (name === 'outro' && !club && index >= 6))) || final
-    const tOf = (s) =>
+    const tOf = (s: number) =>
       t + step * (s + (s % 2 === 1 ? (lofi ? 0.11 + 0.12 * swing : club ? 0.032 + 0.055 * swing : 0.038) : 0))
     const drift = lofi ? 0.018 + 0.012 * swing : vapor ? 0.012 : 0.003
-    const hit = (name, at, v, pan = 0, detune = 0, len = 1.6, layer = 0) =>
+    const hit = (name: Voice, at: number, v: number, pan = 0, detune = 0, len = 1.6, layer = 0) =>
       play(kit, name, at, 0, len, v, pan, layer, 0.06, 0, detune)
     if (club && final) {
       // Two beats of the outgoing kit, then hand the downbeat to the new song.
@@ -546,12 +547,12 @@ export function produce(song, quality, play, first, beginBar) {
 }
 // Tape delay lines persist across render boundaries. The short head
 // adds pitch movement and a second, wider head creates the vaporwave chorus.
-function tap(line, head, delay) {
+function tap(line: Float32Array, head: number, delay: number) {
   const p = head - delay + 2048
   const i = p | 0
   return line[i & 2047] + (p - i) * (line[(i + 1) & 2047] - line[i & 2047])
 }
-function consoleMix(song, quality, cursor) {
+function consoleMix(song: ProducedScore, quality: Quality, cursor: number) {
   const { meta, side, hue } = song
   const lofi = side === 0,
     vapor = side === 1,
@@ -583,7 +584,7 @@ function consoleMix(song, quality, cursor) {
     const rise = Math.max(0, (phase - 0.977) / 0.023)
     return Math.max(Math.exp(-phase * (club ? 7 : 4)), rise * rise * (3 - 2 * rise))
   })
-  return ([[dl, dr], [bl, br], [ml, mr]], frames, b) => {
+  return ([[dl, dr], [bl, br], [ml, mr]]: Stereo[], frames: number, b: ProducedBar): Stereo => {
     // Give each broadcast bar its own crackle pattern, so late arrivals
     // get the same noise without running the earlier per-sample draws.
     const random = song.stretch ? dice(meta.seed ^ 0xb00b ^ cursor).random : vinyl.random

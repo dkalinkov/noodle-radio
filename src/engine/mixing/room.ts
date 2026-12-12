@@ -1,5 +1,5 @@
 // Short early reflections and a damped, diffuse tail. The room persists across blocks.
-export function room(jazz) {
+export function room(jazz: boolean) {
   const lengths = [1087, 1283, 1559, 1811]
   const [a, b, c, d] = lengths.map((n) => new Float32Array(n))
   const early = new Float32Array(997)
@@ -25,7 +25,7 @@ export function room(jazz) {
     compression = 1
   const fb = jazz ? 0.325 : 0.27,
     wet = jazz ? 0.245 : 0.185
-  return (left, right, count, trim) => {
+  return (left: Float32Array, right: Float32Array, count: number, trim: number) => {
     for (let n = 0; n < count; n++) {
       const L = left[n],
         R = right[n],
@@ -72,7 +72,7 @@ export function room(jazz) {
       right[n] = limit(trim * compression * (mono - wide))
     }
   }
-  function limit(x) {
+  function limit(x: number) {
     const level = Math.abs(x)
     return level < 0.57 ? x : Math.sign(x) * (0.57 + 0.315 * Math.tanh((level - 0.57) / 0.315))
   }

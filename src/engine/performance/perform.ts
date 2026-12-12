@@ -1,3 +1,4 @@
+import type { Voice, Instruments, Quality, Song, Stereo } from '../score.js'
 import { SR } from '../../shared/stations.js'
 import { dice } from '../../shared/song.js'
 import { answer, bandClock } from './ensemble.js'
@@ -7,7 +8,7 @@ import { carry } from '../mixing/carry.js'
 import { instruments } from '../instruments/acoustic.js'
 import { cues, extraTakes } from '../instruments/samples.js'
 
-const levels = {
+const levels: Partial<Record<Voice, number>> = {
   bass: 0.825,
   upright: 0.873,
   guitar: 1.04,
@@ -27,28 +28,28 @@ const levels = {
   crash: 1.15,
 }
 // One renderer per song. The recorder and the browser use the same path.
-export function perform(song, bank, quality, first = 0) {
+export function perform(song: Song, bank: Instruments, quality: Quality, first = 0): () => Stereo {
   // On a live join, advance the band's choices (including alternate takes
   // and touch) without mixing audio that predates the warm-up bar.
   let silent = first > 0
   const model = instruments(song.meta.seed, quality)
-  const { meta, bars, feel } = song
+  const { meta } = song
   const { channel, groove } = meta
   const rng = dice(meta.seed ^ 0x6a09e667).random
   const pop = channel === 0,
     funk = channel === 1,
     jazz = channel === 2
-  const r = (low, high) => low + (high - low) * rng(),
-    pick = (a) => a[Math.floor(rng() * a.length)]
+  const r = (low: number, high: number) => low + (high - low) * rng(),
+    pick = <T>(a: T[]) => a[Math.floor(rng() * a.length)]
   const air = room(jazz)
   const clock = bandClock(song)
   const embellish = dice(meta.seed ^ 0x86bdd1).random
-  const roundRobin = {}
-  function alternate(name, frequency) {
+  const roundRobin: Record<string, number> = {}
+  function alternate(name: string, frequency: number) {
     const count = (roundRobin[name] = (roundRobin[name] || 0) + 1)
     return count % frequency === 0
   }
-  const sync = (samples) => {
+  const sync = (samples: Instruments['notes']) => {
     const mark = samples instanceof Int16Array ? 13107 : 0.4
     const i = samples.subarray(0, 3800).findIndex((x) => x > mark)
     if (i < 0 || Math.abs(i - 1616) > 1400) throw Error('Missing sample bank sync mark')
@@ -57,15 +58,15 @@ export function perform(song, bank, quality, first = 0) {
   const takeOffset = sync(bank.touch)
   const mainOffset = sync(bank.notes),
     keysOffset = bank.keys ? sync(bank.keys) : 0
-  const history = {}
-  let left,
-    right,
+  const history: Record<string, number[]> = {}
+  let left: Float32Array<ArrayBuffer>,
+    right: Float32Array<ArrayBuffer>,
     bar = 0
   // Retrieve an actual take, choosing a neighbouring key and a softer or firmer touch.
-  function take(name, note, layer) {
+  function take(name: keyof typeof cues, note: number, layer: number) {
     const options = cues[name]
     let best = Infinity,
-      result
+      result = options[0]
     for (const sample of options) {
       const cost =
         Math.abs(note - sample[2]) +
@@ -81,12 +82,12 @@ export function perform(song, bank, quality, first = 0) {
     return result
   }
   function play(
-    name,
-    at,
-    pitch,
-    length,
-    level,
-    pan,
+    name: Voice,
+    at: number,
+    pitch: number,
+    length: number,
+    level: number,
+    pan: number,
     layer = 0,
     release = 0.14,
     bend = 0,
@@ -167,7 +168,7 @@ export function perform(song, bank, quality, first = 0) {
       src += step
     }
   }
-  if (channel >= 3) {
+  if ('side' in song) {
     return produce(
       song,
       quality,
@@ -184,6 +185,7 @@ export function perform(song, bank, quality, first = 0) {
       },
     )
   }
+  const { bars, feel } = song
   const funkKicks = [
     [0, 3, 6, 10, 14],
     [0, 6, 7, 10],
@@ -211,7 +213,7 @@ export function perform(song, bank, quality, first = 0) {
           [0, 4, 7, 11, 14],
         ]
   )[groove]
-  function arrange(t, duration) {
+  function arrange(t: number, duration: number) {
     const current = bars[bar]
     const feelBar = clock(bar)
     const { root, chord, down, bridge, solo, final, strength, refrain, lead, index: b } = current
@@ -219,16 +221,16 @@ export function perform(song, bank, quality, first = 0) {
     const step = duration / 16,
       opening = bar === 0
     const swing = jazz ? [0, 0.25, 0.49, 0.21] : funk ? [0, 0.178, 0.035, 0.16] : [0, 0.089, 0.02, 0.1]
-    function time(s) {
+    function time(s: number) {
       const whole = Math.floor(s),
         frac = s - whole
       return t + step * (s + feel * ((1 - frac) * swing[whole % 4] + frac * swing[(whole + 1) % 4]))
     }
-    const span = (s, len) => time(s + len) - time(s)
+    const span = (s: number, len: number) => time(s + len) - time(s)
     const push = r(-0.006, 0.005),
       delay = r(0.008, 0.025),
       intensity = strength * (down ? 0.79 : bridge ? 1.03 : 1)
-    const hit = (name, s, vol, pan = 0, layer = 0, pitch = 0, late = 0, len = 4) => {
+    const hit = (name: Voice, s: number, vol: number, pan = 0, layer = 0, pitch = 0, late = 0, len = 4) => {
       play(
         name,
         time(s) + push + late + r(-0.006, 0.006),
@@ -362,12 +364,12 @@ export function perform(song, bank, quality, first = 0) {
     if (!jazz && !b && !down && !opening) hit('crash', 0, 0.082, 0.37, 0, -0.45)
 
     // Monophonic bass line with passing notes into the next harmony.
-    const fit = (n) => (n > 46 ? n - 12 : n < 28 ? n + 12 : n)
+    const fit = (n: number) => (n > 46 ? n - 12 : n < 28 ? n + 12 : n)
     const fifth = fit(root + current.fifth),
       oct = root > 34 ? root - 12 : root + 12,
       third = fit(root + current.third)
     const approach = fit(next + (rng() < 0.68 ? -1 : 1))
-    const bass = (s, n, len, v, slide = 0) => {
+    const bass = (s: number, n: number, len: number, v: number, slide = 0) => {
       const at = time(s) + push + r(0.002, 0.01) + feelBar.shift(s, 0)
       play(
         jazz ? 'upright' : 'bass',
@@ -437,7 +439,7 @@ export function perform(song, bank, quality, first = 0) {
       }
     }
     // Piano voicings spread slightly under the hands. Alternate pick direction on guitar.
-    const piano = (s, len, gain, keys = chord, roll = 0.008) => {
+    const piano = (s: number, len: number, gain: number, keys = chord, roll = 0.008) => {
       const at = time(s) + delay + r(-0.005, 0.007) + feelBar.shift(s, 1)
       const hand = feelBar.hand(s)
       if (s === 0 && len > 5 && b % 2 === 0) play('pedal', at + step * len, 0, 0.28, 0.015, -0.15)
@@ -455,7 +457,7 @@ export function perform(song, bank, quality, first = 0) {
         )
       })
     }
-    const strum = (s, len, gain, up = false) => {
+    const strum = (s: number, len: number, gain: number, up = false) => {
       const keys = chord.slice(up ? 1 : 0)
       if (up) keys.reverse()
       const at = time(s) + r(-0.011, 0.004)
@@ -473,7 +475,7 @@ export function perform(song, bank, quality, first = 0) {
         )
       })
     }
-    const scratch = (s) => hit('muted', s, 0.052, 0.44, 0, r(-0.7, 0.7), -0.006)
+    const scratch = (s: number) => hit('muted', s, 0.052, 0.44, 0, r(-0.7, 0.7), -0.006)
     if (jazz) {
       piano(b % 2 === 0 ? 0 : pick([0, 2, 4]), b % 2 === 0 ? 7.46 : 4.7, 0.232, chord, r(0.007, 0.021))
       if (b % 4 !== 3 && !down) {
@@ -561,7 +563,7 @@ export function perform(song, bank, quality, first = 0) {
     arrange(0, frames / SR)
     bar++
     air(left, right, frames, [1.21, 1.19, 1.57][channel])
-    const result = [left.slice(0, frames), right.slice(0, frames)]
+    const result: Stereo = [left.slice(0, frames), right.slice(0, frames)]
     carry(left, frames)
     carry(right, frames)
     return result

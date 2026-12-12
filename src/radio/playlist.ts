@@ -1,3 +1,6 @@
+import type { Instruments, Song, Stereo } from '../engine/score.js'
+import type { BroadcastSlot, StationId } from '../shared/music.js'
+import type { AudioBlock } from '../shared/messages.js'
 import { SR } from '../shared/stations.js'
 import { overlapFrames } from '../shared/song.js'
 import { broadcastAt } from './broadcast.js'
@@ -7,7 +10,7 @@ import { makeSong } from '../engine/composition/director.js'
 
 // Keep the pitch and all the score's rubato. Spread the difference between
 // the planned slot and the exact score over the bars before synthesis.
-export function broadcastSong(slot) {
+export function broadcastSong(slot: BroadcastSlot) {
   const song = makeSong(slot.channel, slot.seed)
   const length = slot.end - slot.start
   const frames = Math.round(song.meta.duration * SR) + song.fade
@@ -27,11 +30,11 @@ export function broadcastSong(slot) {
 
 // Save just the final chord and room tail. The next block begins on the new
 // song's clock, so the timestamp, song ID and sound stay in sync during overlap.
-export function station(channel, seed, samples, quality = { light: false }, liveFrame) {
-  let song, render, index, offset, tail
+export function station(channel: StationId, seed: number, samples: Instruments, quality = { light: false }, liveFrame?: number) {
+  let song: Song | null = null, render: () => Stereo, index: number, offset: number, tail: Stereo | null = null
   const live = liveFrame !== undefined
   // Joining during a crossfade also needs the previous band's last chord.
-  if (live) {
+  if (liveFrame !== undefined) {
     const slot = broadcastAt(channel, liveFrame)
     const elapsed = liveFrame - slot.start
     // The longest fade outlasts an entire Techno Funk bar. Use the actual
@@ -43,13 +46,13 @@ export function station(channel, seed, samples, quality = { light: false }, live
   }
   return next
 
-  function next() {
+  function next(): AudioBlock {
     const first = !song
-    if (first) {
-      const slot = live && broadcastAt(channel, liveFrame)
+    if (!song) {
+      const slot = liveFrame !== undefined && broadcastAt(channel, liveFrame)
       song = slot ? broadcastSong(slot) : makeSong(channel, seed)
       index = offset = 0
-      if (slot) {
+      if (slot && liveFrame !== undefined) {
         while (slot.start + offset + song.bars[index].frames <= liveFrame) {
           offset += song.bars[index++].frames
         }
@@ -76,8 +79,8 @@ export function station(channel, seed, samples, quality = { light: false }, live
     }
     offset += frames
     if (++index === song.bars.length) {
-      tail = pair.map((x) => x.slice(-song.fade))
-      pair = pair.map((x) => x.slice(0, -song.fade))
+      tail = [pair[0].slice(-song.fade), pair[1].slice(-song.fade)]
+      pair = [pair[0].slice(0, -song.fade), pair[1].slice(0, -song.fade)]
       if (!live) seed = successor(song.meta)
       song = null
     }
