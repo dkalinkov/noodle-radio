@@ -42,9 +42,9 @@ The aim is expressive, genre-specific music that can run for hours on everyday d
 
 The current engine passed checks on 2,400 scores, twelve song transitions and offline Chromium playback. A useful next test is a longer listening session on a physical phone to check battery use, temperature, background playback and whether the songs still feel varied. The existing mobile checks use desktop browser emulation.
 
-- The [engine guide](source/README.md) covers station logic, training, performance budgets and test results. The [library notes](source/LIBRARIES.md) explain the model and data choices.
-- The [visual template](source/mockup/noodle-radio.html), [artwork prompts](source/mockup/prompts.md), fonts, licenses and images live under `source/mockup/`. Edit the template, scripts and styles under `source/`, then rebuild.
-- The [music credits](source/credits.txt) and [drum takes](source/takes.txt) describe the source material. Keep the credits bundled with the player.
+- The [engine guide](docs/engine.md) covers station logic, training, performance budgets and test results. The [library notes](docs/libraries.md) explain the model and data choices.
+- The [visual template](src/player/index.html), [artwork prompts](docs/artwork.md), fonts, licenses and images are tracked separately. Edit the player in `src/player/` and artwork in `assets/`, then rebuild.
+- The [music credits](assets/samples/credits.txt) and [drum takes](assets/samples/takes.txt) describe the source material. Keep the credits bundled with the player.
 
 ## Roadmap
 
@@ -80,4 +80,4 @@ Keep the site deployable as static files. Generate the music locally, preserve o
 
 Run `npm test` for scores, transport, listening links, dancing, a full day of Tokyo lighting and the Record crate. The tests include offline cover downloads, saved playback after a reload and blocked storage. Run `npm run test:playback` for two listeners in different time zones, clock changes, simulated sleep, the UTC hour boundary, rapid switching, touch controls and automatic changes of song, tempo and cover. These tests use Chromium at `/usr/bin/chromium`.
 
-The generated HTML and older builds under `previous/` stay local. The current build and tests need no archived files. For comparisons in another checkout, supply the earlier HTML to `source/audition.cjs` or use `node measure.cjs 24 skip` from `source/` to profile just the current player.
+The generated HTML and older builds under `previous/` stay local. The current build and tests need no archived files. For comparisons in another checkout, supply the earlier HTML to `tools/sampling/audition.cjs` or use `node ../../tools/profiling/measure.cjs 24 skip` from `dist/test/` to profile just the current player.

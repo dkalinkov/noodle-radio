@@ -28,7 +28,7 @@ The generator uses a finite musical vocabulary. Related chord progressions and r
 
 ## Reproduction
 
-The bundled library comes from the tonal 6.19.1 npm package, browser/tonal.min.js, with its source map reference removed. The original MIT notice is included in vendor/tonal.LICENSE and in the built page.
+esbuild bundles the required modules from the pinned tonal 6.19.1 npm package. The original MIT notice is included in assets/licenses/tonal.LICENSE and in the built page.
 
 Run `node validate.cjs 120` to check 120 consecutive scores per station. The melody check compares intervals relative to the first note of the verse so moving a melody into a different key alone does not count as a new melody. The three new stations also have a check for variation in onset patterns. These are structural measures. Listening is still the best way to judge how different the songs feel.
 
