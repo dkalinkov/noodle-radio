@@ -13,8 +13,12 @@ const files = new Map([
 ])
 async function serve(req, res) {
   const name = files.get(req.url.split('?')[0])
-  if (!name || !['GET', 'HEAD'].includes(req.method)) {
+  if (!name) {
     res.writeHead(404).end()
+    return
+  }
+  if (!['GET', 'HEAD'].includes(req.method)) {
+    res.writeHead(405, { Allow: 'GET, HEAD' }).end()
     return
   }
   let file
@@ -43,7 +47,7 @@ async function serve(req, res) {
     }
     headers['Content-Length'] = end - start + 1
     res.writeHead(headers['Content-Range'] ? 206 : 200, headers)
-    if (req.method === 'HEAD') return res.end()
+    if (req.method === 'HEAD' || !size) return res.end()
     await pipeline(file.createReadStream({ start, end }), res)
   } catch (error) {
     if (res.headersSent || res.destroyed) res.destroy()
