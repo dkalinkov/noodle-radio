@@ -238,7 +238,7 @@ function perform(song, bank, quality, first = 0) {
     }
   }
   if (channel >= 3) {
-    const next = produce(
+    return produce(
       song,
       quality,
       (stereo, ...args) => {
@@ -246,9 +246,13 @@ function perform(song, bank, quality, first = 0) {
         play(...args)
       },
       first,
+      (index) => {
+        // The producer owns the counter, including silent bars on live joins.
+        // Only the very first downbeat needs to suppress fret shifts.
+        bar = index
+        silent = index < first
+      },
     )
-    silent = false
-    return next
   }
   const funkKicks = [
     [0, 3, 6, 10, 14],

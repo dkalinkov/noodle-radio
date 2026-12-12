@@ -157,7 +157,7 @@ const funkLines = [
     [15, 1, 7],
   ],
 ]
-function produce(song, quality, play, first) {
+function produce(song, quality, play, first, beginBar) {
   const { meta, side, bars, drums, main, swing, offset } = song
   const { tempo, groove } = meta
   const lofi = side === 0,
@@ -172,6 +172,7 @@ function produce(song, quality, play, first) {
   let bar = 0
   const buses = Array.from({ length: 3 }, () => [new Float32Array(9 * SR), new Float32Array(9 * SR)])
   function arrange(t) {
+    beginBar(bar)
     const b = bars[bar],
       { index, name, root, chord, final } = b
     const [kit, bottom, music] = buses
