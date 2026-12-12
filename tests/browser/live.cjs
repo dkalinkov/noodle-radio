@@ -1,6 +1,7 @@
+/* global $, ahead, bar, busy, ctx, generation, job, joins, listeningTime, live, loaded, now, pending, scope, selected, sentEarly, syncTrack, timeline, ui, utcFrame */
 const assert = require('node:assert/strict')
-const { pathToFileURL } = require('node:url')
-const { chromium } = require('playwright-core')
+const { test } = require('node:test')
+const { launch, playerUrl } = require('./fixture.cjs')
 const {
   SR,
   broadcastAt,
@@ -9,7 +10,7 @@ const {
   hourFrames,
   successor,
 } = require('../../.cache/test/engine.cjs')
-const url = pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
+const url = playerUrl
 const midnight = Date.parse('2027-01-01T00:00:00Z')
 const frame = (ms) => ms * (SR / 1000)
 
@@ -252,15 +253,12 @@ async function listenTogether(browser) {
   console.log('Clock correction, year boundary, audible handoff and leaving live on a phone')
 }
 
-;(async () => {
+test('Two listeners follow the same live broadcast across joins, stalls and a year boundary', async () => {
   schedule()
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+  const browser = await launch()
   try {
     await listenTogether(browser)
   } finally {
     await browser.close()
   }
-})().catch((err) => {
-  console.error(err)
-  process.exitCode = 1
 })

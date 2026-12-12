@@ -1,6 +1,8 @@
+/* global active, ctx, generation, loaded, low, now, sampling */
 const assert = require('node:assert/strict')
-const { chromium } = require('playwright-core')
-const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
+const { test } = require('node:test')
+const { launch, playerUrl } = require('./fixture.cjs')
+const url = playerUrl
 
 async function checkDay(browser) {
   const page = await browser.newPage({
@@ -130,15 +132,12 @@ async function checkPreviews(browser) {
   console.log('Mobile previews, local time independence and uninterrupted offline playback')
 }
 
-;(async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+test('Tokyo lighting across a full day and mobile previews', async () => {
+  const browser = await launch()
   try {
     await checkDay(browser)
     await checkPreviews(browser)
   } finally {
     await browser.close()
   }
-})().catch((err) => {
-  console.error(err)
-  process.exit(1)
 })

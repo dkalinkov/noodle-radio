@@ -1,12 +1,13 @@
-const { chromium } = require('playwright-core')
+/* global ahead, ctx, loaded, mixer, now, scope */
+const { test } = require('node:test')
+const { launch, playerUrl, output } = require('./fixture.cjs')
 const assert = require('node:assert/strict')
 const { successor } = require('../../.cache/test/engine.cjs')
-;(async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+test('Offline playback, controls and responsive layout', async () => {
+  const b = await launch()
   try {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
-    const url =
-      process.argv[2] || require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
+    const url = process.argv[2] || playerUrl
     await p.context().setOffline(url.startsWith('file:'))
     const errors = []
     p.on('request', (req) => {
@@ -38,7 +39,7 @@ const { successor } = require('../../.cache/test/engine.cjs')
     assert((await p.textContent('dialog pre')).includes('Groove MIDI'))
     await p.keyboard.press('Escape')
     await p.evaluate(() => document.activeElement.blur())
-    await p.screenshot({ path: 'desktop.png' })
+    await p.screenshot({ path: output('desktop.png') })
     await p.click('.control')
     await p.waitForFunction(() => ctx.state === 'suspended')
     const elapsed = await p.evaluate(() => ctx.currentTime)
@@ -68,13 +69,13 @@ const { successor } = require('../../.cache/test/engine.cjs')
     await p.click('nav button:nth-child(6)')
     const jazz = await sound()
     assert.equal(jazz.channel, 2)
-    await p.screenshot({ path: 'phone.png' })
+    await p.screenshot({ path: output('phone.png') })
     await p.click('.list')
     assert.equal((await sound()).seed, successor(jazz))
     await p.setViewportSize({ width: 1280, height: 720 })
     await p.click('nav button:nth-child(3)')
     await sound()
-    await p.screenshot({ path: 'laptop.png' })
+    await p.screenshot({ path: output('laptop.png') })
     const before = await p.evaluate(() => ahead)
     await p.waitForFunction((x) => ahead > x + 1, before, { timeout: 14500 })
     await sound()
@@ -86,7 +87,4 @@ const { successor } = require('../../.cache/test/engine.cjs')
   } finally {
     await b.close()
   }
-})().catch((err) => {
-  console.error(err)
-  process.exit(1)
 })

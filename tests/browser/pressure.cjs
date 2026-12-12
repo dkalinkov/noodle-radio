@@ -1,8 +1,10 @@
-const { chromium } = require('playwright-core')
+/* global $, SR, ahead, audible, busy, controls, ctx, generation, loaded, low, now, previousBus, ready, sources, test, toggle, ui */
+const { test: runTest } = require('node:test')
+const { launch, playerUrl } = require('./fixture.cjs')
 const assert = require('node:assert/strict')
-const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
-;(async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+const url = playerUrl
+runTest('Bounded audio scheduling under rapid switches and CPU throttling', async () => {
+  const b = await launch()
   try {
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
     await p.context().setOffline(true)
@@ -127,7 +129,4 @@ const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.htm
   } finally {
     await b.close()
   }
-})().catch((err) => {
-  console.error(err)
-  process.exit(1)
 })

@@ -1,6 +1,8 @@
-const { chromium } = require('playwright-core')
+/* global $, active, busy, ctx, job, listeningTime, live, loaded, mascot, now, poses, sources */
+const { test } = require('node:test')
+const { launch, playerUrl } = require('./fixture.cjs')
 const assert = require('node:assert/strict')
-const page = process.argv[2] || require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
+const page = process.argv[2] || playerUrl
 
 async function checkTransport(p) {
   // Exercise history on an HTTP origin without relying on a development server.
@@ -114,8 +116,8 @@ async function checkMotionSettings(p) {
   assert((await p.evaluate(() => poses.at(-1).beat)) < 1)
 }
 
-;(async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+test('Listening links, beat sync, motion preferences and recovery', async () => {
+  const b = await launch()
   try {
     const p = await b.newPage({ reducedMotion: 'no-preference' })
     p.setDefaultTimeout(7500)
@@ -172,7 +174,4 @@ async function checkMotionSettings(p) {
   } finally {
     await b.close()
   }
-})().catch((err) => {
-  console.error(err)
-  process.exit(1)
 })

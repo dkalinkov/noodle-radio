@@ -1,11 +1,12 @@
+/* global ctx, loaded, now */
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
-const { pathToFileURL } = require('node:url')
-const { chromium } = require('playwright-core')
+const { test } = require('node:test')
+const { launch, playerUrl } = require('./fixture.cjs')
 const { PNG } = require('pngjs')
 const { identity, successor } = require('../../.cache/test/engine.cjs')
 
-const url = pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
+const url = playerUrl
 const query = '?station=lofi&seed=23'
 
 async function testCrate(p) {
@@ -204,8 +205,8 @@ async function testStorageUpdates(p) {
   console.log('Malformed storage, pending saves from a second tab and small screens')
 }
 
-;(async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+test('Collect, store, replay and export sleeves', async () => {
+  const browser = await launch()
   try {
     for (const test of [testCrate, testStorageFallback, testStorageUpdates]) {
       const mobile = test === testStorageFallback
@@ -225,7 +226,4 @@ async function testStorageUpdates(p) {
   } finally {
     await browser.close()
   }
-})().catch((err) => {
-  console.error(err)
-  process.exit(1)
 })

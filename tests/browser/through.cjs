@@ -1,8 +1,10 @@
-const { chromium } = require('playwright-core')
+/* global ctx, listeningTime, mascot, now, observeClock, pending, scope */
+const { test } = require('node:test')
+const { launch, playerUrl } = require('./fixture.cjs')
 const assert = require('node:assert/strict')
 const { successor } = require('../../.cache/test/engine.cjs')
-;(async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+test('Audible track changes advance the title, sleeve and dance together', async () => {
+  const b = await launch()
   try {
     const p = await b.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: 'no-preference' })
     await p.context().setOffline(true)
@@ -35,14 +37,14 @@ const { successor } = require('../../.cache/test/engine.cjs')
           }
         }
       },
-      Number(process.argv[2] || 1),
+      Number(process.argv[2] || process.env.PLAYBACK_RATE || 1),
     )
     const errors = []
     p.on('pageerror', (err) => errors.push(err.message))
     p.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
     })
-    await p.goto(require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href)
+    await p.goto(playerUrl)
     await p.evaluate(() => {
       // Capture the exact instant used to draw. At 8x a second clock
       // read can already be in the next output buffer.
@@ -81,7 +83,10 @@ const { successor } = require('../../.cache/test/engine.cjs')
     await p.click('#save-record')
     assert.equal(await p.getAttribute('#shelf button', 'data-record'), 'lofi/' + first.seed)
     await p.keyboard.press('Escape')
-    assert(Math.abs(info[1] - info[0].start) < 0.1 * Number(process.argv[2] || 1) + 0.15)
+    assert(
+      Math.abs(info[1] - info[0].start) <
+        0.1 * Number(process.argv[2] || process.env.PLAYBACK_RATE || 1) + 0.15,
+    )
     await p.waitForFunction((seed) => window.pose.seed === seed, info[0].seed)
     const after = await p.evaluate(() => window.pose)
     assert(Math.abs(after.beat - ((after.time - info[0].start) * info[0].tempo) / 60) < 0.1)
@@ -95,7 +100,4 @@ const { successor } = require('../../.cache/test/engine.cjs')
   } finally {
     await b.close()
   }
-})().catch((err) => {
-  console.error(err)
-  process.exit(1)
 })
