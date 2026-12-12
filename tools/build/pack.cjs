@@ -62,7 +62,7 @@ const data = {
   'session-credits': [read('assets/samples/credits.txt'), read('assets/samples/takes.txt'), read('assets/licenses/jtd.LICENSE')].join('\n'),
   'tonal-license': read('assets/licenses/tonal.LICENSE'),
   'font-licenses': fontLicenses.join('\n'),
-  synthesis: bundle('src/audio/worker.js'),
+  synthesis: bundle('src/audio/worker.ts'),
 }
 const parts = {
   favicon: '<link rel="icon" href="data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64') + '">',

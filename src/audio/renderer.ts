@@ -1,19 +1,24 @@
+import type { AudioBlock, BankName, RenderedBar, WorkerRequest } from '../shared/messages.js'
+type CompactBank = Record<BankName, Int16Array>
+function complete(bank: Partial<CompactBank>): bank is CompactBank {
+  return !!(bank.keys && bank.touch && bank.notes)
+}
 import { SR } from '../shared/stations.js'
 import { station } from '../radio/playlist.js'
 import { identity, successor } from '../engine/composition/composer.js'
 
-export function createRenderer(send, time = () => performance.now()) {
+export function createRenderer(send: (block: RenderedBar) => void, time = () => performance.now()) {
   // Retain exactly one compact bank across station changes. The UI transfers
   // each decoded mono buffer once, then drops its reference.
-  const bank = {}
-  let compose,
-    current,
+  const bank: Partial<CompactBank> = {}
+  let compose: (() => AudioBlock) | undefined,
+    current: number | undefined,
     expensive = 0,
     healthy = 0,
     conserve = false
   const quality = { light: false }
-  function receive(data) {
-    if (data.bank) {
+  function receive(data: WorkerRequest) {
+    if ('bank' in data) {
       const raw = data.samples
       const compact = new Int16Array(raw.length)
       for (let i = 0; i < raw.length; i++)
@@ -22,7 +27,8 @@ export function createRenderer(send, time = () => performance.now()) {
       return
     }
     quality.light = conserve || !!data.low
-    if (data.ch !== undefined) {
+    if ('ch' in data) {
+      if (!complete(bank)) throw Error('Instrument banks are still loading')
       // Next works even on a jacket selected before the first press of Play.
       const seed = data.skip ? successor(identity(data.ch, data.seed)) : data.seed
       compose = station(data.ch, seed, bank, quality, data.liveFrame)
@@ -42,11 +48,7 @@ export function createRenderer(send, time = () => performance.now()) {
       if (fraction > 0.16 || expensive >= 2) conserve = true
       else if (healthy >= 16) conserve = false
     }
-    block.id = current
-    block.light = quality.light
-    block.conserve = conserve
-    block.ms = elapsed
-    send(block)
+    send({ ...block, id: current, light: quality.light, conserve, ms: elapsed })
   }
   return { send: receive, bank }
 }

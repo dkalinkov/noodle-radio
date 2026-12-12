@@ -1,3 +1,5 @@
+import type { BroadcastSlot, SongInfo, StationId } from '../shared/music.js'
+type Planned = SongInfo & { frames: number }
 import { SR } from '../shared/stations.js'
 import { dice, songInfo, songGroups, overlapFrames } from '../shared/song.js'
 
@@ -5,7 +7,7 @@ import { dice, songInfo, songGroups, overlapFrames } from '../shared/song.js'
 // the earlier songs. All timestamps here are integer frames since the Unix epoch.
 export const hourFrames = 3600 * SR
 
-function plannedFrames({ channel, seed, tempo }) {
+function plannedFrames({ channel, seed, tempo }: SongInfo) {
   const draw = dice(seed ^ (channel < 3 ? 0xf97aedb1 : 0xb2ea84))
   if (channel >= 3) draw.random() // Second theme, before the length draw.
   const groups = songGroups(channel, tempo, draw.pick)
@@ -14,11 +16,11 @@ function plannedFrames({ channel, seed, tempo }) {
   return Math.round(((groups * 8 + rubato) * SR * 240) / tempo) - overlapFrames(channel, tempo)
 }
 
-export function broadcastHour(channel, hour) {
+export function broadcastHour(channel: StationId, hour: number): BroadcastSlot[] {
   const { random } = dice(Math.imul(hour, 0x9e3779b1) ^ Math.imul(channel + 1, 0x85ebca6b))
-  const tracks = []
+  const tracks: Planned[] = []
   let length = 0,
-    best,
+    best: Planned[] | undefined,
     duration = 0
   // Slide a 15-song window until its duration is within 0.1% of an hour.
   // Bound the search on slow phones, retaining the closest complete show.
@@ -30,15 +32,16 @@ export function broadcastHour(channel, hour) {
       (prev.key === song.key || prev.groove === song.groove ||
         Math.abs(prev.tempo - song.tempo) < 4 || prev.title === song.title)
     ) continue
-    song.frames = plannedFrames(song)
-    tracks.push(song)
-    length += song.frames
-    if (tracks.length > 15) length -= tracks.shift().frames
+    const frames = plannedFrames(song)
+    tracks.push({ ...song, frames })
+    length += frames
+    if (tracks.length > 15) length -= tracks.shift()!.frames
     if (tracks.length < 15 || Math.abs(length - hourFrames) >= Math.abs(duration - hourFrames)) continue
     best = tracks.slice()
     duration = length
     if (Math.abs(duration - hourFrames) <= hourFrames / 1000) break
   }
+  if (!best) throw Error('Unable to schedule a complete broadcast hour')
   let elapsed = 0
   const base = hour * hourFrames
   let end = base
@@ -51,6 +54,9 @@ export function broadcastHour(channel, hour) {
   })
 }
 
-export function broadcastAt(channel, frame) {
-  return broadcastHour(channel, Math.floor(frame / hourFrames)).find((track) => frame < track.end)
+export function broadcastAt(channel: StationId, frame: number): BroadcastSlot {
+  const hour = broadcastHour(channel, Math.floor(frame / hourFrames))
+  const slot = hour.find((track) => frame < track.end)
+  if (!slot) throw RangeError('Frame outside broadcast hour')
+  return slot
 }

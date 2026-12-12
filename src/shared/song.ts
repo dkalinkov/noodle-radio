@@ -1,7 +1,9 @@
+import type { SongInfo, StationId } from './music.js'
+export type PickOne = <T>(choices: readonly T[]) => T
 import { channels, SR } from './stations.js'
 
 // A seed fixes the score, instrumental gestures and track ID, so a replay is exact.
-export function dice(seed) {
+export function dice(seed: number) {
   let state = seed >>> 0
   const random = () => {
     state = (state + 0x6d2b79f5) >>> 0
@@ -10,9 +12,9 @@ export function dice(seed) {
     z ^= z + Math.imul(z ^ (z >>> 7), z | 61)
     return ((z ^ (z >>> 14)) >>> 0) / 4294967296
   }
-  const pick = (a) => a[Math.floor(random() * a.length)]
+  const pick: PickOne = (a) => a[Math.floor(random() * a.length)]
   // Skip a known number of draws without synthesizing the intervening samples.
-  const advance = (n) => (state = (state + Math.imul(n, 0x6d2b79f5)) >>> 0)
+  const advance = (n: number) => (state = (state + Math.imul(n, 0x6d2b79f5)) >>> 0)
   return { random, pick, advance }
 }
 const names = [
@@ -41,7 +43,7 @@ const names = [
     'Cut Hook System Bass Mode Rush Switch Circuit Lane Track Fever Break Bounce Lift Drive Funk',
   ],
 ]
-export function songInfo(channel, seed, { pick, random } = dice(seed)) {
+export function songInfo(channel: StationId, seed: number, { pick, random } = dice(seed)): SongInfo {
   const [min, max] = channels[channel].bpm,
     [a, b] = names[channel]
   const first = pick(a.split(' ')),
@@ -53,7 +55,7 @@ export function songInfo(channel, seed, { pick, random } = dice(seed)) {
 }
 
 // Length in eight-bar groups, counting the two four-bar bookends as one.
-export function songGroups(channel, tempo, pick) {
+export function songGroups(channel: StationId, tempo: number, pick: PickOne) {
   const side = channel >= 3
   const counts = Array.from({ length: side ? 18 : 15 }, (_, i) => i + (side ? 6 : 7)).filter((n) => {
     const seconds = (n * 1920) / tempo
@@ -61,6 +63,6 @@ export function songGroups(channel, tempo, pick) {
   })
   return pick(counts)
 }
-export function overlapFrames(channel, tempo) {
+export function overlapFrames(channel: StationId, tempo: number) {
   return Math.round(SR * (channel === 5 ? 120 / tempo : Math.min(channel < 3 ? 1.95 : 2.2, 150 / tempo)))
 }
