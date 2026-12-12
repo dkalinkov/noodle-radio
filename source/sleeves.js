@@ -214,9 +214,133 @@ function sleeveArt({ channel, seed }) {
     )
   }
 
+  function coast() {
+    const x = n(115, 344)
+    const wheel = dot(0, 0, 31, ink) + dot(0, 0, 17, paper) + dot(0, 0, 11, mid) + dot(0, 0, 6, ink)
+    const car =
+      path('M7 39H98L157 0H253L305 39L372 47L387 72L381 85H4L0 59Z', ink) +
+      path('M111 39L161 6H187L175 39ZM185 39L196 6H249L292 39Z', paper) +
+      path('M177 6H186L174 39H135ZM240 6L211 39H203L232 6Z', sky) +
+      path('M5 45H298L367 51L381 68H7Z', red) +
+      rect(11, 70, 366, 9, red) +
+      rect(154, 51, 21, 5, ink) +
+      rect(4, 51, 32, 12, gold) +
+      rect(339, 55, 33, 8, paper) +
+      (variant === 2 ? rect(168, -17, 76, 15, ink, 4) + rect(176, -24, 24, 7, ink, 3) : '') +
+      group('translate(72 82)', wheel) +
+      group('translate(311 82)', wheel)
+    return flip(
+      dot(x, 228, 92, gold) +
+        clouds() +
+        path('M-5 245l103-59 82 48 68-7 32 19 95-58 105 53v61H0Z', mid) +
+        rect(0, 256, 480, 100, ink) +
+        rect(0, 258, 480, 87, sky) +
+        repeat(14, () => rect(n(0, 450), n(266, 325), n(20, 103), n(1, 4), paper)) +
+        repeat(9, (i) => rect(x - 54 + n(-22, 22), 261 + 8 * i, n(47, 113), 5, gold)) +
+        (variant === 0
+          ? group(
+              `translate(${x < 240 ? 399 : 66} 286)`,
+              path('M-32 0H30L21 8H-16Z', ink) + path('M-25-4H-3V-51ZM2-4H24L2-37Z', paper),
+            )
+          : '') +
+        rect(0, 341, 480, 105, paper) +
+        rect(0, 351, 480, 95, mid) +
+        line('M0 371H480M0 420H480', paper, 4) +
+        group(`translate(${n(19, 72)} 300)`, car) +
+        line('M0 343H480', ink, 5),
+    )
+  }
+
+  function market() {
+    function lantern(x, y, size, body, emblem) {
+      const stamp = [
+        star(0, 89, 32, body) + dot(0, 89, 9, paper),
+        path('M-29 85H29Q25 108 7 110V115H-7V110Q-25 108-29 85Z', body) +
+          line('M-11 78q-7-6 0-14M0 78q-7-6 0-14M11 78q-7-6 0-14', paper, 4),
+        path('M0 116Q-39 84-22 72Q-9 64 0 81Q9 64 22 72Q39 84 0 116', body),
+      ][emblem]
+      return group(
+        `translate(${x} ${y}) scale(${size})`,
+        line('M0-240V0', ink, 6) +
+          rect(-41, -11, 82, 196, ink, 10) +
+          rect(-71, 0, 142, 174, ink, 61) +
+          rect(-65, 4, 130, 165, body, 55) +
+          line(
+            repeat(10, (i) => {
+              const w = [36, 53, 60, 64, 65, 65, 64, 60, 53, 36][i]
+              return `M-${w} ${12 + i * 16.5}q${w} 16 ${2 * w} 0`
+            }),
+            ink,
+            2,
+          ) +
+          dot(0, 89, 47, paper) +
+          dot(0, 89, 39, ink) +
+          stamp +
+          line('M0 185v29', ink, 7) +
+          path('M-4 203H4L10 238L0 231L-10 238Z', body),
+      )
+    }
+    const bulbs = repeat(14, (i) => {
+      const x = 36 * i,
+        y = 124 + 57 * Math.sin((Math.PI * x) / 480)
+      return dot(x, y, 9, ink) + dot(x, y, 6, paper)
+    })
+    return flip(
+      stars(23, 296) +
+        skyline(366, mid) +
+        rect(0, 360, 480, 110, mid) +
+        skyline(441, ink) +
+        line('M-10 119Q240 243 490 119', ink, 6) +
+        bulbs +
+        lantern(458, 152, 0.65, gold, 0) +
+        lantern(n(35, 68), 172, 0.86, red, 2) +
+        lantern(n(308, 353), 188, 1.08, gold, (variant + 2) % 3) +
+        lantern(n(149, 184), 164, 1.38, red, variant),
+    )
+  }
+
+  function midnight() {
+    const x = n(85, 365),
+      radius = n(39, 70)
+    const carriage =
+      rect(0, 0, 198, 84, paper, 8) +
+      rect(0, 52, 198, 13, red) +
+      rect(4, 67, 190, 10, mid) +
+      rect(79, 7, 40, 69, ink) +
+      rect(82, 12, 15, 32, gold, 2) +
+      rect(101, 12, 15, 32, gold, 2) +
+      repeat(4, (i) => rect(8 + i * 35 + (i > 1 ? 49 : 0), 12, 30, 31, ink, 3)) +
+      repeat(4, (i) => rect(11 + i * 35 + (i > 1 ? 49 : 0), 15, 24, 25, pick([gold, gold, sky]), 2)) +
+      dot(25, 84, 11, ink) +
+      dot(173, 84, 11, ink) +
+      rect(32, -9, 48, 9, mid)
+    return flip(
+      stars(46, 275) +
+        dot(x, 195, radius, gold) +
+        (variant === 1 ? dot(x + 22, 184, radius - 6, sky) : '') +
+        skyline(323, mid) +
+        rect(0, 316, 480, 126, mid) +
+        line('M0 171Q201 227 480 189M0 225H480M94 175V354M89 220H143M426 166V350M376 220H433', ink, 6) +
+        group(
+          `translate(${-n(7, 132)} 250)`,
+          repeat(4, (i) => group(`translate(${i * 204} 0)`, carriage)),
+        ) +
+        rect(0, 341, 480, 20, ink) +
+        rect(0, 350, 480, 3, sky) +
+        line('M-30 435L129 356L309 435L477 356M-30 356L129 435L309 356L477 435', ink, 12) +
+        skyline(464, ink) +
+        (variant === 2
+          ? rect(83, 188, 12, 270, ink) +
+            rect(66, 161, 46, 99, ink, 20) +
+            dot(89, 187, 13, red) +
+            dot(89, 227, 13, mid)
+          : ''),
+    )
+  }
+
   // The text comes only from the built-in station and song dictionaries.
   // Printing a catalogue number distinguishes songs even when a title recurs.
-  const scene = [windowSeat, mall, afterburn][channel % 3]()
+  const scene = [coast, market, midnight, windowSeat, mall, afterburn][channel]()
   const color = channel === 2 ? paper : ink
   const face = pick(
     [
