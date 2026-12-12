@@ -6,6 +6,7 @@ const source = [
   read('stations.js'),
   read('song.js'),
   read('broadcast.js'),
+  read('harmony.js'),
   read('composer.js'),
   'const drumming=' + read('drumming.json') + ';',
   'const trio=' + read('trio.json') + ';',
