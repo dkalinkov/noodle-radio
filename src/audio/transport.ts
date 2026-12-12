@@ -1,0 +1,214 @@
+import type { RenderedBar, RenderRequest } from '../shared/messages.js'
+import type { SongInfo, StationId } from '../shared/music.js'
+import { SR } from '../shared/stations.js'
+import { songInfo } from '../shared/song.js'
+import { broadcastAt } from '../radio/broadcast.js'
+import { loadInstruments, url } from './banks.js'
+import { Scheduler, utcFrame } from './scheduler.js'
+
+type Action = 'live' | 'record' | 'skip' | 'replay' | null
+const randomSeed = () => Math.floor(Math.random() * 4294967296)
+interface Listener {
+  change(): void
+  redraw(): void
+  track(song: SongInfo, live: boolean): void
+  progress(elapsed: number, duration: number): void
+  lowPower(): boolean
+  volume(): number
+}
+
+export class Transport {
+  audio: Scheduler | null = null
+  job: Worker | null = null
+  ready: Promise<void> | null = null
+  private request: RenderRequest | null = null
+  generation = 0
+  busy = false
+  active = false
+  failed = false
+  adaptive = false
+  record: SongInfo
+
+  constructor(public selected: StationId, seed: number | null, public live: boolean, private listener: Listener) {
+    this.record = live ? broadcastAt(selected, utcFrame()) : songInfo(selected, seed ?? randomSeed())
+  }
+
+  get loaded() { return !!this.audio?.loaded }
+
+  preview() {
+    const slot = broadcastAt(this.selected, utcFrame())
+    this.record = slot
+    return (slot.end - utcFrame()) * 1000 / SR + 1
+  }
+
+  syncTrack() {
+    const { audio } = this
+    if (!this.active || audio?.ctx.state !== 'running') return
+    const clock = audio.listeningTime()
+    const previous = audio.now
+    audio.advance(clock)
+    const { now, bar } = audio
+    if (!now || !bar) return
+    if (now !== previous) {
+      this.record = now
+      this.listener.track(now, this.live)
+      if (!document.hidden) this.listener.change()
+    }
+    const played = Math.min(clock, bar.end) - now.start
+    // Rejoin after device sleep, a clock correction or a drained buffer.
+    if (this.live && (now.utc === undefined || Math.abs((utcFrame() - now.utc) / SR - played) > 0.35)) {
+      this.rejoinLive()
+      return
+    }
+    if (document.hidden) return
+    this.listener.progress(Math.max(0, Math.min(now.duration, played)), now.duration)
+    return clock
+  }
+
+  private fail() {
+    this.generation++
+    this.failed = true
+    this.active = this.busy = this.adaptive = false
+    this.request = null
+    this.job?.terminate()
+    this.job = this.ready = null
+    if (this.audio) {
+      const { ctx } = this.audio
+      this.audio.discard()
+      ctx.onstatechange = null
+      if (ctx.state !== 'closed') ctx.close().catch(() => {})
+      this.audio = null
+    }
+    this.listener.change()
+  }
+
+  // Keep one request in flight and queue six seconds plus at most one bar.
+  // Source completion drives refills even while the draw loop is asleep.
+  private fill() {
+    const { audio, job, request } = this
+    if (!this.active || !job || this.busy || !request || audio?.ctx.state !== 'running') return
+    if (audio.ahead - audio.ctx.currentTime >= 6) return
+    this.busy = true
+    if (this.live && 'ch' in request) request.liveFrame = utcFrame()
+    job.postMessage({ ...request, low: this.listener.lowPower() } satisfies RenderRequest)
+    this.request = { id: this.generation }
+  }
+
+  private rejoinLive() {
+    this.audio?.discard()
+    this.tune(this.selected, 'live')
+    this.listener.change()
+  }
+
+  private receive(data: RenderedBar) {
+    this.busy = false
+    if (data.id !== this.generation || !this.audio) return this.fill()
+    const loaded = this.loaded
+    const { id } = data
+    const result = this.audio.schedule(data, this.live, () => {
+      if (id !== this.generation) return
+      this.syncTrack()
+      this.fill()
+    })
+    if (result === 'rejoin') return this.rejoinLive()
+    if (result === 'skip') return this.fill()
+    if (!loaded || this.adaptive !== data.conserve) {
+      this.adaptive = data.conserve
+      this.listener.change()
+    }
+    this.fill()
+  }
+
+  private tune(channel: StationId, action: Action, savedSeed?: number) {
+    if (!this.audio) throw Error('Audio device unavailable')
+    const id = ++this.generation
+    // Keep the outgoing jacket on Skip until its successor is audible.
+    if (this.live) this.record = broadcastAt(channel, utcFrame())
+    else if (savedSeed !== undefined || channel !== this.record.channel) {
+      this.record = songInfo(channel, savedSeed ?? randomSeed())
+    }
+    const { seed } = this.record
+    this.request = null
+    this.selected = channel
+    this.audio.select(this.live || action === 'replay' ? 0.14 : 0.65)
+    if (!this.job || !this.ready) {
+      const worker = new Worker(url)
+      this.job = worker
+      worker.onmessage = ({ data }: MessageEvent<RenderedBar>) => {
+        if (worker === this.job) this.receive(data)
+      }
+      worker.onerror = () => {
+        if (worker === this.job) this.fail()
+      }
+      this.ready = loadInstruments(worker)
+    }
+    this.ready.then(() => {
+      if (id !== this.generation || !this.job) return
+      this.request = { id, ch: channel, seed, skip: action === 'skip' }
+      this.fill()
+    }).catch((err) => {
+      if (id === this.generation) {
+        console.error(err)
+        this.fail()
+      }
+    })
+  }
+
+  async play(ch = this.selected, action: Action = null, savedSeed?: number) {
+    let device
+    try {
+      if (this.audio?.ctx.state === 'closed') this.fail()
+      this.failed = false
+      if (!this.audio) {
+        this.audio = new Scheduler(this.listener.volume())
+        const { ctx } = this.audio
+        ctx.onstatechange = () => {
+          if (ctx.state === 'closed') this.fail()
+          else {
+            this.fill()
+            this.listener.redraw()
+          }
+        }
+      }
+      device = this.audio
+      if (action) this.live = action === 'live'
+      const change = !this.job || action || this.selected !== ch || (this.live && !this.active)
+      if (!this.active && change) device.discard()
+      this.active = true
+      if (change) this.tune(ch, action, savedSeed)
+      const starting = device.ctx.resume()
+      this.listener.change()
+      await starting
+      this.fill()
+    } catch (err) {
+      if (device && device !== this.audio) return
+      console.error(err)
+      this.fail()
+    }
+  }
+
+  toggle() {
+    if (!this.active || !this.audio) return this.play()
+    this.active = false
+    if (this.live) {
+      // A paused broadcast follows the station preview and rejoins at wall time.
+      this.generation++
+      this.request = null
+      this.audio.discard()
+    }
+    const device = this.audio
+    device.ctx.suspend().catch(() => {
+      if (device === this.audio) this.fail()
+    })
+    this.listener.change()
+  }
+
+  refresh() {
+    if (this.active && this.audio?.ctx.state !== 'running') {
+      if (this.live) this.audio?.discard()
+      return this.play(this.selected, this.live ? 'live' : null)
+    }
+    this.syncTrack()
+    this.listener.change()
+  }
+}
