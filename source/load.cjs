@@ -4,6 +4,7 @@ const library = read('vendor/tonal-6.19.1.min.js')
 const source = [
   library,
   read('stations.js'),
+  read('song.js'),
   read('composer.js'),
   'const drumming=' + read('drumming.json') + ';',
   'const trio=' + read('trio.json') + ';',

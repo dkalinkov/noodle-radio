@@ -1,55 +1,8 @@
-// A seed fixes the score, instrumental gestures and track ID, so a replay is exact.
-function dice(seed) {
-  let state = seed >>> 0
-  const random = () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let z = state
-    z = Math.imul(z ^ (z >>> 15), z | 1)
-    z ^= z + Math.imul(z ^ (z >>> 7), z | 61)
-    return ((z ^ (z >>> 14)) >>> 0) / 4294967296
-  }
-  const pick = (a) => a[Math.floor(random() * a.length)]
-  return { random, pick }
-}
-const names = [
-  [
-    'Paper Coral Yuzu Summer Clear Peach Lemon Mango Honey Slow Soda Palm April Ocean Mint Pink Blue Gold Sunday Cherry',
-    'Sky Tide Taxi Arcade Beach Drive Soda Pier Letter Radio Rain Hearts Ferry Waves Film Lane Motel Hour Pool Bay',
-  ],
-  [
-    'Chili Vinyl Miso Hot Lucky Spice Silk Late Neon Brass Red Green Tokyo Lime Sweet Ginger Yuzu Tiny Tiger Extra',
-    'Club Shift Alley Rush Street Jam Step Steam Line Booth Funk Kick Bounce Shoes Groove Taxi Break Heat Market Walk',
-  ],
-  [
-    'Soft Velvet Blue Quiet Smoke Rain Silver Winter Low Empty Distant Last Warm Pale Autumn Tokyo Half Lunar Slow After',
-    'Hours Train Moon Seat Glass Snow River Song Light Mist Room Bridge Coffee Letter Waltz Rain Bell West Hotel Sky',
-  ],
-  [
-    'Window Rain Sunday Paper Study Warm Quiet Sketch Dusty Coffee Blue Sleepy Late Pocket Sidewalk Little',
-    'Seat Notes Pages Light Steam Tape Bus Break Beats Steps Keys Tea Ink Chords Porch Radio',
-  ],
-  [
-    'Plaza Pastel Mirror Violet Hazy Palm Marble Glass Soft Coral Sunset Neon Distant Crystal Hotel Ocean',
-    'Mall Floor VHS Wave Lobby Dreams Tower Echo Pool Club Beach Drift Air Suite Memory Drive',
-  ],
-  [
-    'Acid Heat Vinyl Power Turbo Club Rubber Metro Chrome Sonic Pulse Fast Electric Rhythm Jet Disco',
-    'Cut Hook System Bass Mode Rush Switch Circuit Lane Track Fever Break Bounce Lift Drive Funk',
-  ],
-]
 function identity(channel, seed) {
-  const { pick, random } = dice(seed)
-  const [min, max] = channels[channel].bpm,
-    [a, b] = names[channel]
-  const first = pick(a.split(' ')),
-    last = pick(b.split(' ').filter((x) => x !== first))
-  const key = pick(['C', 'F', 'Bb', 'Eb', 'Ab', 'G', 'D', 'A', 'E', 'Db', 'B', 'Gb'])
-  const tempo = min + Math.floor(random() * (max - min + 1))
-  const groove = Math.floor(random() * 4)
-  const opening = Math.floor(
-    random() * (channel < 3 ? charts[channel].verse.length : records[channel - 3].length),
-  )
-  return { seed, opening, channel, title: first + ' ' + last, key, tempo, groove }
+  const draws = dice(seed)
+  const info = songInfo(channel, seed, draws)
+  const openings = channel < 3 ? charts[channel].verse.length : records[channel - 3].length
+  return { ...info, opening: Math.floor(draws.random() * openings) }
 }
 // Both the automatic advance and Skip choose the same successor.
 // Keep adjacent songs apart in tempo, tonic, title and rhythm section.
