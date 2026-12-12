@@ -6,11 +6,11 @@ Imagine a Tokyo ramen shop with its own 24/7 radio station. The same bowl of noo
 
 Noodle Radio makes continuous music in the browser. Press Play for Lo-fi, or tune in to Vaporwave, Techno Funk, Sunset Express, Night Market or Last Train. The player runs offline once loaded. A song’s seed determines the score, so you can replay it or share the same composition.
 
-See the [roadmap](#roadmap) for the next three priorities and the ideas that follow.
+See the [roadmap](#roadmap) for the next two priorities and the ideas that follow.
 
 ## Start here
 
-Use Node.js 20 or newer. From the project root, run `npm ci` once for the test tools. Run `npm run build` to produce the self-contained `Noodle-Radio.html`. Open the file directly for offline playback.
+Use Node.js 20 or newer. From the project root, run `npm ci` once for the build and test tools. Run `npm run build` to produce the self-contained `Noodle-Radio.html`. Open the file directly for offline playback.
 
 On this machine, `npm run dev` builds the player and starts it through `lan-run`. The launcher prints the localhost and Wi-Fi addresses. It tries port 8787 first and chooses a free port if another copy is running. Set `PORT` to choose a specific port. The server exposes only the player and the listening comparison.
 
@@ -18,9 +18,11 @@ The local demo runs as the user service `noodle-radio-demo.service` on port 8787
 
 ## Listening guide
 
-- On Lo-fi, [Rain Notes](http://localhost:8787/?station=lofi&seed=23) pairs a relaxed nod with a heel lift at 75 BPM.
-- On Vaporwave, the bowl sways from side to side over each bar of [Crystal Suite](http://localhost:8787/?station=vaporwave&seed=30) at 64 BPM.
-- On Techno Funk, try [Turbo Hook](http://localhost:8787/?station=techno&seed=12) at 144 BPM. The bowl bounces on the kick and lifts a sneaker on the offbeat.
+The sky follows Tokyo time. Tap the clock to try **Pastel morning**, **Pink afternoon**, **Golden hour** or **Neon night** while a song plays. Choose **Follow Tokyo time** to return to the daily cycle. The clock always shows the actual time in Tokyo.
+
+- Start the morning with [Rain Notes](http://localhost:8787/?station=lofi&seed=23&light=morning) on Lo-fi. The bowl pairs a relaxed nod with a heel lift at 75 BPM.
+- Watch the sunset with [Crystal Suite](http://localhost:8787/?station=vaporwave&seed=30&light=sunset) on Vaporwave. The bowl sways from side to side over each bar at 64 BPM.
+- After dark, try [Turbo Hook](http://localhost:8787/?station=techno&seed=12&light=night) on Techno Funk at 144 BPM. The bowl bounces on the kick and lifts a sneaker on the offbeat.
 
 The [comparison recording](Noodle-Radio.mp3) plays twelve seconds from the previous engine and twelve from the current engine for each song in that order. The player generates music independently of this recording. Open the info button near the clock to select Low power.
 
@@ -42,11 +44,12 @@ The pink player has a Tokyo clock and a record sleeve for each station. The spec
 
 **Dancing noodle mascot.** The headphone-wearing bowl now dances to all six stations. Try the [listening examples](#listening-guide), then switch to Sunset Express for a two-step, Night Market for a finger snap on beats two and four or Last Train for a gentle shuffle. The mascot settles on pause and follows the audible song through replay, skips and automatic changes. Reduced motion and Low power keep it still. Hiding the tab stops the animation while the music continues.
 
-### Next three priorities
+**Tokyo day and night.** A lavender morning fades into the original pink afternoon. The sun sets beside Tokyo Tower, then windows light up and the lettering glows against the night sky. The lighting follows Tokyo time even when playback is paused. It catches up when you return to the tab and works offline.
 
-1. **Tokyo day and night.** Use the existing Tokyo clock to shift the shop from pastel mornings through golden hour to neon signs at midnight. Keep the controls legible throughout the day, wherever the listener lives.
-2. **Collectible album covers.** Give each song its own artwork. Use the station and song seed to choose the illustration, palette and typography so replaying or sharing a track brings back the same sleeve. Let listeners keep the covers they love.
-3. **Shared live broadcast.** Let people tuning into the same station around the world hear the same song at roughly the same point. Have each browser calculate the current track and playback position from a common schedule and UTC time. Test joining midway through a song and resuming after sleep. Device clock differences can affect synchronization.
+### Next two priorities
+
+1. **Collectible album covers.** Give each song its own artwork. Use the station and song seed to choose the illustration, palette and typography so replaying or sharing a track brings back the same sleeve. Let listeners keep the covers they love.
+2. **Shared live broadcast.** Let people tuning into the same station around the world hear the same song at roughly the same point. Have each browser calculate the current track and playback position from a common schedule and UTC time. Test joining midway through a song and resuming after sleep. Device clock differences can affect synchronization.
 
 ### More ways to listen
 
@@ -65,6 +68,6 @@ Keep the site deployable as static files. Generate the music locally, preserve o
 
 ## Verification
 
-Run `npm test` for score, transport, listening-link and dance checks, including reduced motion and a simulated hidden tab. Run `npm run test:playback` for rapid switching, touch controls and automatic changes of song and tempo. These tests use Chromium at `/usr/bin/chromium`.
+Run `npm test` for scores, transport, listening links, dancing and a full day of Tokyo lighting. The tests cover reduced motion, a simulated hidden tab and station contrast at every minute. Run `npm run test:playback` for rapid switching, touch controls and automatic changes of song and tempo. These tests use Chromium at `/usr/bin/chromium`.
 
 The generated HTML and older builds under `previous/` stay local. The current build and tests need no archived files. For comparisons in another checkout, supply the earlier HTML to `source/audition.cjs` or use `node measure.cjs 24 skip` from `source/` to profile just the current player.

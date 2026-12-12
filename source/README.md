@@ -18,9 +18,17 @@ The worker sends each bar's index, section and original frame count with the aud
 
 Reduced motion keeps the mascot, decorations and spectrum still. Hiding the tab stops the draw loop. Audio scheduling continues and the next visible frame picks up the current beat.
 
+## Tokyo lighting
+
+[tokyo.js](tokyo.js) reads the clock in `Asia/Tokyo` and blends the sky and skyline colors between fixed times of day. The clock and lighting update at the next minute boundary. The timer stops in a hidden tab and reads the current time again when the page becomes visible. There is no network lookup or extra animation loop.
+
+Tap the clock to preview the lighting or open the player with `?light=morning`, `?light=day`, `?light=sunset` or `?light=night`. With a seeded song, append `&light=night` to the link. The preview leaves the clock and music alone. Choose **Follow Tokyo time** to resume the cycle.
+
+[tokyo.html](tokyo.html) contains the clock and skyline. [pack.cjs](pack.cjs) uses pngjs at build time to remove the flat pink background behind the mascot. The original drawing stays intact, and the player still needs just one embedded sprite.
+
 ## Editing the music
 
-Use Node from this directory. The mockup directory contains the art, fonts, licenses and template. Install test dependencies with `npm ci` at the project root. The instrument banks are already built. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the Tokyo clock for the musicians, sources and licenses.
+Use Node from this directory. The mockup directory contains the art, fonts, licenses and template. Install build and test dependencies with `npm ci` at the project root. The instrument banks are already built. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the Tokyo clock for the musicians, sources and licenses.
 
 - stations.js defines the station names and tempo ranges.
 - composer.js builds one score per seed using Tonal. See [the library comparison](LIBRARIES.md).
@@ -41,6 +49,7 @@ node pack.cjs
 node validate.cjs 400
 node check.cjs
 node links.cjs
+node lighting.cjs
 node pressure.cjs
 node through.cjs 8
 ```

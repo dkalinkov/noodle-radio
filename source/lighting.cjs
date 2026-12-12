@@ -1,0 +1,144 @@
+const assert = require('node:assert/strict')
+const { chromium } = require('playwright-core')
+const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
+
+async function checkDay(browser) {
+  const page = await browser.newPage({
+    timezoneId: 'America/New_York',
+    viewport: { width: 1440, height: 900 },
+  })
+  await page.context().setOffline(true)
+  // 23:59 in Tokyo. The listener crosses a local daylight saving boundary.
+  await page.clock.install({ time: new Date('2026-03-07T14:59:30Z') })
+  await page.clock.pauseAt(new Date('2026-03-07T14:59:59Z'))
+  await page.goto(url + '?light=invalid')
+  assert.equal(await page.inputValue('#lighting'), 'auto')
+  assert.equal(await page.textContent('.clock time'), 'Tokyo, 11:59 PM')
+  await page.clock.runFor(1000)
+  assert.equal(await page.textContent('.clock time'), 'Tokyo, 12:00 AM')
+  // Sample the rendered colors just after each minute turns over.
+  await page.evaluate(() => {
+    const luminance = (rgb) => {
+      const [r, g, b] = rgb.match(/\d+/g).map((s) => {
+        const c = +s / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const root = document.documentElement
+    const station = document.querySelector('nav button')
+    window.day = []
+    function sample() {
+      const sky = getComputedStyle(root).backgroundColor
+      const a = luminance(sky)
+      const b = luminance(getComputedStyle(station).color)
+      day.push({
+        time: document.querySelector('.clock time').dateTime,
+        scene: root.dataset.light,
+        sky,
+        contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+      })
+    }
+    setTimeout(() => {
+      sample()
+      window.sampling = setInterval(sample, 60000)
+    }, 500)
+  })
+  await page.clock.runFor(86400000)
+  const day = await page.evaluate(() => {
+    clearInterval(sampling)
+    return window.day
+  })
+  assert.equal(day.length, 1440)
+  for (const [minute, sample] of day.entries()) {
+    assert.equal(sample.time, new Date(minute * 60000).toISOString().slice(11, 16))
+    assert(sample.contrast >= 4.5, 'Station contrast at ' + sample.time)
+  }
+  assert.equal(day[0].sky, day.at(-1).sky)
+  assert.deepEqual(
+    [0, 7, 12, 17, 21].map((h) => day[h * 60].scene),
+    ['night', 'morning', 'day', 'sunset', 'night'],
+  )
+  assert(new Set(day.map((sample) => sample.sky)).size > 200)
+  console.log(
+    'Tokyo clock and sky, 1440 minutes, minimum contrast',
+    Math.min(...day.map((s) => s.contrast)).toFixed(2),
+  )
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await page.clock.fastForward('07:30:00')
+  assert.equal(await page.textContent('.clock time'), 'Tokyo, 12:00 AM')
+  await page.evaluate(() => {
+    delete document.hidden
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  assert.equal(await page.textContent('.clock time'), 'Tokyo, 7:30 AM')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'morning')
+  await page.locator('nav button').last().focus()
+  await page.keyboard.press('Tab')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'lighting')
+  await page.keyboard.press('End')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'night')
+  await page.keyboard.press('Home')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'morning')
+  await page.close()
+}
+
+async function checkPreviews(browser) {
+  const page = await browser.newPage({
+    timezoneId: 'Pacific/Auckland',
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  await page.context().setOffline(true)
+  await page.clock.setFixedTime(new Date('2026-12-01T03:59:00Z'))
+  await page.goto(url + '?station=lofi&seed=23&light=night&power=low')
+  assert.equal(await page.inputValue('#lighting'), 'night')
+  await page.tap('.control')
+  await page.waitForFunction(() => loaded && now)
+  const start = await page.evaluate(() => ({ time: ctx.currentTime, generation }))
+  for (const scene of ['night', 'morning', 'sunset', 'day', 'auto']) {
+    await page.selectOption('#lighting', scene)
+    assert.equal(await page.getAttribute('html', 'data-light'), scene === 'auto' ? 'day' : scene)
+    assert.equal(await page.textContent('.clock time'), 'Tokyo, 12:59 PM')
+    assert.equal(await page.textContent('h2'), 'Rain Notes')
+    assert(
+      await page.evaluate(() => {
+        const bounds = (selector) => document.querySelector(selector).getBoundingClientRect()
+        return (
+          document.documentElement.scrollWidth === innerWidth &&
+          bounds('.brand').right < bounds('.clock').left &&
+          bounds('.clock').bottom <= bounds('nav').top &&
+          bounds('.player').bottom <= innerHeight &&
+          active &&
+          low.checked
+        )
+      }),
+    )
+  }
+  assert(
+    await page.evaluate((start) => ctx.currentTime > start.time && generation === start.generation, start),
+  )
+  await page.tap('#info')
+  await page.tap('dialog button')
+  await page.tap('.control')
+  await page.close()
+  console.log('Mobile previews, local time independence and uninterrupted offline playback')
+}
+
+;(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+  try {
+    await checkDay(browser)
+    await checkPreviews(browser)
+  } finally {
+    await browser.close()
+  }
+})().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})
