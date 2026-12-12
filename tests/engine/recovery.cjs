@@ -2,8 +2,18 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const engine = require('../../dist/test/engine.cjs')
 // The same renderer runs in the worker. Only the time readings are simulated.
-let last, now = 0, delay = 0
-const api = { ...engine, ...engine.createRenderer((v) => { last = v }, () => (now += delay)) }
+let last,
+  now = 0,
+  delay = 0
+const api = {
+  ...engine,
+  ...engine.createRenderer(
+    (v) => {
+      last = v
+    },
+    () => (now += delay),
+  ),
+}
 for (const bank of ['notes', 'touch', 'keys']) {
   const buf = fs.readFileSync(bank + '.bin')
   api.send({ bank, samples: new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4) })
@@ -96,7 +106,8 @@ for (let ch = 0; ch < 6; ch++) {
   assert.equal(second.bar.offset, playing.left.length)
   while (playing.bar.index < joined.bar.index) playing = next()
   assert.deepEqual(playing.bar, joined.bar)
-  let energy = 0, difference = 0
+  let energy = 0,
+    difference = 0
   for (const side of ['left', 'right']) {
     for (let i = 0; i < playing[side].length; i++) {
       energy += playing[side][i] ** 2

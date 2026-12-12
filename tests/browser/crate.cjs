@@ -147,10 +147,14 @@ async function testStorageUpdates(p) {
   assert.deepEqual(await read(), [rain])
 
   // Simulate a second tab writing before this tab gets its storage event.
-  const update = (entries) => p.evaluate(({ key, entries }) => {
-    localStorage.setItem(key, JSON.stringify(entries))
-    document.querySelector('#save-record').click()
-  }, { key, entries })
+  const update = (entries) =>
+    p.evaluate(
+      ({ key, entries }) => {
+        localStorage.setItem(key, JSON.stringify(entries))
+        document.querySelector('#save-record').click()
+      },
+      { key, entries },
+    )
   await update([other, rain])
   assert.deepEqual(await read(), [other])
   await update([rain, other]) // The other tab saved this song too.
@@ -170,10 +174,13 @@ async function testStorageUpdates(p) {
   await p.click('#save-record')
   assert.deepEqual(await read(), [])
   assert.match(await p.textContent('#crate-note'), /only in this tab/)
-  await p.evaluate(({ key, other }) => {
-    localStorage.setItem(key, JSON.stringify([other]))
-    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
-  }, { key, other })
+  await p.evaluate(
+    ({ key, other }) => {
+      localStorage.setItem(key, JSON.stringify([other]))
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+    },
+    { key, other },
+  )
   assert.equal(await p.locator('#shelf button').count(), 2)
   await p.click('#shelf button[data-record="train/44"]')
   await p.click('#save-record')
@@ -182,13 +189,17 @@ async function testStorageUpdates(p) {
   await p.click('#save-record')
   await p.setViewportSize({ width: 844, height: 390 })
   await p.click('#shelf button[data-record="train/44"]')
-  assert(await p.evaluate(() => {
-    const print = document.querySelector('#print').getBoundingClientRect()
-    return print.top >= document.querySelector('#crate form').getBoundingClientRect().bottom
-  }))
+  assert(
+    await p.evaluate(() => {
+      const print = document.querySelector('#print').getBoundingClientRect()
+      return print.top >= document.querySelector('#crate form').getBoundingClientRect().bottom
+    }),
+  )
   await p.keyboard.press('Escape')
   await p.setViewportSize({ width: 320, height: 568 })
-  await p.waitForFunction(() => document.querySelector('.phone .player')?.getBoundingClientRect().bottom <= innerHeight)
+  await p.waitForFunction(
+    () => document.querySelector('.phone .player')?.getBoundingClientRect().bottom <= innerHeight,
+  )
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320)
   console.log('Malformed storage, pending saves from a second tab and small screens')
 }

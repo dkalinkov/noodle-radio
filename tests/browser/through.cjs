@@ -47,7 +47,9 @@ const { successor } = require('../../dist/test/engine.cjs')
       // Capture the exact instant used to draw. At 8x a second clock
       // read can already be in the next output buffer.
       let time
-      observeClock((clock) => { time = clock })
+      observeClock((clock) => {
+        time = clock
+      })
       const move = mascot.move
       mascot.move = (station, beat, strength) => {
         move(station, beat, strength)

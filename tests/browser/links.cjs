@@ -15,11 +15,13 @@ async function checkTransport(p) {
   assert.equal(new URL(p.url()).searchParams.get('seed'), String(track.seed))
   await p.click('.control')
   await p.waitForFunction(() => ctx.state === 'suspended')
-  assert(await p.evaluate(() => {
-    const queued = [...sources]
-    document.querySelector('nav button[data-id="5"]').click()
-    return queued.length > 0 && queued.every((source) => !sources.has(source))
-  }))
+  assert(
+    await p.evaluate(() => {
+      const queued = [...sources]
+      document.querySelector('nav button[data-id="5"]').click()
+      return queued.length > 0 && queued.every((source) => !sources.has(source))
+    }),
+  )
   await p.waitForFunction(() => now?.channel === 5)
   const link = new URL(p.url()).searchParams
   assert.equal(link.get('station'), 'techno')
@@ -30,10 +32,12 @@ async function checkTransport(p) {
   await p.waitForFunction(() => !active && !job)
   await p.setViewportSize({ width: 360, height: 640 })
   await p.waitForSelector('.phone .track')
-  assert(await p.evaluate(() => {
-    const message = $('.track p')
-    return message.textContent.includes('retry') && message.scrollWidth <= message.clientWidth
-  }))
+  assert(
+    await p.evaluate(() => {
+      const message = $('.track p')
+      return message.textContent.includes('retry') && message.scrollWidth <= message.clientWidth
+    }),
+  )
   await p.click('.control')
   await p.waitForFunction(() => ctx?.state === 'running' && now && loaded)
   assert.equal(await p.evaluate(() => now.seed), seed)
@@ -75,7 +79,9 @@ async function checkDance(p, track, station) {
 async function checkMotionSettings(p) {
   const idle = () =>
     p.waitForFunction(() =>
-      [...document.querySelectorAll('.mascot div')].every((part) => getComputedStyle(part).transform === 'none'),
+      [...document.querySelectorAll('.mascot div')].every(
+        (part) => getComputedStyle(part).transform === 'none',
+      ),
     )
   const dancing = () => p.waitForSelector('.mascot.dancing')
   await p.click('.control')
@@ -126,7 +132,9 @@ async function checkMotionSettings(p) {
       [5, 'techno', 12, 'night'],
       [3, 'lofi', 0],
     ]) {
-      await p.goto(page + '?station=' + station + '&seed=' + seed + (scene ? '&light=' + scene : '&power=low'))
+      await p.goto(
+        page + '?station=' + station + '&seed=' + seed + (scene ? '&light=' + scene : '&power=low'),
+      )
       if (scene) assert.equal(await p.getAttribute('html', 'data-light'), scene)
       await p.evaluate(() => {
         window.poses = []

@@ -37,15 +37,29 @@ const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.htm
     })
     await p.goto(url + '?station=vaporwave&seed=30')
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390)
-    for (const [width, height] of [[568, 320], [844, 390], [320, 568], [390, 844]]) {
+    for (const [width, height] of [
+      [568, 320],
+      [844, 390],
+      [320, 568],
+      [390, 844],
+    ]) {
       await p.setViewportSize({ width, height })
-      await p.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await p.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      )
       const missed = await p.evaluate(() =>
-        [...document.querySelectorAll('main button, main select, main input')].filter((el) => {
-          const r = el.getBoundingClientRect()
-          return r.width < 24 || r.height < 24 || r.bottom > innerHeight || r.right > innerWidth ||
-            !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
-        }).map((el) => el.id || el.className || el.textContent),
+        [...document.querySelectorAll('main button, main select, main input')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect()
+            return (
+              r.width < 24 ||
+              r.height < 24 ||
+              r.bottom > innerHeight ||
+              r.right > innerWidth ||
+              !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            )
+          })
+          .map((el) => el.id || el.className || el.textContent),
       )
       assert.deepEqual(missed, [], 'Small or obstructed controls at width ' + width)
     }
@@ -57,10 +71,12 @@ const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.htm
     await p.tap('.again')
     await p.waitForFunction(() => loaded && now && !busy && test.light)
     assert.equal(await p.locator('.mascot.dancing').count(), 0)
-    assert(await p.evaluate(() => {
-      low.click()
-      return !ui.classList.contains('low') && $('#mode').textContent === 'Automatic · full sound'
-    }))
+    assert(
+      await p.evaluate(() => {
+        low.click()
+        return !ui.classList.contains('low') && $('#mode').textContent === 'Automatic · full sound'
+      }),
+    )
     await p.waitForSelector('.mascot.dancing')
     await p.evaluate(() => low.click())
     await p.tap('.control')

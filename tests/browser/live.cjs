@@ -1,7 +1,14 @@
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url')
 const { chromium } = require('playwright-core')
-const { SR, broadcastAt, broadcastHour, broadcastSong, hourFrames, successor } = require('../../dist/test/engine.cjs')
+const {
+  SR,
+  broadcastAt,
+  broadcastHour,
+  broadcastSong,
+  hourFrames,
+  successor,
+} = require('../../dist/test/engine.cjs')
 const url = pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
 const midnight = Date.parse('2027-01-01T00:00:00Z')
 const frame = (ms) => ms * (SR / 1000)
@@ -55,7 +62,12 @@ async function listener(browser, mobile, errors) {
     const start = AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start = function (when, offset) {
       if (!window.joins) window.joins = {}
-      window.joins[generation] ??= { when, offset, frames: this.buffer.length, barOffset: pending.at(-1).offset }
+      window.joins[generation] ??= {
+        when,
+        offset,
+        frames: this.buffer.length,
+        barOffset: pending.at(-1).offset,
+      }
       return start.call(this, when, offset)
     }
   })
@@ -70,12 +82,17 @@ async function synced(p, channel, checkJoin = false) {
     const clock = Date.now()
     const bounds = (selector) => document.querySelector(selector).getBoundingClientRect()
     return {
-      clock, now, bar, generation, joined: joins[generation],
+      clock,
+      now,
+      bar,
+      generation,
+      joined: joins[generation],
       elapsed: time - now.start,
       cover: $('.cover').dataset.record,
       song: $('h2').textContent,
       active: $('.live').getAttribute('aria-pressed'),
-      fits: document.documentElement.scrollWidth === innerWidth &&
+      fits:
+        document.documentElement.scrollWidth === innerWidth &&
         bounds('.wave').right < (ui.classList.contains('phone') ? bounds('.vol') : bounds('.live')).left &&
         bounds('.player').bottom <= innerHeight,
     }
@@ -105,10 +122,14 @@ async function listenTogether(browser) {
   assert.equal(await a.textContent('h2'), 'Rain Notes')
   await b.goto(url + '?station=lofi&live=1&power=low')
   const shift = midnight + 126000 - Date.now()
-  await Promise.all([a, b].map((p) => p.evaluate((offset) => {
-    window.shift = offset
-    window.dispatchEvent(new Event('pageshow'))
-  }, shift)))
+  await Promise.all(
+    [a, b].map((p) =>
+      p.evaluate((offset) => {
+        window.shift = offset
+        window.dispatchEvent(new Event('pageshow'))
+      }, shift),
+    ),
+  )
   assert.equal(await b.textContent('h2'), broadcastAt(3, frame(midnight + 126000)).title)
   await a.click('.live')
   const first = await synced(a, 3, true)
@@ -120,8 +141,10 @@ async function listenTogether(browser) {
   assert.equal(second.now.seed, earlier.now.seed)
   assert(Math.abs(second.error - earlier.error) < 0.12)
   assert(await b.evaluate(() => ui.classList.contains('low') && !document.querySelector('.mascot.dancing')))
-  console.log('Staggered offline joins in two time zones, difference in ms',
-    Math.round(1000 * Math.abs(second.error - earlier.error)))
+  console.log(
+    'Staggered offline joins in two time zones, difference in ms',
+    Math.round(1000 * Math.abs(second.error - earlier.error)),
+  )
 
   await b.tap('.control')
   await b.waitForFunction(() => ctx.state === 'suspended')
@@ -139,7 +162,11 @@ async function listenTogether(browser) {
       if (ctx.state !== 'running') window.sentEarly = true
       return send(...args)
     }
-    return { title: $('h2').textContent, hidden: timeline.hidden, expected: broadcastAt(selected, utcFrame()).title }
+    return {
+      title: $('h2').textContent,
+      hidden: timeline.hidden,
+      expected: broadcastAt(selected, utcFrame()).title,
+    }
   })
   assert(preview.hidden)
   assert.equal(preview.title, preview.expected)
@@ -194,7 +221,9 @@ async function listenTogether(browser) {
   await a.waitForFunction(() => !live && now && bar.index === 0)
   assert.equal(await a.evaluate(() => now.seed), privateCopy.now.seed)
   await a.close()
-  console.log('Live pause, suspended audio clock, station changes, saved playback, Next, Replay and rejoining')
+  console.log(
+    'Live pause, suspended audio clock, station changes, saved playback, Next, Replay and rejoining',
+  )
 
   // Jump back to just before a UTC hour rolls over. Let it cross naturally.
   const before = await b.evaluate(() => {

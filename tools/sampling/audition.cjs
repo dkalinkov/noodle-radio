@@ -108,7 +108,11 @@ async function record(browser, file, tag) {
     console.log(file, level, 'LUFS')
     wav.push('-i', part)
   }
-  const credits = ['../../assets/samples/credits.txt', '../../assets/samples/takes.txt', '../../assets/licenses/jtd.LICENSE']
+  const credits = [
+    '../../assets/samples/credits.txt',
+    '../../assets/samples/takes.txt',
+    '../../assets/licenses/jtd.LICENSE',
+  ]
     .map((f) => fs.readFileSync(f, 'utf8'))
     .join('\n')
   ff([

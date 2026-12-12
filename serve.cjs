@@ -35,7 +35,8 @@ async function serve(req, res) {
     if (audio) headers['Accept-Ranges'] = 'bytes'
     // Media elements probe the comparison and seek with single byte ranges.
     const range = audio && req.method === 'GET' && /^bytes=(\d*)-(\d*)$/i.exec(req.headers.range)
-    let start = 0, end = size - 1
+    let start = 0,
+      end = size - 1
     if (range && (range[1] || range[2])) {
       start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]))
       if (range[1] && range[2]) end = Math.min(end, Number(range[2]))
@@ -65,7 +66,8 @@ async function start() {
       if (address.family === 'IPv4' && !address.internal) hosts.push(address.address)
   }
   const first = Number(process.env.PORT || 8787)
-  if (!Number.isInteger(first) || first < 1 || first > 65535) throw Error('PORT must be an integer from 1 to 65535')
+  if (!Number.isInteger(first) || first < 1 || first > 65535)
+    throw Error('PORT must be an integer from 1 to 65535')
   const last = process.env.PORT ? first : first + 30
   for (let port = first; port <= last; port++) {
     const servers = []

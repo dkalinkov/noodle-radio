@@ -8,8 +8,16 @@ import { url, loadInstruments } from '../../src/audio/banks.js'
 import { utcFrame } from '../../src/audio/scheduler.js'
 
 const state = {
-  $, low, SR, broadcastAt, url, loadInstruments, utcFrame,
-  ui: $('#panel'), toggle: $('.control'), timeline: $('.timeline'),
+  $,
+  low,
+  SR,
+  broadcastAt,
+  url,
+  loadInstruments,
+  utcFrame,
+  ui: $('#panel'),
+  toggle: $('.control'),
+  timeline: $('.timeline'),
   controls: [...document.querySelectorAll('nav button')],
   mascot: display.mascot,
   syncTrack: () => player.syncTrack(),
@@ -23,10 +31,10 @@ const state = {
   },
   listeningTime: () => player.audio.listeningTime(),
 }
-for (const name of ['selected','generation','busy','active','live','ready','job','loaded']) {
+for (const name of ['selected', 'generation', 'busy', 'active', 'live', 'ready', 'job', 'loaded']) {
   Object.defineProperty(state, name, { get: () => player[name] })
 }
-for (const name of ['ctx','scope','mixer','sources','ahead','now','bar','pending','audible']) {
+for (const name of ['ctx', 'scope', 'mixer', 'sources', 'ahead', 'now', 'bar', 'pending', 'audible']) {
   Object.defineProperty(state, name, { get: () => player.audio?.[name] })
 }
 Object.defineProperties(window, Object.getOwnPropertyDescriptors(state))
