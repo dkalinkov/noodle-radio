@@ -97,10 +97,11 @@ for (let ch = 0; ch < 6; ch++) {
   const listen = (frame) => api.station(ch, slot.seed, api.bank, { light: false }, frame)
   const joined = listen(at)()
   const next = listen(slot.start)
-  let playing
-  do {
-    playing = next()
-  } while (playing.bar.index < joined.bar.index)
+  let playing = next()
+  const second = listen(slot.start + playing.left.length)()
+  assert.equal(second.bar.index, 1)
+  assert.equal(second.bar.offset, playing.left.length)
+  while (playing.bar.index < joined.bar.index) playing = next()
   assert.deepEqual(playing.bar, joined.bar)
   let energy = 0, difference = 0
   for (const side of ['left', 'right']) {

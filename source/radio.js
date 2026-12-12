@@ -669,7 +669,10 @@ function station(channel, seed, samples, quality = { light: false }, liveFrame) 
   // Joining during a crossfade also needs the previous band's last chord.
   if (live) {
     const slot = broadcastAt(channel, liveFrame)
-    if (liveFrame - slot.start < 2.2 * SR) {
+    const elapsed = liveFrame - slot.start
+    // The longest fade outlasts an entire Techno Funk bar. Use the actual
+    // outgoing tempo so a second-bar join never rewinds to the opening bar.
+    if (elapsed < 2.2 * SR && elapsed < overlapFrames(channel, broadcastAt(channel, slot.start - 1).tempo)) {
       liveFrame = slot.start - 1
       next()
     }
