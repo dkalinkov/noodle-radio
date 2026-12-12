@@ -22,6 +22,7 @@ const source = [
   read('room.js'),
   read('carry.js'),
   read('perform.js'),
+  read('radio.js'),
 ].join('\n')
 const cues = { ...require('./cues.json'), ...require('./keys.json'), ...require('./touch.json') }
 module.exports = {
