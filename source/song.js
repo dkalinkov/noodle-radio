@@ -9,7 +9,9 @@ function dice(seed) {
     return ((z ^ (z >>> 14)) >>> 0) / 4294967296
   }
   const pick = (a) => a[Math.floor(random() * a.length)]
-  return { random, pick }
+  // Skip a known number of draws without synthesizing the intervening samples.
+  const advance = (n) => (state = (state + Math.imul(n, 0x6d2b79f5)) >>> 0)
+  return { random, pick, advance }
 }
 const names = [
   [
@@ -46,4 +48,17 @@ function songInfo(channel, seed, { pick, random } = dice(seed)) {
   const tempo = min + Math.floor(random() * (max - min + 1))
   const groove = Math.floor(random() * 4)
   return { seed, channel, title: first + ' ' + last, key, tempo, groove }
+}
+
+// Length in eight-bar groups, counting the two four-bar bookends as one.
+function songGroups(channel, tempo, pick) {
+  const side = channel >= 3
+  const counts = Array.from({ length: side ? 18 : 15 }, (_, i) => i + (side ? 6 : 7)).filter((n) => {
+    const seconds = (n * 1920) / tempo
+    return seconds > 185 && seconds < (side ? 298 : 297)
+  })
+  return pick(counts)
+}
+function overlapFrames(channel, tempo) {
+  return Math.round(SR * (channel === 5 ? 120 / tempo : Math.min(channel < 3 ? 1.95 : 2.2, 150 / tempo)))
 }

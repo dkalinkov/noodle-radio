@@ -5,6 +5,7 @@ const source = [
   library,
   read('stations.js'),
   read('song.js'),
+  read('broadcast.js'),
   read('composer.js'),
   'const drumming=' + read('drumming.json') + ';',
   'const trio=' + read('trio.json') + ';',
@@ -23,7 +24,10 @@ module.exports = {
   cues,
   source,
   load: () =>
-    new Function('cues', source + ';return {makeSong,identity,successor,station,SR,channels,charts,harmony}')(
-      cues,
-    ),
+    new Function(
+      'cues',
+      source +
+        ';return {makeSong,identity,successor,station,SR,channels,charts,harmony,' +
+        'broadcastAt,broadcastHour,hourFrames}',
+    )(cues),
 }

@@ -127,14 +127,8 @@ function harmonicPlan(channel, meta, pick) {
     outro: resolve + ' ' + tag,
   }
 }
-function formFor(tempo, pick) {
-  // The two four-bar bookends account for one eight-bar block. Leave room for
-  // rubato and the crossfade when choosing a duration.
-  const counts = Array.from({ length: 15 }, (_, i) => i + 6).filter((n) => {
-    const seconds = ((n + 1) * 8 * 240) / tempo
-    return seconds > 185 && seconds < 297
-  })
-  const length = pick(counts)
+function formFor(channel, tempo, pick) {
+  const length = songGroups(channel, tempo, pick) - 1
   const form = pick([
     ['verse', 'chorus', 'verse'],
     ['verse', 'verse', 'chorus'],
@@ -306,7 +300,7 @@ function sketch(channel, seed) {
   const { tempo, key, groove } = meta
   const jazz = channel === 2,
     funk = channel === 1
-  const form = formFor(tempo, pick)
+  const form = formFor(channel, tempo, pick)
   const map = harmonicPlan(channel, meta, pick)
   const head = motif(channel, pick, random)
   const books = {}
@@ -391,7 +385,7 @@ function sketch(channel, seed) {
       })
     }
   }
-  const fade = Math.round(SR * Math.min(1.95, 150 / tempo))
+  const fade = overlapFrames(channel, tempo)
   meta.duration = (bars.reduce((sum, b) => sum + b.frames, 0) - fade) / SR
   const feel = (jazz ? [0.76, 1.12, 0.93, 1.24] : [0.67, 1.16, 0.94, 1.36])[groove]
   return { meta, bars, form, feel, fade, front }

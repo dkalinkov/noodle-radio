@@ -107,10 +107,7 @@ function makeSide(meta) {
     }))
   }
   const tape = themes(meta, [band(A), band(B)])
-  const groups = Array.from({ length: 18 }, (_, i) => i + 6).filter(
-    (n) => (n * 1920) / tempo > 185 && (n * 1920) / tempo < 298,
-  )
-  const count = pick(groups)
+  const count = songGroups(channel, tempo, pick)
   const form = ['intro', 'verse', 'hook']
   const sections = fast
     ? ['groove', 'build', 'drop', 'verse', 'hook', 'break', 'groove', 'drop']
@@ -185,7 +182,7 @@ function makeSide(meta) {
       frames = end
     }
   }
-  const fade = Math.round(SR * (fast ? 120 / tempo : Math.min(2.2, 150 / tempo)))
+  const fade = overlapFrames(channel, tempo)
   meta.duration = (frames - fade) / SR
   const drums = drumming[performers[side][groove]]
   return {
