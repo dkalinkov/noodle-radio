@@ -1,3 +1,4 @@
+/* global ahead, ctx, loaded, now */
 // Real-time, offline playback. PSS and process CPU are Linux-specific.
 // CPU sums all processes in this isolated Chromium instance, not the host.
 const { chromium } = require('playwright-core')
@@ -7,7 +8,10 @@ const path = require('node:path')
 const seconds = Number(process.argv[2] || 24)
 const here = process.argv[3] || '../../previous/ensemble/Noodle-Radio.html'
 async function profile(file, low = false) {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+  const b = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    args: ['--disable-gpu'],
+  })
   try {
     const p = await b.newPage({ viewport: { width: 1366, height: 768 } })
     const cdp = await b.newBrowserCDPSession()

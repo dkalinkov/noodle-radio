@@ -1,3 +1,4 @@
+/* global SR, loadInstruments, url */
 // Record actual offline worker output for a level-matched comparison.
 const fs = require('node:fs')
 const { pathToFileURL } = require('node:url')
@@ -83,7 +84,10 @@ async function record(browser, file, tag) {
   await tab.close()
 }
 ;(async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+  const b = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    args: ['--disable-gpu'],
+  })
   try {
     await record(b, target, 'before')
     await record(b, 'Noodle-Radio.html', 'after')

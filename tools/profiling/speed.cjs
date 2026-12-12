@@ -1,3 +1,4 @@
+/* global SR, loadInstruments, url */
 const { chromium } = require('playwright-core')
 const { pathToFileURL } = require('node:url')
 const path = require('node:path')
@@ -5,7 +6,10 @@ const assert = require('node:assert/strict')
 const file = process.argv[2] || 'Noodle-Radio.html'
 const seconds = Number(process.argv[3] || 115)
 ;(async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
+  const b = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    args: ['--disable-gpu'],
+  })
   try {
     const tab = await b.newPage()
     await tab.context().setOffline(true)
