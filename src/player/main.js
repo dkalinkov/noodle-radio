@@ -20,21 +20,17 @@ $('#info').onclick = () => {
   $('#credits pre').textContent = $('#session-credits').textContent
   $('#credits').showModal()
 }
-const utcFrame = () => Date.now() * (SR / 1000)
+import { Scheduler, utcFrame } from '../audio/scheduler.js'
 const randomSeed = () => Math.floor(Math.random() * 4294967296)
-let ctx,
+let audio, ctx,
   mixer,
   scope,
   job,
-  stream,
-  audible,
-  ahead,
   active = false,
   loaded = false,
   failed = false,
   live = initialLive,
   previewTimer,
-  joining,
   selected = initialStation,
   generation = 0,
   muted = false
@@ -51,35 +47,20 @@ const updateRecord = recordCrate({
 // speakers. Publish changes against the audio clock, which pauses with playback.
 let now = null,
   bar = null,
-  pending = [],
   lastSecond = -1
 const timeline = $('.timeline'),
   progress = $('.timeline i')
 const stamp = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStart(2, '0')
-// currentTime can lead the speakers by a sizeable fraction of a beat.
-// Interpolate between output timestamps without passing the render head.
-function listeningTime() {
-  const output = ctx.getOutputTimestamp?.()
-  if (output?.performanceTime > 0) {
-    const age = (performance.now() - output.performanceTime) / 1000
-    // The first timestamp on resume can still be from before suspension.
-    if (age < Math.max(0.05, 2 * (ctx.baseLatency || 0))) return Math.min(ctx.currentTime, output.contextTime + age)
-  }
-  return ctx.currentTime - (ctx.outputLatency || 0)
-}
+const listeningTime = () => audio.listeningTime()
 const outputClock = { read: listeningTime }
 function syncTrack() {
   if (!active || ctx.state !== 'running') return
   const clock = outputClock.read()
-  while (pending.length && clock >= pending[0].when) {
-    bar = pending.shift()
-    // A worker stall can leave silence between scheduled bars. Anchor the
-    // song to the bar reaching the speakers, so silence never counts as music.
-    if (!bar.track) {
-      now.start = bar.start - bar.offset / SR
-      continue
-    }
-    now = bar.track
+  const previous = now
+  audio.advance(clock)
+  now = audio.now
+  bar = audio.bar
+  if (now && now !== previous) {
     record = now
     updateListeningLink(now, live)
     lastSecond = -1
@@ -148,43 +129,21 @@ let ready,
   busy = false,
   adaptive = false
 low.addEventListener('change', show)
-const sources = new Set()
-function release(bus, when) {
-  let playing = false
-  for (const source of sources) {
-    if (source.bus !== bus) continue
-    playing = true
-    source.stop(when)
-  }
-  if (!playing) bus.disconnect()
-}
-// A paused context can still hold several seconds of scheduled audio,
-// including the outgoing side of a fade. Never resume it for a new selection.
 function discardAudio() {
-  const buses = new Set([audible, stream])
-  for (const source of sources) {
-    buses.add(source.bus)
-    source.onended = null
-    source.stop()
-    source.disconnect()
-  }
-  sources.clear()
-  for (const bus of buses) bus?.disconnect()
-  stream = audible = null
-  pending = []
+  audio?.discard()
 }
 function fail() {
   generation++
   failed = true
   active = loaded = busy = adaptive = false
-  now = bar = request = joining = null
+  now = bar = request = null
   job?.terminate()
   job = ready = null
   discardAudio()
   if (ctx) {
     ctx.onstatechange = null
     if (ctx.state !== 'closed') ctx.close().catch(() => {})
-    ctx = scope = mixer = null
+    audio = ctx = scope = mixer = null
   }
   show()
 }
@@ -204,7 +163,7 @@ $('#mute').onclick = () => {
 // Only one outstanding bar, and at most six seconds plus one bar queued.
 // Refill from onended so playback continues when the UI is hidden.
 function fill() {
-  if (!active || !job || busy || !request || ctx.state !== 'running' || ahead - ctx.currentTime >= 6) return
+  if (!active || !job || busy || !request || ctx.state !== 'running' || audio.ahead - ctx.currentTime >= 6) return
   busy = true
   if (live && request.ch !== undefined) request.liveFrame = utcFrame()
   job.postMessage({ ...request, low: lowPower() })
@@ -218,81 +177,19 @@ function rejoinLive() {
 function receive({ data }) {
   busy = false
   if (data.id !== generation) return fill()
-  const { left, right, id } = data
-  let track = data.track
-  let start = Math.max(ahead, ctx.currentTime + 0.03)
-  let offset = 0
-  if (live && !loaded) {
-    // Match the wall clock at the speakers, including instrument decoding
-    // and synthesis time. Keep the true bar start for the fractional beat.
-    joining = track || joining
-    const barStart = listeningTime() + (joining.utc + data.bar.offset - utcFrame()) / SR
-    const delay = start - barStart
-    if (delay < -0.5 || delay > left.length / SR + 1) return rejoinLive()
-    if (delay >= left.length / SR - 0.09) return fill()
-    start = Math.max(start, barStart)
-    offset = start - barStart
-    track = joining
-    joining = null
-  }
-  if (adaptive !== data.conserve) {
-    adaptive = data.conserve
-    status(active, adaptive)
-  }
-  const buffer = ctx.createBuffer(2, left.length, SR)
-  buffer.copyToChannel(left, 0)
-  buffer.copyToChannel(right, 1)
-  const source = ctx.createBufferSource()
-  source.buffer = buffer
-  source.connect(stream)
-  source.bus = stream
-  sources.add(source)
-  source.onended = () => {
-    source.disconnect()
-    sources.delete(source)
-    if (source.bus !== audible && ![...sources].some((other) => other.bus === source.bus)) {
-      source.bus.disconnect()
-    }
-    if (id === generation) {
-      syncTrack()
-      fill()
-    }
-  }
-  pending.push({
-    ...data.bar,
-    when: start,
-    start: start - offset,
-    end: start - offset + buffer.duration,
-    track: track && { ...track, start: start - offset - data.bar.offset / SR },
+  const { id } = data
+  const result = audio.schedule(data, live, () => {
+    if (id !== generation) return
+    syncTrack()
+    fill()
   })
-  if (!loaded) {
-    const old = audible
-    if (old) {
-      const t = ctx.currentTime
-      if (old.when > t) {
-        // A rapid second switch can supersede an intro before its first sample.
-        release(old, t)
-      } else {
-        const level = old.gain.value
-        if (old.gain.cancelAndHoldAtTime) old.gain.cancelAndHoldAtTime(t)
-        else old.gain.cancelScheduledValues(t)
-        old.gain.setValueAtTime(level, t)
-        old.gain.linearRampToValueAtTime(0, start + stream.fade)
-        release(old, start + stream.fade)
-      }
-    }
-    stream.when = start
-    if (old || live) {
-      stream.gain.value = 0
-      stream.gain.setValueAtTime(0, start)
-      stream.gain.linearRampToValueAtTime(1, start + (old ? stream.fade : 0.055))
-    }
-    audible = stream
+  if (result === 'rejoin') return rejoinLive()
+  if (result === 'skip') return fill()
+  if (!loaded || adaptive !== data.conserve) {
     loaded = true
+    adaptive = data.conserve
     show()
   }
-  source.start(start, offset)
-  ahead = start + buffer.duration - offset
   fill()
 }
 function tune(channel, action, savedSeed) {
@@ -303,16 +200,11 @@ function tune(channel, action, savedSeed) {
     record = songInfo(channel, savedSeed ?? randomSeed())
   }
   const { seed } = record
-  if (stream && stream !== audible) stream.disconnect()
-  now = bar = request = joining = null
-  pending = []
+  now = bar = request = null
   lastSecond = -1
   loaded = false
   selected = channel
-  ahead = 0
-  stream = ctx.createGain()
-  stream.fade = live || action === 'replay' ? 0.14 : 0.65
-  stream.connect(scope)
+  audio.select(live || action === 'replay' ? 0.14 : 0.65)
   if (!job) {
     const worker = new Worker(url)
     job = worker
@@ -348,7 +240,8 @@ async function play(ch = selected, action = null, savedSeed) {
     if (ctx?.state === 'closed') fail()
     failed = false
     if (!ctx) {
-      ctx = new AudioContext({ latencyHint: 'playback' })
+      audio = new Scheduler($('#level').valueAsNumber / 100)
+      ctx = audio.ctx
       ctx.onstatechange = () => {
         if (ctx.state === 'closed') fail()
         else {
@@ -356,12 +249,8 @@ async function play(ch = selected, action = null, savedSeed) {
           requestDraw()
         }
       }
-      mixer = ctx.createGain()
-      scope = ctx.createAnalyser()
-      scope.fftSize = 1024
-      scope.connect(mixer)
-      mixer.connect(ctx.destination)
-      mixer.gain.value = $('#level').valueAsNumber / 100
+      mixer = audio.mixer
+      scope = audio.scope
     }
     context = ctx
     if (action) live = action === 'live'
@@ -387,7 +276,7 @@ toggle.onclick = () => {
     // A resumed broadcast starts at the new wall time. Discard buffered
     // sources now so none can play briefly when the context wakes up.
     generation++
-    now = bar = request = joining = null
+    now = bar = request = null
     loaded = false
     lastSecond = -1
     discardAudio()
@@ -501,7 +390,7 @@ show()
 volume()
 
 export {
-  $, ctx, now, bar, generation, pending, selected, syncTrack, listeningTime, outputClock, ready, scope,
-  sources, audible, active, ahead, busy, mixer, ui, controls, toggle, low, live, timeline, job, loaded, mascot,
+  $, ctx, now, bar, generation, audio, selected, syncTrack, listeningTime, outputClock, ready, scope,
+  active, busy, mixer, ui, controls, toggle, low, live, timeline, job, loaded, mascot,
   utcFrame, broadcastAt, SR, url, loadInstruments,
 }
