@@ -5,7 +5,7 @@ const path = require('node:path')
 const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
-const target = process.argv[2] || '../previous/ensemble/Noodle-Radio.html'
+const target = process.argv[2] || '../../previous/ensemble/Noodle-Radio.html'
 const cases = [
   [3, 23],
   [4, 30],
@@ -108,7 +108,7 @@ async function record(browser, file, tag) {
     console.log(file, level, 'LUFS')
     wav.push('-i', part)
   }
-  const credits = ['../assets/samples/credits.txt', '../assets/samples/takes.txt', '../assets/licenses/jtd.LICENSE']
+  const credits = ['../../assets/samples/credits.txt', '../../assets/samples/takes.txt', '../../assets/licenses/jtd.LICENSE']
     .map((f) => fs.readFileSync(f, 'utf8'))
     .join('\n')
   ff([

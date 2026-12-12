@@ -1,28 +1,11 @@
 node_modules
-# Built HTML, local snapshots and test output
+# Generated player, tests and local snapshots
 /Noodle-Radio.html
 /*.new
+/dist/
 /previous/
-/source/Noodle-Radio.html
-/source/Noodle-Radio.html.*.new
-/source/Noodle-Radio.mp3
-/source/Three-voices.mp3
-/source/*.bin
-/source/*.pcm
-/source/*.wav
-/source/*.png
-/source/*.log
-/source/logs.txt
-# Inputs and intermediate files for training and assembling the instrument banks
+/.cache/
+/.migration/
+# Python environments and bytecode
 __pycache__/
 .venv/
-/source/*.zip
-/source/*.npy
-/source/in/
-/source/assets/
-/source/articulations/
-/source/vs.json
-
-/source/engine.cjs
-/.migration/
-/.cache/

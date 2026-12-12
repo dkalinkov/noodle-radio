@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const { pathToFileURL } = require('node:url')
 const { chromium } = require('playwright-core')
 const { PNG } = require('pngjs')
-const { identity, successor } = require('./engine.cjs')
+const { identity, successor } = require('../../dist/test/engine.cjs')
 
 const url = pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
 const query = '?station=lofi&seed=23'

@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { makeSong, identity, successor, SR, charts, harmony } = require('./engine.cjs')
+const { makeSong, identity, successor, SR, charts, harmony } = require('../../dist/test/engine.cjs')
 const keys = ['C', 'F', 'Bb', 'Eb', 'Ab', 'G', 'D', 'A', 'E', 'Db', 'B', 'Gb']
 for (const set of charts) {
   const symbols = [...new Set(Object.values(set).flat().join(' ').split(' '))]

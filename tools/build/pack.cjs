@@ -14,8 +14,11 @@ function bundle(entry, platform = 'browser') {
     legalComments: 'inline',
   }).outputFiles[0].text
 }
-write('engine.cjs', bundle('../src/engine/index.js', 'node'))
-const { channels } = require('./engine.cjs')
+const { resolve } = require('node:path')
+process.chdir(resolve(__dirname, '../..'))
+fs.mkdirSync('dist/test', { recursive: true })
+write('dist/test/engine.cjs', bundle('src/engine/index.js', 'node'))
+const { channels } = require('../../dist/test/engine.cjs')
 const { PNG } = require('pngjs')
 
 // The original sprite was flattened against pink. Key the paper once, here,
@@ -37,29 +40,29 @@ function mascot(bytes) {
   return PNG.sync.write(image)
 }
 
-const template = read('../src/player/index.html')
+const template = read('src/player/index.html')
 const icon = template.match(/<svg[\s\S]*?<\/svg>/)[0].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
 const styles = ['shared', 'poster', 'player', 'collection/crate']
-  .map((file) => read('../src/player/' + file + '.css'))
+  .map((file) => read('src/player/' + file + '.css'))
   .join('\n')
   .replace(/url\(((?:fonts|images)\/[^)]+)\)/g, (_, file) => {
-    const bytes = fs.readFileSync('../assets/' + file)
+    const bytes = fs.readFileSync('assets/' + file)
     const asset = file === 'images/noodle.png' ? mascot(bytes) : bytes
     const type = file.endsWith('png') ? 'image/png' : 'font/woff2'
     return 'url(data:' + type + ';base64,' + asset.toString('base64') + ')'
   })
-const fontLicenses = fs.readdirSync('../assets/fonts')
+const fontLicenses = fs.readdirSync('assets/fonts')
   .filter((name) => name.endsWith('-LICENSE.txt') && !/^(dm-sans|space-mono)-/.test(name))
-  .map((name) => read('../assets/fonts/' + name))
+  .map((name) => read('assets/fonts/' + name))
 
 const data = {
-  takes: fs.readFileSync('../assets/samples/notes.mp3').toString('base64'),
-  keys: fs.readFileSync('../assets/samples/keys.mp3').toString('base64'),
-  touch: fs.readFileSync('../assets/samples/touch.mp3').toString('base64'),
-  'session-credits': [read('../assets/samples/credits.txt'), read('../assets/samples/takes.txt'), read('../assets/licenses/jtd.LICENSE')].join('\n'),
-  'tonal-license': read('../assets/licenses/tonal.LICENSE'),
+  takes: fs.readFileSync('assets/samples/notes.mp3').toString('base64'),
+  keys: fs.readFileSync('assets/samples/keys.mp3').toString('base64'),
+  touch: fs.readFileSync('assets/samples/touch.mp3').toString('base64'),
+  'session-credits': [read('assets/samples/credits.txt'), read('assets/samples/takes.txt'), read('assets/licenses/jtd.LICENSE')].join('\n'),
+  'tonal-license': read('assets/licenses/tonal.LICENSE'),
   'font-licenses': fontLicenses.join('\n'),
-  synthesis: bundle('../src/audio/worker.js'),
+  synthesis: bundle('src/audio/worker.js'),
 }
 const parts = {
   favicon: '<link rel="icon" href="data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64') + '">',
@@ -68,8 +71,8 @@ const parts = {
     const c = channels[id]
     return `<button data-id="${id}" title="${c.style}">${c.label || c.name}</button>`
   }).join(''),
-  tokyo: read('../src/player/tokyo/tokyo.html'),
-  crate: read('../src/player/collection/crate.html'),
+  tokyo: read('src/player/tokyo/tokyo.html'),
+  crate: read('src/player/collection/crate.html'),
   data: Object.entries(data).map(([id, value]) => `<script type="text/plain" id="${id}">${value}</script>`).join('\n'),
 }
 function page(entry) {
@@ -90,5 +93,7 @@ function write(file, contents) {
     fs.rmSync(pending, { force: true })
   }
 }
-write('Noodle-Radio.html', page('test-player.js'))
-if (process.argv.includes('--publish')) write('../Noodle-Radio.html', page('../src/player/main.js'))
+write('dist/test/Noodle-Radio.html', page('tests/browser/entry.js'))
+const standalone = page('src/player/main.js')
+write('dist/Noodle-Radio.html', standalone)
+write('Noodle-Radio.html', standalone)

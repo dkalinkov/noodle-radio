@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
-const engine = require('./engine.cjs')
+const engine = require('../../dist/test/engine.cjs')
 // The same renderer runs in the worker. Only the time readings are simulated.
 let last, now = 0, delay = 0
 const api = { ...engine, ...engine.createRenderer((v) => { last = v }, () => (now += delay)) }

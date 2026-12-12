@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const { pathToFileURL } = require('node:url')
 const path = require('node:path')
 const seconds = Number(process.argv[2] || 24)
-const here = process.argv[3] || '../previous/ensemble/Noodle-Radio.html'
+const here = process.argv[3] || '../../previous/ensemble/Noodle-Radio.html'
 async function profile(file, low = false) {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
   try {

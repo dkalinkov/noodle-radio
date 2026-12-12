@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "cd source && node pack.cjs --publish",
+    "build": "node tools/build/pack.cjs",
     "dev": "npm run build && lan-run node serve.cjs",
-    "test": "npm run build && cd source && node validate.cjs 20 && node check.cjs && node links.cjs && node lighting.cjs && node crate.cjs",
-    "test:playback": "npm run build && cd source && node live.cjs && node pressure.cjs && node through.cjs 8"
+    "test": "npm run build && cd dist/test && node ../../tests/engine/validate.cjs 20 && node ../../tests/browser/check.cjs && node ../../tests/browser/links.cjs && node ../../tests/browser/lighting.cjs && node ../../tests/browser/crate.cjs",
+    "test:playback": "npm run build && cd dist/test && node ../../tests/browser/live.cjs && node ../../tests/browser/pressure.cjs && node ../../tests/browser/through.cjs 8"
   },
   "devDependencies": {
     "esbuild": "0.27.4",
