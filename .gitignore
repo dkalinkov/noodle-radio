@@ -4,6 +4,7 @@ node_modules
 /*.new
 /previous/
 /source/Noodle-Radio.html
+/source/Noodle-Radio.html.*.new
 /source/Noodle-Radio.mp3
 /source/Three-voices.mp3
 /source/*.bin

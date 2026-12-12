@@ -155,4 +155,17 @@ const licenses = fs
   .filter((x) => x.endsWith('.txt') && !/instrument|cormorant/.test(x))
   .map((x) => read('mockup/fonts/' + x))
 page += '<script type="text/plain" id="font-licenses">' + licenses.join('\n') + '</script></body></html>'
-fs.writeFileSync('Noodle-Radio.html', page)
+// Parallel test suites can build at the same time. Readers should always
+// see one complete document, including when opening the source copy offline.
+function writePlayer(directory) {
+  const file = directory + '/Noodle-Radio.html'
+  const pending = file + '.' + process.pid + '.new'
+  try {
+    fs.writeFileSync(pending, page)
+    fs.renameSync(pending, file)
+  } finally {
+    fs.rmSync(pending, { force: true })
+  }
+}
+writePlayer('.')
+if (process.argv.includes('--publish')) writePlayer('..')

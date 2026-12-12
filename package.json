@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "cd source && node pack.cjs && cp Noodle-Radio.html ../Noodle-Radio.html.new && mv ../Noodle-Radio.html.new ../Noodle-Radio.html",
+    "build": "cd source && node pack.cjs --publish",
     "dev": "npm run build && lan-run node serve.cjs",
     "test": "npm run build && cd source && node validate.cjs 20 && node check.cjs && node links.cjs && node lighting.cjs && node crate.cjs",
     "test:playback": "npm run build && cd source && node live.cjs && node pressure.cjs && node through.cjs 8"

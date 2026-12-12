@@ -4,32 +4,53 @@ const http = require('node:http')
 const os = require('node:os')
 const path = require('node:path')
 const { once } = require('node:events')
+const { pipeline } = require('node:stream/promises')
 
 const files = new Map([
   ['/', 'Noodle-Radio.html'],
   ['/Noodle-Radio.html', 'Noodle-Radio.html'],
   ['/Noodle-Radio.mp3', 'Noodle-Radio.mp3'],
 ])
-function serve(req, res) {
+async function serve(req, res) {
   const name = files.get(req.url.split('?')[0])
   if (!name || !['GET', 'HEAD'].includes(req.method)) {
     res.writeHead(404).end()
     return
   }
-  const file = path.join(__dirname, name)
-  fs.stat(file, (err, stat) => {
-    if (err) {
-      res.writeHead(404).end()
-      return
-    }
-    res.writeHead(200, {
-      'Content-Length': stat.size,
-      'Content-Type': name.endsWith('.mp3') ? 'audio/mpeg' : 'text/html; charset=utf-8',
+  let file
+  try {
+    // A rebuild can replace the player during a request. Get the length
+    // and the content from the same open version of the file.
+    file = await fs.promises.open(path.join(__dirname, name), 'r')
+    const { size } = await file.stat()
+    const audio = name.endsWith('.mp3')
+    const headers = {
+      'Content-Type': audio ? 'audio/mpeg' : 'text/html; charset=utf-8',
       'Cache-Control': 'no-cache',
-    })
+    }
+    if (audio) headers['Accept-Ranges'] = 'bytes'
+    // Media elements probe the comparison and seek with single byte ranges.
+    const range = audio && req.method === 'GET' && /^bytes=(\d*)-(\d*)$/i.exec(req.headers.range)
+    let start = 0, end = size - 1
+    if (range && (range[1] || range[2])) {
+      start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]))
+      if (range[1] && range[2]) end = Math.min(end, Number(range[2]))
+      if (start > end) {
+        res.writeHead(416, { 'Content-Range': 'bytes */' + size }).end()
+        return
+      }
+      headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + size
+    }
+    headers['Content-Length'] = end - start + 1
+    res.writeHead(headers['Content-Range'] ? 206 : 200, headers)
     if (req.method === 'HEAD') return res.end()
-    fs.createReadStream(file).on('error', () => res.destroy()).pipe(res)
-  })
+    await pipeline(file.createReadStream({ start, end }), res)
+  } catch (error) {
+    if (res.headersSent || res.destroyed) res.destroy()
+    else res.writeHead(error.code === 'ENOENT' ? 404 : 500).end()
+  } finally {
+    await file?.close()
+  }
 }
 
 async function start() {
@@ -40,7 +61,8 @@ async function start() {
       if (address.family === 'IPv4' && !address.internal) hosts.push(address.address)
   }
   const first = Number(process.env.PORT || 8787)
-  const last = first + (process.env.PORT ? 0 : 30)
+  if (!Number.isInteger(first) || first < 1 || first > 65535) throw Error('PORT must be an integer from 1 to 65535')
+  const last = process.env.PORT ? first : first + 30
   for (let port = first; port <= last; port++) {
     const servers = []
     try {
