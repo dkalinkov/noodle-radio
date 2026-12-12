@@ -1,0 +1,32 @@
+import type { SongInfo } from '../../shared/music.js'
+import { route, routeId } from '../../shared/routes.js'
+
+export const params = new URLSearchParams(location.search)
+const station = routeId(params.get('station'))
+const initial = params.get('seed')
+export const selected = station ?? 3
+export const seed =
+  station !== undefined && initial && /^\d{1,10}$/.test(initial) && Number(initial) < 4294967296 ? Number(initial) : null
+export const live = seed === null && params.get('live') === '1'
+
+// Keep listening links current, including worker-selected skips. Leave a
+// fresh unseeded session random on reload until the listener goes live.
+export function updateListeningLink(now: SongInfo, live: boolean) {
+  if (location.protocol !== 'https:' && location.protocol !== 'http:') return
+  const link = new URL(location.href)
+  const query = link.searchParams
+  if (!live && !query.has('seed') && query.get('live') !== '1') return
+  query.set('station', route[now.channel])
+  if (live) {
+    query.delete('seed')
+    query.set('live', '1')
+  } else {
+    query.delete('live')
+    query.set('seed', String(now.seed))
+  }
+  if (link.href === location.href) return
+  // Embedded players can be denied history access. Keep the audio running.
+  try {
+    history.replaceState(history.state, '', link)
+  } catch {}
+}

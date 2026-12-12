@@ -1,3 +1,6 @@
+import './controls/layout.js'
+import { selected as initialStation, seed as preset, live as initialLive, updateListeningLink } from './controls/links.js'
+import { low, lowPower, status } from './controls/power.js'
 import './tokyo/tokyo.js'
 import './mascot/burst.js'
 import { $ } from './dom.js'
@@ -17,12 +20,6 @@ $('#info').onclick = () => {
   $('#credits pre').textContent = $('#session-credits').textContent
   $('#credits').showModal()
 }
-// Optional listening links carry a station and a 32-bit seed.
-const params = new URLSearchParams(location.search)
-const stationId = route.indexOf(params.get('station'))
-const initial = params.get('seed')
-const preset =
-  stationId >= 0 && /^\d{1,10}$/.test(initial) && Number(initial) < 4294967296 ? Number(initial) : null
 const utcFrame = () => Date.now() * (SR / 1000)
 const randomSeed = () => Math.floor(Math.random() * 4294967296)
 let ctx,
@@ -35,10 +32,10 @@ let ctx,
   active = false,
   loaded = false,
   failed = false,
-  live = preset === null && params.get('live') === '1',
+  live = initialLive,
   previewTimer,
   joining,
-  selected = stationId < 0 ? 3 : stationId,
+  selected = initialStation,
   generation = 0,
   muted = false
 // Pick the opening side before starting Web Audio so the jacket is playable
@@ -50,23 +47,6 @@ const updateRecord = recordCrate({
   toggle: () => toggle.click(),
   listen: (song) => play(song.channel, 'record', song.seed),
 })
-function resize() {
-  const w = document.documentElement.clientWidth,
-    h = document.documentElement.clientHeight,
-    phone = w / h < 1.04
-  ui.classList.toggle('phone', phone)
-  const xs = phone ? 440 : 1440,
-    ys = phone ? 882 : 900
-  // Keep the bottom controls on screen down to a 320 × 568 phone.
-  const z = Math.min(w / xs, Math.max(h / ys, phone ? 0.64 : 0))
-  document.documentElement.style.setProperty('--scale', z)
-  ui.style.left = (w - xs * z) / 2 + 'px'
-  ui.style.top = Math.max((h - ys * z) / 2, 0) + 'px'
-  document.body.style.height = Math.max(h, Math.ceil(ys * z)) + 'px'
-}
-resize()
-window.addEventListener('resize', resize)
-
 // A worker can render the next track well before its first note reaches the
 // speakers. Publish changes against the audio clock, which pauses with playback.
 let now = null,
@@ -88,27 +68,6 @@ function listeningTime() {
   return ctx.currentTime - (ctx.outputLatency || 0)
 }
 const outputClock = { read: listeningTime }
-// Keep listening links current, including worker-selected skips. Leave a
-// fresh unseeded session random on reload until the listener goes live.
-function updateListeningLink() {
-  if (location.protocol !== 'https:' && location.protocol !== 'http:') return
-  const link = new URL(location.href)
-  const query = link.searchParams
-  if (!live && !query.has('seed') && query.get('live') !== '1') return
-  query.set('station', route[now.channel])
-  if (live) {
-    query.delete('seed')
-    query.set('live', '1')
-  } else {
-    query.delete('live')
-    query.set('seed', now.seed)
-  }
-  if (link.href === location.href) return
-  // Embedded players can be denied history access. Keep the audio running.
-  try {
-    history.replaceState(history.state, '', link)
-  } catch {}
-}
 function syncTrack() {
   if (!active || ctx.state !== 'running') return
   const clock = outputClock.read()
@@ -122,7 +81,7 @@ function syncTrack() {
     }
     now = bar.track
     record = now
-    updateListeningLink()
+    updateListeningLink(now, live)
     lastSecond = -1
     if (!document.hidden) show()
   }
@@ -146,7 +105,7 @@ function show() {
     record = broadcastAt(selected, utcFrame())
     previewTimer = setTimeout(show, (record.end - utcFrame()) * 1000 / SR + 1)
   }
-  status()
+  status(active, adaptive)
   requestDraw()
   const c = channels[selected]
   controls.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.id) === selected)))
@@ -188,30 +147,7 @@ let ready,
   request,
   busy = false,
   adaptive = false
-const low = $('#low')
-try {
-  low.checked = localStorage.getItem('noodle-low') === 'yes'
-} catch {}
-if (params.has('power')) low.checked = params.get('power') === 'low'
-const small = navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2
-function status() {
-  const conserving = low.checked || small || adaptive
-  ui.classList.toggle('low', conserving)
-  $('#mode').textContent = low.checked
-    ? 'Fewer layers and less motion'
-    : !active
-      ? 'Automatic'
-      : conserving
-        ? 'Automatic · saving power'
-        : 'Automatic · full sound'
-}
-low.onchange = () => {
-  try {
-    localStorage.setItem('noodle-low', low.checked ? 'yes' : 'no')
-  } catch {}
-  status()
-  requestDraw()
-}
+low.addEventListener('change', show)
 const sources = new Set()
 function release(bus, when) {
   let playing = false
@@ -271,7 +207,7 @@ function fill() {
   if (!active || !job || busy || !request || ctx.state !== 'running' || ahead - ctx.currentTime >= 6) return
   busy = true
   if (live && request.ch !== undefined) request.liveFrame = utcFrame()
-  job.postMessage({ ...request, low: low.checked || small })
+  job.postMessage({ ...request, low: lowPower() })
   request = { id: generation }
 }
 function rejoinLive() {
@@ -301,7 +237,7 @@ function receive({ data }) {
   }
   if (adaptive !== data.conserve) {
     adaptive = data.conserve
-    status()
+    status(active, adaptive)
   }
   const buffer = ctx.createBuffer(2, left.length, SR)
   buffer.copyToChannel(left, 0)
@@ -491,7 +427,7 @@ function requestDraw() {
 function draw(time) {
   const clock = syncTrack()
   frame = null
-  const reduced = low.checked || small || adaptive
+  const reduced = lowPower() || adaptive
   const playing = active && loaded && ctx.state === 'running'
   const moving = playing && !still.matches
   // Use each scheduled bar, including rubato, rather than accumulating
