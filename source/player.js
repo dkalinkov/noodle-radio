@@ -2,7 +2,7 @@ const $ = (s) => document.querySelector(s)
 const ui = $('#panel'),
   controls = [...document.querySelectorAll('nav button')],
   toggle = $('.control'),
-  label = $('.live')
+  broadcast = $('.live')
 $('#info').onclick = () => {
   $('#credits pre').textContent = $('#session-credits').textContent
   $('#credits').showModal()
@@ -14,6 +14,7 @@ const stationId = route.indexOf(params.get('station'))
 const initial = params.get('seed')
 const preset =
   stationId >= 0 && /^\d{1,10}$/.test(initial) && Number(initial) < 4294967296 ? Number(initial) : null
+const utcFrame = () => Date.now() * (SR / 1000)
 const randomSeed = () => Math.floor(Math.random() * 4294967296)
 let ctx,
   mixer,
@@ -24,12 +25,15 @@ let ctx,
   ahead,
   active = false,
   loaded = false,
+  live = preset === null && params.get('live') === '1',
+  previewTimer,
+  joining,
   selected = stationId < 0 ? 3 : stationId,
   generation = 0,
   muted = false
 // Pick the opening side before starting Web Audio so the jacket is playable
 // and collectible immediately, even when arriving via a listening link.
-let record = songInfo(selected, preset ?? randomSeed())
+let record = live ? broadcastAt(selected, utcFrame()) : songInfo(selected, preset ?? randomSeed())
 const updateRecord = recordCrate()
 function resize() {
   const w = document.documentElement.clientWidth,
@@ -67,18 +71,48 @@ function listeningTime() {
   }
   return ctx.currentTime - (ctx.outputLatency || 0)
 }
+// A copied live URL follows the station. When leaving live, link to the
+// personal song that actually started (including a worker-selected skip).
+function updateLiveLink() {
+  if (location.protocol !== 'https:' && location.protocol !== 'http:') return
+  const link = new URL(location.href)
+  const query = link.searchParams
+  if (!live && query.get('live') !== '1') return
+  query.set('station', route[now.channel])
+  if (live) {
+    query.delete('seed')
+    query.set('live', '1')
+  } else {
+    query.delete('live')
+    query.set('seed', now.seed)
+  }
+  if (link.href === location.href) return
+  // Embedded players can be denied history access. Keep the audio running.
+  try {
+    history.replaceState(history.state, '', link)
+  } catch {}
+}
 function syncTrack() {
   if (!active || ctx.state !== 'running') return
   const clock = listeningTime()
-  while (pending.length && clock >= pending[0].start) {
+  while (pending.length && clock >= pending[0].when) {
     bar = pending.shift()
     if (!bar.track) continue
     now = bar.track
     record = now
+    updateLiveLink()
     lastSecond = -1
     if (!document.hidden) show()
   }
-  if (!now || document.hidden) return
+  if (!now) return
+  // Web Audio can stop during device sleep. Also catch slow drift or a
+  // corrected device clock using the existing draw and refill callbacks.
+  if (live && Math.abs((utcFrame() - now.utc) / SR - (clock - now.start)) > 0.35) {
+    tune(selected, 'live')
+    show()
+    return
+  }
+  if (document.hidden) return
   const elapsed = Math.max(0, Math.min(now.duration, clock - now.start))
   if (Math.floor(elapsed) !== lastSecond) {
     $('.elapsed').textContent = stamp(elapsed)
@@ -88,6 +122,11 @@ function syncTrack() {
   return clock
 }
 function show() {
+  clearTimeout(previewTimer)
+  if (live && !active && !now && !document.hidden) {
+    record = broadcastAt(selected, utcFrame())
+    previewTimer = setTimeout(show, (record.end - utcFrame()) * 1000 / SR + 1)
+  }
   status()
   requestDraw()
   const c = channels[selected]
@@ -112,10 +151,18 @@ function show() {
   $('.again').disabled = !now
   $('.list').disabled = !!job && !now
   $('.track p').textContent = c.style + '  ·  ' + record.tempo + ' BPM'
-  toggle.setAttribute('aria-label', active ? 'Pause' : 'Play')
+  toggle.setAttribute('aria-label', active ? 'Pause' : live ? 'Play live' : 'Play')
   ui.classList.toggle('playing', active)
 
-  label.textContent = active ? (loaded ? 'ON AIR' : 'TUNING') : 'PLAY'
+  if (active && !loaded) $('.track p').textContent = 'Tuning in…'
+  broadcast.setAttribute('aria-pressed', String(live && active))
+  broadcast.querySelector('span').textContent = live && active ? 'Live' : 'Go live'
+  broadcast.title = live && active
+    ? 'Leave live and play this song from the start'
+    : 'Join the live broadcast on this station'
+  $('.again').title = live ? 'Replay in personal mode' : 'Replay song'
+  $('.list').title = live ? 'Next song in personal mode' : 'Next song'
+  toggle.title = active ? 'Pause' : live ? 'Join live now' : 'Play'
 }
 // Decode sequentially, transferring ownership as soon as each bank is ready.
 // The active Worker owns all instrument data for the lifetime of the player.
@@ -171,10 +218,9 @@ function release(bus, when) {
 function fail() {
   generation++
   active = loaded = busy = light = false
-  now = bar = request = null
+  now = bar = request = joining = null
   pending = []
   show()
-  label.textContent = 'RETRY'
   $('.track p').textContent = 'Audio stopped. Tap play to retry.'
   job?.terminate()
   job = ready = null
@@ -203,13 +249,30 @@ $('#mute').onclick = () => {
 function fill() {
   if (!active || !job || busy || !request || ahead - ctx.currentTime >= 6) return
   busy = true
+  if (live && request.ch !== undefined) request.liveFrame = utcFrame()
   job.postMessage({ ...request, low: low.checked || small })
   request = { id: generation }
 }
 function receive({ data }) {
   busy = false
   if (data.id !== generation) return fill()
-  const { left, right, track, id } = data
+  const { left, right, id } = data
+  let track = data.track
+  let start = Math.max(ahead, ctx.currentTime + 0.03)
+  let offset = 0
+  if (live && !loaded) {
+    // Match the wall clock at the speakers, including instrument decoding
+    // and synthesis time. Keep the true bar start for the fractional beat.
+    joining = track || joining
+    const barStart = listeningTime() + (joining.utc + data.bar.offset - utcFrame()) / SR
+    const delay = start - barStart
+    if (delay < -0.5 || delay > left.length / SR + 1) return tune(selected, 'live')
+    if (delay >= left.length / SR - 0.09) return fill()
+    start = Math.max(start, barStart)
+    offset = start - barStart
+    track = joining
+    joining = null
+  }
   if (light !== data.light) {
     light = data.light
     status()
@@ -230,12 +293,12 @@ function receive({ data }) {
       fill()
     }
   }
-  ahead = Math.max(ahead, ctx.currentTime + 0.03)
   pending.push({
     ...data.bar,
-    start: ahead,
-    end: ahead + buffer.duration,
-    track: track && { ...track, start: ahead },
+    when: start,
+    start: start - offset,
+    end: start - offset + buffer.duration,
+    track: track && { ...track, start: start - offset - data.bar.offset / SR },
   })
   if (!loaded) {
     const old = audible
@@ -243,35 +306,38 @@ function receive({ data }) {
       const fade = stream.fade
       old.gain.cancelScheduledValues(ctx.currentTime)
       old.gain.setValueAtTime(old.gain.value, ctx.currentTime)
-      old.gain.linearRampToValueAtTime(0, ahead + fade)
-      stream.gain.setValueAtTime(0, ahead)
-      stream.gain.linearRampToValueAtTime(1, ahead + fade)
-      release(old, ahead + fade)
+      old.gain.linearRampToValueAtTime(0, start + fade)
+      release(old, start + fade)
+    }
+    if (old || live) {
+      stream.gain.setValueAtTime(0, start)
+      stream.gain.linearRampToValueAtTime(1, start + (old ? stream.fade : 0.055))
     }
     audible = stream
     loaded = true
     show()
   }
-  source.start(ahead)
-  ahead += buffer.duration
+  source.start(start, offset)
+  ahead = start + buffer.duration - offset
   fill()
 }
 function tune(channel, action, savedSeed) {
   const id = ++generation
   // Hold the outgoing jacket on Skip until the worker's successor is audible.
-  if (savedSeed !== undefined || channel !== record.channel) {
+  if (live) record = broadcastAt(channel, utcFrame())
+  else if (savedSeed !== undefined || channel !== record.channel) {
     record = songInfo(channel, savedSeed ?? randomSeed())
   }
   const { seed } = record
   if (stream && stream !== audible) stream.disconnect()
-  now = bar = request = null
+  now = bar = request = joining = null
   pending = []
   lastSecond = -1
   loaded = false
   selected = channel
   ahead = 0
   stream = ctx.createGain()
-  stream.fade = action === 'replay' ? 0.14 : 0.65
+  stream.fade = live || action === 'replay' ? 0.14 : 0.65
   stream.connect(scope)
   if (!job) {
     job = new Worker(url)
@@ -310,8 +376,10 @@ async function play(ch = selected, action = null, savedSeed) {
       mixer.gain.value = $('#level').valueAsNumber / 100
     }
     const starting = ctx.resume()
+    if (action) live = action === 'live'
+    const rejoin = live && !active
     active = true
-    if (!job || action || selected !== ch) tune(ch, action, savedSeed)
+    if (!job || action || selected !== ch || rejoin) tune(ch, action, savedSeed)
     show()
     await starting
     fill()
@@ -323,9 +391,20 @@ async function play(ch = selected, action = null, savedSeed) {
 toggle.onclick = () => {
   if (!active) return play()
   active = false
+  if (live) {
+    // A resumed broadcast starts at the new wall time. Discard buffered
+    // sources now so none can play briefly when the context wakes up.
+    generation++
+    request = null
+    for (const source of sources) source.stop()
+    audible?.disconnect()
+    audible = null
+    pending = []
+  }
   ctx.suspend()
   show()
 }
+broadcast.onclick = () => play(selected, live && active ? 'replay' : 'live')
 controls.forEach((el) => (el.onclick = () => play(Number(el.dataset.id))))
 $('.list').onclick = () => play(selected, 'skip')
 $('.again').onclick = () => play(selected, 'replay')
@@ -405,13 +484,20 @@ function spectrum(moving) {
   bars.setAttribute('d', d)
 }
 still.addEventListener('change', requestDraw)
-document.addEventListener('visibilitychange', () => {
+function refreshPlayer() {
   if (document.hidden) {
+    clearTimeout(previewTimer)
     cancelAnimationFrame(frame)
     clearTimeout(timer)
     frame = null
-  } else show()
-})
+  } else {
+    if (live && active && ctx.state !== 'running') ctx.resume().catch(fail)
+    syncTrack()
+    show()
+  }
+}
+document.addEventListener('visibilitychange', refreshPlayer)
+window.addEventListener('pageshow', refreshPlayer)
 window.addEventListener('resize', show)
 document.fonts.ready.then(show)
 show()

@@ -68,7 +68,7 @@ function recordCrate() {
   }
 
   function buttons() {
-    const playing = active && key(viewing) === key(current)
+    const playing = !live && active && key(viewing) === key(current)
     listen.classList.toggle('listening', playing)
     listen.querySelector('span').textContent = playing ? 'Pause' : 'Play'
     const kept = saved.has(key(viewing))
@@ -135,7 +135,7 @@ function recordCrate() {
     list()
   }
   listen.onclick = () => {
-    if (key(viewing) === key(current)) toggle.click()
+    if (!live && key(viewing) === key(current)) toggle.click()
     else play(viewing.channel, 'record', viewing.seed)
     crate.close()
   }

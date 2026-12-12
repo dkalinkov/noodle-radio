@@ -83,6 +83,17 @@ player = player
     /<svg\s+class="list"[\s\S]*?<\/svg>/,
     '<button class="list" aria-label="Next song" title="Next song"><svg width="29" viewBox="0 0 28 28" fill="currentColor"><path d="M3 4L20 14L3 24Z"/><rect x="21" y="4" width="4" height="20" rx="1"/></svg></button>',
   )
+  .replace('class="wave"', 'class="wave" preserveAspectRatio="xMinYMid slice"')
+  .replace(
+    '<div class="live flex">LIVE</div>',
+    `<button class="live flex" aria-pressed="false">
+      <svg viewBox="0 0 32 32" width="24" fill="none" stroke="currentColor"
+        stroke-linecap="round" stroke-width="2.6" aria-hidden="true">
+        <circle cx="16" cy="16" r="3.6" stroke="none" fill="currentColor"/>
+        <path d="M10 10Q5 16 10 22M22 10Q27 16 22 22M6 6Q-3 16 6 26M26 6Q35 16 26 26"/>
+      </svg><span>Go live</span>
+    </button>`,
+  )
   .replace('<div class="track">', '<div class="track" aria-live="polite">')
 player = player.replace(
   '</p>',
@@ -122,6 +133,8 @@ let page =
   read('stations.js') +
   '\n' +
   read('song.js') +
+  '\n' +
+  read('broadcast.js') +
   '\n' +
   read('sleeves.js') +
   '\n' +

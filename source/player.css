@@ -75,21 +75,32 @@ nav button[aria-pressed='true']:after {
   height: 52px;
 }
 .live {
-  width: 91px;
-  margin: 0 12px;
+  width: 110px;
+  flex-shrink: 0;
+  height: 42px;
+  margin: 0 19px;
   justify-content: center;
   white-space: nowrap;
   color: var(--ink);
-  font-size: 14px;
+  font: 800 17px/1 Bric, sans-serif;
+  letter-spacing: -0.02em;
+  gap: 7px;
+  border: 2px solid;
+  border-radius: 22px;
+  box-shadow: 0 2px var(--ink);
 }
-.live:before {
-  background: var(--ink);
+.live::before {
+  display: none;
 }
-.playing .live {
-  color: #bd241a;
+.live svg {
+  color: #ce2315;
 }
-.playing .live:before {
-  background: #ff4028;
+.live[aria-pressed='true'] {
+  background: var(--butter);
+}
+.live:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 input[type='range'] {
   accent-color: var(--ink);
@@ -108,7 +119,7 @@ input[type='range'] {
   white-space: nowrap;
 }
 .wave {
-  width: 331px;
+  width: 298px;
 }
 #panel.phone {
   width: 440px;
@@ -205,12 +216,14 @@ input[type='range'] {
 }
 .phone .wave {
   height: 41px;
-  width: 130px;
-  grid-column: 1/3;
+  width: 70px;
+  margin-left: 114px;
+  grid-column: 1/4;
   grid-row: 2;
 }
 .phone .vol {
   grid-column: 3/4;
+  justify-self: end;
   grid-row: 2;
   border: none;
   padding: 0;
@@ -220,8 +233,16 @@ input[type='range'] {
   grid-column: 4;
   grid-row: 2;
 }
+.phone #level {
+  width: 88px;
+}
 .phone .live {
-  display: none;
+  grid-column: 1/3;
+  grid-row: 2;
+  width: 101px;
+  height: 40px;
+  margin: 0;
+  font-size: 16px;
 }
 .track h2 {
   line-height: 1.13;
