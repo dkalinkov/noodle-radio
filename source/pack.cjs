@@ -94,9 +94,7 @@ const uri = (p) =>
   (p.endsWith('png') ? 'image/png' : 'font/woff2') +
   ';base64,' +
   fs.readFileSync('mockup/' + p).toString('base64')
-page = page
-  .replace(/url\(((?:fonts|images)\/[^)]+)\)/g, (_, p) => 'url(' + uri(p) + ')')
-  .replace('src="images/noodle.png"', 'src="' + uri('images/noodle.png') + '"')
+page = page.replace(/url\(((?:fonts|images)\/[^)]+)\)/g, (_, p) => 'url(' + uri(p) + ')')
 const licenses = fs
   .readdirSync('mockup/fonts')
   .filter((x) => x.endsWith('.txt') && !/instrument|cormorant/.test(x))

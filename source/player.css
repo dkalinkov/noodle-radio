@@ -148,10 +148,9 @@ input[type='range'] {
   transform: scale(0.445) rotate(-8deg);
 }
 .phone .art {
+  --size: 340;
   left: 50px;
   top: 334px;
-  width: 340px;
-  height: 340px;
 }
 .phone .accent {
   width: 42px;
@@ -356,9 +355,18 @@ header {
   margin-top: 3px;
 }
 
-.playing .wave,
-.playing .timeline i,
-.playing:not(.low) .star,
-.playing:not(.low) .sticker {
+.playing .timeline i {
   will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playing .wave,
+  .playing:not(.low) .star,
+  .playing:not(.low) .sticker,
+  .mascot.dancing,
+  .mascot.dancing div {
+    will-change: transform;
+  }
+  #panel:not(.low) .mascot:not(.dancing) div {
+    transition: transform 200ms ease-out;
+  }
 }

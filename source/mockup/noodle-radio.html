@@ -72,19 +72,128 @@
         font-size: 17px;
       }
       .art {
+        --size: 590;
         position: absolute;
         left: 785px;
         top: 113px;
-        width: 590px;
-        height: 590px;
+        width: calc(var(--size) * 1px);
+        height: calc(var(--size) * 1px);
+        pointer-events: none;
       }
-      .art img {
-        width: 100%;
-        height: 100%;
-        mask-image:
-          linear-gradient(to right, transparent, #000 1.6%, #000 98.4%, transparent),
-          linear-gradient(to bottom, transparent, #000 2%, #000 98%, transparent);
-        mask-composite: intersect;
+      /* Keep the cut lines and joints in the original illustration's coordinates.
+         Only the parent of each cutout moves. All share one embedded image. */
+      .mascot {
+        position: relative;
+        width: 1254px;
+        height: 1254px;
+        transform: scale(calc(var(--size) / 1254));
+        transform-origin: top left;
+      }
+      .bowl {
+        position: absolute;
+        inset: 0;
+        transform-origin: 608px 835px;
+      }
+      /* Limit the compositor to the bounds of each moving part. */
+      .piece {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        overflow: clip;
+      }
+      .mascot::before,
+      .piece::after {
+        content: '';
+        position: absolute;
+        left: calc(-1 * var(--x, 0px));
+        top: calc(-1 * var(--y, 0px));
+        width: 1254px;
+        height: 1254px;
+        background: url(images/noodle.png) no-repeat;
+      }
+      /* Keep the speed lines behind the sneakers. */
+      .mascot::before {
+        clip-path: path('M107 1042H201V1150H107Z M612 1062H764V1164H612Z');
+      }
+      .notes {
+        --x: 25px;
+        --y: 80px;
+        width: 1150px;
+        height: 335px;
+        transform-origin: 602px 120px;
+      }
+      .notes::after {
+        clip-path: path('M35 258H163V402H35Z M140 85H283V226L200 260H140Z M1006 136H1170V300H1006Z');
+      }
+      .spark {
+        --x: 1050px;
+        --y: 630px;
+        width: 130px;
+        height: 150px;
+        transform-origin: 64px 73px;
+      }
+      .spark::after {
+        clip-path: path('M1058 699L1106 674L1117 638H1133L1136 671L1170 690V711L1130 734L1117 770H1092L1081 723Z');
+      }
+      .heel {
+        --x: 200px;
+        --y: 790px;
+        width: 410px;
+        height: 450px;
+        transform-origin: 228px 410px;
+      }
+      .heel::after {
+        clip-path: path('M523 875L579 879L606 956L517 1019V1236H208V1058L304 927Q338 866 416 915Q496 910 523 875Z');
+      }
+      /* Continue the ink behind the bowl as the supporting knee straightens. */
+      .heel::before {
+        content: '';
+        position: absolute;
+        left: 300px;
+        top: 10px;
+        width: 100px;
+        height: 100px;
+        background: #120e09;
+        clip-path: path('M36 0H93Q95 48 73 97H8Q37 66 36 0Z');
+      }
+      .head {
+        --x: 100px;
+        --y: 20px;
+        width: 950px;
+        height: 880px;
+      }
+      .head::after {
+        clip-path: path('M310 57H810V23H1010V140L925 305Q1045 364 985 567L908 612Q849 762 742 814L719 853Q622 896 473 865L464 841Q408 821 350 770L326 746L309 750Q260 809 153 791L107 744V418L192 328L233 322L291 201Z');
+      }
+      .snap {
+        --x: 850px;
+        --y: 300px;
+        width: 390px;
+        height: 425px;
+        transform-origin: 19px 384px;
+      }
+      .snap::after {
+        clip-path: path('M871 663Q941 683 988 607L1015 444V306H1233V623L1056 641Q976 747 854 700Z');
+      }
+      .kick {
+        --x: 695px;
+        --y: 770px;
+        width: 505px;
+        height: 475px;
+        transform-origin: 40px 64px;
+      }
+      .kick::after {
+        clip-path: path('M736 811Q801 812 848 879L865 819L960 810L1030 773H1195V1240H783L768 1049L735 1008L780 904L748 867L701 852Z');
+      }
+      .cord {
+        --x: 10px;
+        --y: 750px;
+        width: 350px;
+        height: 305px;
+        transform-origin: 336px 11px;
+      }
+      .cord::after {
+        clip-path: path('M340 756L354 768Q342 933 233 936L229 998L12 1047V766L112 779L176 804Q294 925 340 756Z');
       }
       .type {
         width: 705px;
@@ -307,7 +416,19 @@
         >Tokyo, 9:41 PM
       </div>
     </header>
-    <div class="art"><img src="images/noodle.png" alt="A walking ramen bowl dancing in headphones" /></div>
+    <div class="art">
+      <div class="mascot" role="img" aria-label="A walking ramen bowl dancing in headphones">
+        <div class="piece notes"></div>
+        <div class="piece heel"></div>
+        <div class="bowl">
+          <div class="piece cord"></div>
+          <div class="piece kick"></div>
+          <div class="piece spark"></div>
+          <div class="piece snap"></div>
+          <div class="piece head"></div>
+        </div>
+      </div>
+    </div>
     <h1 class="type" aria-label="Noodle Radio">
       <svg viewBox="0 0 705 510">
         <defs>
