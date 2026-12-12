@@ -641,6 +641,10 @@ function station(channel, seed, samples, quality = { light: false }) {
       render = perform(song, samples, quality)
       blocks = song.bars.length
     }
+    // Keep the score's full bar length, even when the tail of the last bar
+    // will be mixed into the next song. Shortening it would speed up the dance.
+    const index = song.bars.length - blocks
+    const { frames, name } = song.bars[index]
     let pair = render()
     if (tail) {
       const n = tail[0].length
@@ -658,6 +662,6 @@ function station(channel, seed, samples, quality = { light: false }) {
       pair = pair.map((x) => x.slice(0, -song.fade))
       seed = successor(song.meta)
     }
-    return { left: pair[0], right: pair[1], track: first ? song.meta : null }
+    return { left: pair[0], right: pair[1], track: first ? song.meta : null, bar: { index, frames, name } }
   }
 }

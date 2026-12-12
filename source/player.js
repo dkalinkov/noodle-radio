@@ -55,25 +55,41 @@ setInterval(clock, 10000)
 // A worker can render the next track well before its first note reaches the
 // speakers. Publish changes against the audio clock, which pauses with playback.
 let now = null,
+  bar = null,
   pending = [],
   lastSecond = -1
-const timeline = $('.timeline')
+const timeline = $('.timeline'),
+  progress = $('.timeline i')
 const stamp = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStart(2, '0')
-function syncTrack() {
-  if (!ctx) return
-  const clock = ctx.currentTime
-  while (pending.length && clock >= pending[0].start) {
-    now = pending.shift()
-    lastSecond = -1
-    show()
+// currentTime can lead the speakers by a sizeable fraction of a beat.
+// Interpolate between output timestamps without passing the render head.
+function listeningTime() {
+  const output = ctx.getOutputTimestamp?.()
+  if (output?.performanceTime > 0) {
+    const age = (performance.now() - output.performanceTime) / 1000
+    // The first timestamp on resume can still be from before suspension.
+    if (age < Math.max(0.05, 2 * ctx.baseLatency)) return Math.min(ctx.currentTime, output.contextTime + age)
   }
-  if (!now) return
+  return ctx.currentTime - (ctx.outputLatency || 0)
+}
+function syncTrack() {
+  if (!active || ctx.state !== 'running') return
+  const clock = listeningTime()
+  while (pending.length && clock >= pending[0].start) {
+    bar = pending.shift()
+    if (!bar.track) continue
+    now = bar.track
+    lastSecond = -1
+    if (!document.hidden) show()
+  }
+  if (!now || document.hidden) return
   const elapsed = Math.max(0, Math.min(now.duration, clock - now.start))
   if (Math.floor(elapsed) !== lastSecond) {
     $('.elapsed').textContent = stamp(elapsed)
     lastSecond = Math.floor(elapsed)
   }
-  $('.timeline i').style.transform = 'scaleX(' + elapsed / now.duration + ')'
+  progress.style.transform = 'scaleX(' + elapsed / now.duration + ')'
+  return clock
 }
 function show() {
   status()
@@ -96,7 +112,7 @@ function show() {
   timeline.hidden = !now
   if (now) {
     $('.total').textContent = stamp(now.duration)
-    $('.elapsed').textContent = stamp(Math.max(0, ctx.currentTime - now.start))
+    $('.elapsed').textContent = stamp(Math.max(0, lastSecond))
   }
   $('.again').disabled = !now
   $('.list').disabled = !!job && !now
@@ -150,6 +166,7 @@ low.onchange = () => {
     localStorage.setItem('noodle-low', low.checked ? 'yes' : 'no')
   } catch {}
   status()
+  requestDraw()
 }
 const sources = new Set()
 function release(bus, when) {
@@ -159,7 +176,7 @@ function release(bus, when) {
 function fail() {
   generation++
   active = loaded = busy = light = false
-  now = request = null
+  now = bar = request = null
   pending = []
   show()
   label.textContent = 'RETRY'
@@ -219,7 +236,12 @@ function receive({ data }) {
     }
   }
   ahead = Math.max(ahead, ctx.currentTime + 0.03)
-  if (track) pending.push({ ...track, start: ahead })
+  pending.push({
+    ...data.bar,
+    start: ahead,
+    end: ahead + buffer.duration,
+    track: track && { ...track, start: ahead },
+  })
   if (!loaded) {
     const old = audible
     if (old) {
@@ -245,7 +267,7 @@ function tune(channel, action) {
   preset = null
   const previousTrack = now
   if (stream && stream !== audible) stream.disconnect()
-  now = request = null
+  now = bar = request = null
   pending = []
   lastSecond = -1
   loaded = false
@@ -283,6 +305,7 @@ async function play(ch = selected, action = null) {
   try {
     if (!ctx) {
       ctx = new AudioContext({ latencyHint: 'playback' })
+      ctx.onstatechange = requestDraw
       mixer = ctx.createGain()
       scope = ctx.createAnalyser()
       scope.fftSize = 1024
@@ -362,7 +385,7 @@ document.addEventListener('visibilitychange', () => {
     cancelAnimationFrame(frame)
     clearTimeout(timer)
     frame = null
-  } else requestDraw()
+  } else show()
 })
 window.addEventListener('resize', show)
 document.fonts.ready.then(show)
