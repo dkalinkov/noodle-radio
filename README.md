@@ -10,7 +10,14 @@ See the [roadmap](#roadmap) for the next priority and the ideas that follow.
 
 ## Start here
 
-Use Node.js 20 or newer. From the project root, run `npm ci` once for the build and test tools. Run `npm run build` to produce the self-contained `Noodle-Radio.html`. Open the file directly for offline playback.
+Use Node.js 24 or newer. The tools also support Node 20.19+ and 22.13+ on their respective release lines. Run these commands from the project root.
+
+```bash
+npm ci
+npm run build
+```
+
+Open `dist/Noodle-Radio.html` directly for offline playback or publish that single file on a static host. The build also refreshes `Noodle-Radio.html` at the project root for the local demo. The player embeds all music data, artwork, fonts and licenses.
 
 On this machine, `npm run dev` builds the player and starts it through `lan-run`. The launcher prints the localhost and Wi-Fi addresses. It tries port 8787 first and chooses a free port if another copy is running. Set `PORT` to choose a specific port. The server exposes only the player and the listening comparison.
 
@@ -76,8 +83,30 @@ The spectrum responds to the audio, and the star and sticker move to the beat. *
 
 Keep the site deployable as static files. Generate the music locally, preserve offline personal listening and keep sharing independent of accounts or a backend. Check the cost of new visuals and sound layers in Low power mode and on a physical phone.
 
+## Project structure
+
+The player and synthesis worker use strict TypeScript with separate browser and worker type checks. [esbuild](tools/build/pack.cjs) bundles them into a single page. The worker starts from an embedded script, so opening the file offline needs no module server. The page uses the DOM and Web Audio directly.
+
+| Directory | Responsibility |
+| --- | --- |
+| [src/player](src/player) | Template, styles, controls, Tokyo sky, animation and record crate |
+| [src/audio](src/audio) | Transport, Web Audio scheduling, sample decoding and synthesis worker |
+| [src/radio](src/radio) | UTC schedule, live joins and continuous playlists |
+| [src/engine](src/engine) | Composition, station arrangements, instruments, performance and mixing |
+| [src/shared](src/shared) | Song identities, timing, station definitions and messages between the page and worker |
+| [assets](assets) | Sample banks, models, artwork, typefaces, licenses and credits |
+| [tools](tools) | Build, profiling, sampling and Python training scripts |
+| [tests](tests) | Node engine checks and offline browser tests using Playwright |
+
 ## Verification
 
-Run `npm test` for scores, transport, listening links, dancing, a full day of Tokyo lighting and the Record crate. The tests include offline cover downloads, saved playback after a reload and blocked storage. Run `npm run test:playback` for two listeners in different time zones, clock changes, simulated sleep, the UTC hour boundary, rapid switching, touch controls and automatic changes of song, tempo and cover. These tests use Chromium at `/usr/bin/chromium`.
+Run `npm run check` for both type checks, ESLint, Prettier and the standard tests. Use `npm run format` to apply the formatting rules. Browser tests use Chromium at `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to use another local installation.
 
-The generated HTML and older builds under `previous/` stay local. The current build and tests need no archived files. For comparisons in another checkout, supply the earlier HTML to `tools/sampling/audition.cjs` or use `node ../../tools/profiling/measure.cjs 24 skip` from `dist/test/` to profile just the current player.
+| Command | Coverage |
+| --- | --- |
+| `npm test` | 120 scores, reference songs, UTC boundaries, release HTML, offline playback, controls, motion, all 1,440 minutes of Tokyo lighting, collection and PNG export |
+| `npm run test:playback` | Two listeners, sleep, underruns, clock changes, rapid switching, touch controls and an accelerated song change |
+| `npm run test:scores` | 400 songs per station, including pitch, duration and variety |
+| `npm run test:audio` | FFmpeg decoding, pitch and recovery, live joins and stereo sample comparisons for all six stations |
+
+`npm run build:test` generates the release plus a separate player with test hooks and a Node engine bundle under `.cache/test/`. The test commands do this automatically. Generated files and archived builds in `previous/` stay local. See the [engine guide](docs/engine.md) for profiling, sampling and model training.

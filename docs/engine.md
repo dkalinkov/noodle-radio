@@ -12,85 +12,83 @@ Both modes use the same neural composition, harmony, rhythm and duration for a g
 
 ## Dancing to the music
 
-The [template](mockup/noodle-radio.html) clips the original 1254 × 1254 illustration into moving parts. The standalone file embeds the image once. [dance.js](../src/player/mascot/dance.js) sets each pose from the station and the fractional beat. The hand, front sneaker and cord pivot with the bowl, while the other foot stays planted. Pause eases the parts back to their resting positions.
+The [template](../src/player/index.html) clips the original 1254 × 1254 illustration into moving parts. The standalone file embeds the image once. [dance.ts](../src/player/mascot/dance.ts) sets each pose from the station and the fractional beat. The hand, front sneaker and cord pivot with the bowl, while the other foot stays planted. Pause eases the parts back to their resting positions.
 
-The worker sends each bar's index, section and original frame count with the audio. [player.js](../src/player/main.js) records its scheduled start and checks Web Audio's output timestamp in the same draw loop as the spectrum. This follows the small changes in bar length on Sunset Express, Night Market and Last Train. The final bar keeps its original beat length even when its tail overlaps the next song. The title and dance change together when the new intro reaches the listener.
+The worker sends each bar's index, section and original frame count with the audio. [scheduler.ts](../src/audio/scheduler.ts) records its scheduled start and checks Web Audio's output timestamp in the same draw loop as the spectrum. This follows the small changes in bar length on Sunset Express, Night Market and Last Train. The final bar keeps its original beat length even when its tail overlaps the next song. The title and dance change together when the new intro reaches the listener.
 
 Reduced motion keeps the mascot, decorations and spectrum still. Hiding the tab stops the draw loop. Audio scheduling continues and the next visible frame picks up the current beat.
 
 ## Tokyo lighting
 
-[tokyo.js](../src/player/tokyo/tokyo.js) reads the clock in `Asia/Tokyo` and blends the sky and skyline colors between fixed times of day. The clock and lighting update at the next minute boundary. The timer stops in a hidden tab and reads the current time again when the page becomes visible. There is no network lookup or extra animation loop.
+[tokyo.ts](../src/player/tokyo/tokyo.ts) reads the clock in `Asia/Tokyo` and blends the sky and skyline colors between fixed times of day. The clock and lighting update at the next minute boundary. The timer stops in a hidden tab and reads the current time again when the page becomes visible. There is no network lookup or extra animation loop.
 
 Tap the clock to preview the lighting or open the player with `?light=morning`, `?light=day`, `?light=sunset` or `?light=night`. With a seeded song, append `&light=night` to the link. The preview leaves the clock and music alone. Choose **Follow Tokyo time** to resume the cycle.
 
-[tokyo.html](../src/player/tokyo/tokyo.html) contains the clock and skyline. [pack.cjs](../tools/build/pack.cjs) uses pngjs at build time to remove the flat pink background behind the mascot. The original drawing stays intact, and the player still needs just one embedded sprite.
+The [clock](../src/player/tokyo/clock.html) and [skyline](../src/player/tokyo/tokyo.html) are separate template fragments. [pack.cjs](../tools/build/pack.cjs) uses pngjs at build time to remove the flat pink background behind the mascot. The original drawing stays intact, and the player still needs just one embedded sprite.
 
 ## Collectible sleeves
 
-[song.js](../src/shared/song.js) supplies the player and composer with identical song metadata before any instruments load. [sleeves.js](../src/player/collection/sleeves.js) draws six families of SVG illustrations with a separate random stream. The player regenerates the sleeve when the station or seed changes. Automatic changes use the same audible bar as the song title. Opening the crate keeps the selected record in view even as the radio moves on.
+[song.ts](../src/shared/song.ts) supplies the player and composer with identical song metadata before any instruments load. [sleeves.ts](../src/player/collection/sleeves.ts) draws six families of SVG illustrations with a separate random stream. The player regenerates the sleeve when the station or seed changes. Automatic changes use the same audible bar as the song title. Opening the crate keeps the selected record in view even as the radio moves on.
 
-[crate.js](../src/player/collection/crate.js) stores station names and unsigned 32-bit seeds in a versioned list under `noodle-records-v1`. The version identifies the song and cover generators. Preserve the old mappings or provide a migration if those generators change. Each page of the crate draws at most five saved thumbnails. PNG downloads embed the bundled fonts and rasterize the selected jacket only on request.
+[crate.ts](../src/player/collection/crate.ts) stores station names and unsigned 32-bit seeds in a versioned list under `noodle-records-v1`. The version identifies the song and cover generators. Preserve the old mappings or provide a migration if those generators change. Each page of the crate draws at most five saved thumbnails. PNG downloads embed the bundled fonts and rasterize the selected jacket only on request.
 
 ## Live radio
 
 The player defaults to personal playback. Press **Go live** or open `?station=lofi&live=1` and press Play. A valid station and seed take precedence over the live flag. The HTTP demo updates seeded and live links once the new song reaches the speakers. An unseeded personal session keeps its random start on reload. Opening the standalone file directly also supports live playback.
 
-[broadcast.js](../src/radio/broadcast.js) runs in both the page and the worker. A UTC hour and station seed a search for 15 contrasting songs whose estimated durations add up to within 0.1% of an hour. The search keeps the closest complete set if it reaches its limit. The duration estimate uses the same eight-bar counts and overlaps as the composer, with an allowance for rubato. Integer frame boundaries partition the hour exactly. A new listener can find the current song without rendering the preceding ones.
+[broadcast.ts](../src/radio/broadcast.ts) runs in both the page and the worker. A UTC hour and station seed a search for 15 contrasting songs whose estimated durations add up to within 0.1% of an hour. The search keeps the closest complete set if it reaches its limit. The duration estimate uses the same eight-bar counts and overlaps as the composer, with an allowance for rubato. Integer frame boundaries partition the hour exactly. A new listener can find the current song without rendering the preceding ones.
 
-[radio.js](../src/radio/playlist.js) distributes the small timing adjustment across a live song’s bars before synthesis. The original pitch, arrangement and relative bar lengths are preserved. A private replay uses the score’s original duration. During a join, the worker advances the band’s random choices and sample history through the earlier bars, renders one preceding bar to restore room and sustain, then returns the requested bar. Arrivals during an overlap also get the preceding song’s tail. Small differences in effects tails can remain shortly after joining.
+[playlist.ts](../src/radio/playlist.ts) distributes the small timing adjustment across a live song’s bars before synthesis. The original pitch, arrangement and relative bar lengths are preserved. A private replay uses the score’s original duration. During a join, the worker advances the band’s random choices and sample history through the earlier bars, renders one preceding bar to restore room and sustain, then returns the requested bar. Arrivals during an overlap also get the preceding song’s tail. Small differences in effects tails can remain shortly after joining.
 
-[player.js](../src/player/main.js) waits for the audio device to resume, measures wall time again when the audio is ready and starts the buffer at the corresponding offset. Playback, progress, the sleeve and the dance use the same Web Audio timeline. Each bar carries its position in the score so a gap in playback never advances the song clock. A difference of more than 350 ms from UTC triggers a fresh join. The existing draw, visibility and audio callbacks check for drift, including after device sleep. Pause in live mode discards the queue and follows the station’s current cover. Personal pause preserves the queue. This design assumes a common build and synchronized device clocks and requires no server, accounts or network time requests.
+[transport.ts](../src/audio/transport.ts) waits for the audio device to resume, measures wall time again when the audio is ready and starts the buffer at the corresponding offset. Playback, progress, the sleeve and the dance use the same Web Audio timeline. Each bar carries its position in the score so a gap in playback never advances the song clock. A difference of more than 350 ms from UTC triggers a fresh join. The existing draw, visibility and audio callbacks check for drift, including after device sleep. Pause in live mode discards the queue and follows the station’s current cover. Personal pause preserves the queue. This design assumes a common build and synchronized device clocks and requires no server, accounts or network time requests.
 
 ## Editing the music
 
-Use Node from the project root. Find the template in `src/player/`, sample banks in `assets/samples/` and the learned data in `assets/models/`. Install build and test dependencies with `npm ci` at the project root. The instrument banks are already built. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the Tokyo clock for the musicians, sources and licenses.
+Install the build and test dependencies with `npm ci` at the project root. Edit the player in `src/player/` and the engine in `src/engine/`. Imports in TypeScript use `.js` suffixes. TypeScript and esbuild resolve them to the corresponding `.ts` sources. See [music.ts](../src/shared/music.ts) for the score and transport types and [messages.ts](../src/shared/messages.ts) for messages between the page and the audio worker.
 
-- stations.js defines the station names and tempo ranges.
-- composer.js builds one score per seed using Tonal. See [the library comparison](libraries.md).
-- sides.js uses the written hooks from records.json to build arrangements for Lo-fi, Vaporwave and Techno Funk. Each song pairs two themes, changes key, and chooses a new groove, arrangement and instrument mix from the seed. Lo-fi opens by default.
-- melody.js generates a theme, answer, bridge variation and reprise over the harmony. The beam search weighs chord tones, contours and learned probabilities for note intervals.
-- director.js uses the active station’s network from models.json to propose pitches and onset times. It scores up to six alternatives for each four-bar phrase before rendering. It can recall a previous hook, write a new answer or leave a sparse arrangement intact.
-- acoustic.js uses a fractional-delay string model for the clavinet, guitar and bass. A separate set of decaying resonances adds hammer attack and sustain to keys and vibraphone.
-- ensemble.js chooses the timing of the bass and keys together, using the drummer as a reference. It models touch for a four-note chord and how much of each note to hold.
-- production.js layers sampled instruments, hand-played drum patterns from drumming.json and synthesized voices on three stereo buses. Each renderer keeps its tape, delay, room and filter state across buffers.
-- radio.js plays the score with real instrument samples, room effects and an overlapped ending. The last chord of a song rings into the next intro.
-- worker.js returns one bar per request. Metadata for the first block of a song includes its seed and precise playback duration.
-- player.js transfers the three decoded banks to a single worker. It keeps at most one render request in flight and schedules up to six seconds plus one more bar in Web Audio. Pause stops refills. An already requested bar can finish. Rendering resumes on demand.
-- pack.cjs bundles the standalone player and a separate instrumented test build.
-- check.cjs exercises the offline player using Playwright and local Chromium.
+The repository includes both the trained data in `assets/models/` and the prepared instruments in `assets/samples/`. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the Tokyo clock for the musicians, sources and licenses.
+
+- [stations.ts](../src/shared/stations.ts) defines the station names and tempo ranges.
+- [composer.ts](../src/engine/composition/composer.ts) builds one score per seed using Tonal. See [the library comparison](libraries.md).
+- [sides.ts](../src/engine/stations/sides.ts) uses the written hooks from records.json to build arrangements for Lo-fi, Vaporwave and Techno Funk. Each song pairs two themes, changes key, and chooses a new groove, arrangement and instrument mix from the seed. Lo-fi opens by default.
+- [melody.ts](../src/engine/composition/melody.ts) generates a theme, answer, bridge variation and reprise over the harmony. The beam search weighs chord tones, contours and learned probabilities for note intervals.
+- [director.ts](../src/engine/composition/director.ts) uses the active station’s network from models.json to propose pitches and onset times. It scores up to six alternatives for each four-bar phrase before rendering. It can recall a previous hook, write a new answer or leave a sparse arrangement intact.
+- [acoustic.ts](../src/engine/instruments/acoustic.ts) uses a fractional-delay string model for the clavinet, guitar and bass. A separate set of decaying resonances adds hammer attack and sustain to keys and vibraphone.
+- [ensemble.ts](../src/engine/performance/ensemble.ts) chooses the timing of the bass and keys together, using the drummer as a reference. It models touch for a four-note chord and how much of each note to hold.
+- [production.ts](../src/engine/performance/production.ts) layers sampled instruments, hand-played drum patterns from drumming.json and synthesized voices on three stereo buses. Each renderer keeps its tape, delay, room and filter state across buffers.
+- [perform.ts](../src/engine/performance/perform.ts) renders the score with real instrument samples and room effects. The playlist overlaps successive songs. The last chord of a song rings into the next intro.
+- [worker.ts](../src/audio/worker.ts) sends requests to [renderer.ts](../src/audio/renderer.ts), which returns one bar per request and adjusts quality to keep up with playback. Metadata for the first block of a song includes its seed and precise playback duration.
+- [banks.ts](../src/audio/banks.ts) transfers the three decoded banks to a single worker. After converting the samples to 16-bit integers, the worker releases the temporary float buffers with `ArrayBuffer.transfer(0)` when available. Older browsers reclaim them during garbage collection. The transport keeps at most one render request in flight and schedules up to six seconds plus one more bar in Web Audio. Pause stops refills. An already requested bar can finish. Rendering resumes on demand.
+- [pack.cjs](../tools/build/pack.cjs) bundles the standalone player. With `--test` it also builds a separate player with access to playback state for Playwright.
+- [check.cjs](../tests/browser/check.cjs) exercises the offline player using Playwright and local Chromium.
 
 ```bash
-npm run build
-cd dist/test
-node ../../tests/engine/validate.cjs 400
-node ../../tests/browser/check.cjs
-node ../../tests/browser/links.cjs
-node ../../tests/browser/lighting.cjs
-node ../../tests/browser/crate.cjs
-node ../../tests/browser/live.cjs
-node ../../tests/browser/pressure.cjs
-node ../../tests/browser/through.cjs 8
+npm run check
+npm run test:scores
+npm run test:audio
+npm run test:playback
 ```
 
-The listening-link test checks a bar of movement on each of the three example songs, pause and resume, motion preferences, a simulated hidden tab, replay and a station change. The last test plays through a song and checks that the audio, title, sleeve and dance advance together while the open crate keeps its selection. Its optional speed argument accelerates Web Audio playback for testing. Omit it for normal speed.
+The [score and audio references](../tests/engine/reference.json) come from the reviewed JavaScript player at `fdf8025`. For each seeded song we hash the score separately from the rendered audio. The audio checks cover a full song and the next intro, five Low power bars, a late live join and a join just before a handoff. The digest includes the bar metadata and both channels of 32 kHz float samples. Check any change against the earlier song before replacing a reference. If FFmpeg decodes the MP3 inputs differently, the exact sample comparisons report a skip. The pitch, recovery and live continuity checks still run.
+
+The listening-link test checks a bar of movement on each of the three example songs, pause and resume, motion preferences, a simulated hidden tab, replay and a station change. The last test plays through a song and checks that the audio, title, sleeve and dance advance together while the open crate keeps its selection. The song change test accelerates Web Audio by a factor of eight. After `npm run build:test`, run `node tests/browser/through.cjs` to run it at normal speed.
 
 Select the station at the top. The forward button skips to a fresh song on that station. The circular arrow plays the current composition again from its original seed.
 
-Open the app with ?station=lofi&seed=23 to play Rain Notes. Other station names in URLs are vaporwave, techno, sunset, market and train. Omitting the seed starts a fresh song unless the link requests live playback.
+Open the app with `?station=lofi&seed=23` to play Rain Notes. Other station names in URLs are vaporwave, techno, sunset, market and train. Omitting the seed starts a fresh song unless the link requests live playback.
 
 ## Listening comparison
 
-From `dist/test/`, run `node ../../tools/sampling/audition.cjs` after building the HTML. This opens two offline Chromium pages and captures the worker output before playback. The previous version defaults to ../../previous/ensemble/Noodle-Radio.html and can be overridden with the first argument. The resulting Noodle-Radio.mp3 plays 12 seconds per take, old first, across Lo-fi, Vaporwave and Techno Funk. Each pair uses the same seed and section. FFmpeg matches loudness and adds short fades at the edges.
+Run `npm run build:test` from the root, then run `node ../../tools/sampling/audition.cjs` from `.cache/test/`. This opens two offline Chromium pages and captures the worker output before playback. It looks for an older player in `../../previous/ensemble/Noodle-Radio.html`. Pass the path to your archived build as the first argument to use a different file. The resulting Noodle-Radio.mp3 plays 12 seconds per take, old first, across Lo-fi, Vaporwave and Techno Funk. Each pair uses the same seed and section. FFmpeg matches loudness and adds short fades at the edges.
 
 ## Rendering a separate sampler of just the new music
 
-Run these commands from `dist/test/`.
+From the project root, run the following commands.
 
 ```bash
-ffmpeg -v error -y -i ../../assets/samples/notes.mp3 -f f32le notes.bin
-ffmpeg -v error -y -i ../../assets/samples/keys.mp3 -f f32le keys.bin
-ffmpeg -v error -y -i ../../assets/samples/touch.mp3 -f f32le touch.bin
+npm run build:test
+node tools/sampling/decode.cjs
+cd .cache/test
 node ../../tools/sampling/render.cjs full | tee logs.txt
 node ../../tests/engine/boundary.cjs
 bash ../../tools/sampling/clips.sh
@@ -102,11 +100,11 @@ For a faster check, `node ../../tools/sampling/render.cjs 2 421` renders only tw
 
 ## Updating the local demo
 
-Run `npm run build` from the root to update the player. To publish a regenerated listening comparison, copy `dist/test/Noodle-Radio.mp3` to the root separately.
+Run `npm run build` from the root to update the player. To publish a regenerated listening comparison, copy `.cache/test/Noodle-Radio.mp3` to the root separately.
 
 ## Rebuilding the instrument bank
 
-Only needed when changing the recordings. Requires Python 3, NumPy, SciPy, SoundFile, curl and FFmpeg. See credits.txt and urls.json for sources. The downloads are several hundred MB. Run the following from the project root, then regenerate the HTML and sampler.
+Only needed when changing the recordings. Requires Python 3, NumPy, SciPy, SoundFile, curl and FFmpeg. See [credits.txt](../assets/samples/credits.txt) and [urls.json](../tools/sampling/urls.json) for sources. The downloads are several hundred MB. Run the following from the project root, then regenerate the HTML and sampler.
 
 ```bash
 python -m tools.sampling.fetch
@@ -119,11 +117,11 @@ The prepare-sides.py step also requires mido. It fetches a pinned version of the
 
 ## Rebuilding the performance model
 
-Run `python -m tools.training.learn` with NumPy and mido. This downloads the public Jazz Trio Database v0.2 annotations, verifies the archive digest and fits trio.json. The HTML embeds these statistics. It needs no external model files or server during playback.
+From the project root, run `python -m tools.training.learn` with NumPy and mido. This downloads the public Jazz Trio Database v0.2 annotations, verifies the archive digest and fits trio.json. The HTML embeds these statistics. It needs no external model files or server during playback.
 
 ## Training the station networks
 
-The player already contains all the weights. To recreate them, run the following after `learn.py` has downloaded trio.zip. Python needs NumPy and mido. The training script reads the sketches in assets/models/records.json and the additional melodies in studies.txt. See [training notes](libraries.md) for what the data represents.
+The player already contains all the weights. To recreate them, run the following from the root after `learn.py` has downloaded `.cache/trio.zip`. Python needs NumPy and mido. The training script reads the sketches in `assets/models/records.json` and the additional melodies in `tools/training/studies.txt`. See [training notes](libraries.md) for what the data represents.
 
 ```bash
 python -m tools.training.phrases
@@ -133,7 +131,7 @@ npm run build
 
 ## Resource checks
 
-Run these commands in `dist/test/` after a build.
+Run `npm run build:test` at the project root, then run the commands below from `.cache/test/`.
 
 - `node ../../tools/profiling/speed.cjs` generates about two minutes per station offline in Chromium and measures elapsed time per second of audio. Add `Noodle-Radio.html 115 low` for the low-power path.
 - `node ../../tools/profiling/measure.cjs 24` profiles real-time playback of Crystal Suite on Linux, first using the archived player and then both new modes. Each trial starts an isolated Chromium instance with GPU acceleration disabled. The script samples renderer proportional set size and sums CPU time across the browser’s processes. A reading of 100% is one logical core. Pass `skip` as the second argument to omit the archive.
@@ -142,6 +140,10 @@ Run these commands in `dist/test/` after a build.
 - `node ../../tests/engine/recovery.cjs` requires the three .bin files from the sampler instructions. It tests the worker using simulated render times, checks pitch for isolated physical models, and checks deterministic replay after recovery. It exercises joins during the opening crossfade, at the second bar and three quarters of the way through each of six songs.
 
 ## Local test results
+
+For the TypeScript migration, the six seeded scores and all stereo reference renders matched the reviewed player at `fdf8025` exactly. On this machine, Chromium 159 generated 694.2 seconds across all six stations. Worker round trips averaged 7.40 ms per second of music in the earlier player, 7.32 ms in the TypeScript build and 6.45 ms in Low power. These timings include the first block of each song and exclude sample decoding. The compact instrument bank remained 35.84 MiB. Short benchmarks can vary from run to run.
+
+### Earlier measurements
 
 The original engine comparison below predates the dancing mascot. It ran offline on an Intel Core Ultra 7 255H using Chromium 159.0.8154.58 with GPU acceleration disabled. For the 24-second playback test, the song was Crystal Suite, seed 30. The page was visible and the volume was set to 72%. CPU is summed across Chromium processes and expressed as a percentage of one logical core. Memory is the mean proportional set size of the renderer processes during playback. These measurements vary with browser memory reclamation and scheduling.
 
