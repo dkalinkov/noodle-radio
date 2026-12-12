@@ -1,6 +1,6 @@
-import { SR } from '../src/shared/stations.js'
-import { station } from '../src/radio/playlist.js'
-import { identity, successor } from '../src/engine/composition/composer.js'
+import { SR } from '../shared/stations.js'
+import { station } from '../radio/playlist.js'
+import { identity, successor } from '../engine/composition/composer.js'
 
 export function createRenderer(send, time = () => performance.now()) {
   // Retain exactly one compact bank across station changes. The UI transfers

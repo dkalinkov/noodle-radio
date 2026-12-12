@@ -1,5 +1,5 @@
-import { dice, songInfo } from '../src/shared/song.js'
-import { channels } from '../src/shared/stations.js'
+import { dice, songInfo } from '../../shared/song.js'
+import { channels } from '../../shared/stations.js'
 
 // Each station prints in five spot colors plus paper. All geometry is in
 // jacket coordinates, shared by the player, the crate and the print export.

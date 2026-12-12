@@ -1,7 +1,7 @@
-import { channels } from '../src/shared/stations.js'
-import { route } from '../src/shared/routes.js'
-import { $ } from './dom.js'
-import { songInfo } from '../src/shared/song.js'
+import { channels } from '../../shared/stations.js'
+import { route } from '../../shared/routes.js'
+import { $ } from '../dom.js'
+import { songInfo } from '../../shared/song.js'
 import { sleeveArt } from './sleeves.js'
 
 // The SVG shares the player's typefaces in the document. An image decoded

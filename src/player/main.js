@@ -1,13 +1,13 @@
-import './tokyo.js'
-import './burst.js'
+import './tokyo/tokyo.js'
+import './mascot/burst.js'
 import { $ } from './dom.js'
-import { url, loadInstruments } from './banks.js'
-import { route } from '../src/shared/routes.js'
-import { channels, SR } from '../src/shared/stations.js'
-import { songInfo } from '../src/shared/song.js'
-import { broadcastAt } from '../src/radio/broadcast.js'
-import { recordCrate } from './crate.js'
-import { dancer } from './dance.js'
+import { url, loadInstruments } from '../audio/banks.js'
+import { route } from '../shared/routes.js'
+import { channels, SR } from '../shared/stations.js'
+import { songInfo } from '../shared/song.js'
+import { broadcastAt } from '../radio/broadcast.js'
+import { recordCrate } from './collection/crate.js'
+import { dancer } from './mascot/dance.js'
 
 const ui = $('#panel'),
   controls = [...document.querySelectorAll('nav button')],
