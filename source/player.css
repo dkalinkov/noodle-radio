@@ -426,3 +426,113 @@ header button:focus-visible,
 .phone .clock svg:first-child {
   width: 20px;
 }
+
+/* Extend the sky and rooftops past the poster's edges on wide screens. */
+.tokyo {
+  --roofline: 652px;
+  --city-scale: 1;
+  --beacon: #ff384e;
+  --windows: rgba(255, 229, 151, calc(0.28 + 0.72 * var(--neon)));
+  --sign: rgba(255, 85, 154, var(--neon));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tokyo::before,
+.tokyo::after,
+.roofs {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100vw / var(--scale) + 4px);
+}
+.tokyo::before {
+  height: 100%;
+  background: linear-gradient(var(--sky) 17%, var(--middle) 48%, var(--horizon) 80%);
+}
+.tokyo::after {
+  top: calc(var(--roofline) + 129px * var(--city-scale));
+  height: calc(100vh / var(--scale));
+  background: var(--near);
+}
+.roofs {
+  top: var(--roofline);
+  height: 130px;
+  width: calc(100vw / var(--scale) / var(--city-scale) + 4px);
+  transform: translateX(-50%) scale(var(--city-scale));
+  transform-origin: center top;
+}
+.tower {
+  position: absolute;
+  color: color-mix(in srgb, var(--near), #ff6356 calc(100% * var(--neon)));
+  filter: drop-shadow(0 0 4px rgb(255 46 103 / var(--neon)));
+  width: 92px;
+  top: 583px;
+  left: 642px;
+}
+.setting-sun {
+  position: absolute;
+  width: 98px;
+  height: 98px;
+  left: 568px;
+  top: 621px;
+  border-radius: 50%;
+  background: #fff9bb;
+  box-shadow: 0 0 35px 14px #ffdf71;
+  opacity: var(--sun);
+}
+.stars {
+  position: absolute;
+  width: 100%;
+  fill: #fff6ce;
+  opacity: var(--neon);
+}
+.phone .tokyo {
+  --roofline: 641px;
+  --city-scale: 0.7;
+}
+.phone .tower {
+  width: 62px;
+  left: 375px;
+  top: 589px;
+}
+.phone .setting-sun {
+  width: 78px;
+  height: 78px;
+  left: 9px;
+  top: 595px;
+}
+.phone .stars {
+  top: 186px;
+  width: 920px;
+  left: -242px;
+}
+.art::before {
+  content: '';
+  position: absolute;
+  inset: -2% -16% 2%;
+  background: radial-gradient(closest-side, #ff91bb 10%, #ff70a980 55%, transparent);
+  opacity: var(--neon);
+}
+/* Tint the texture once so moving its parent needs no extra render pass. */
+.dark .notes::after {
+  filter: brightness(0) invert(1) sepia(0.55) saturate(1.7);
+}
+/* Keep the bloom on the stationary lettering, clear of the dance layers. */
+.type {
+  --lit: calc(100% * var(--neon));
+}
+html[data-light='night'] .type,
+html[data-light='dusk'] .type {
+  filter: drop-shadow(0 0 2px rgb(255 203 214 / var(--neon))) drop-shadow(0 0 13px rgb(255 36 133 / var(--neon)));
+}
+.type use:last-of-type {
+  fill: color-mix(in srgb, var(--paper), #fff3ef var(--lit));
+}
+.type path {
+  fill: color-mix(in srgb, var(--tomato), #ff447d var(--lit));
+}
+.dark .accent {
+  color: #ffea97;
+}
