@@ -1,0 +1,56 @@
+[
+  {
+    "ch": 0,
+    "seed": 421,
+    "score": "33864dd5da6b7ba73f7846a5ca18f310427b4fbf0e57b31560379e7cf63e3794",
+    "full": "6ed0e3f20633a05c0b001d97b3022a58a74de4e1cb1d5e3f272d4c6b5ace6b8b",
+    "light": "fa57540fede78769942f691cd75a5e115443bc4e93142a9f6e7854d4e4ebdef6",
+    "live": "455a710d4365efac4fdc0cacc83b6316ef675a527a17971f930d4dd798fdeef9",
+    "handoff": "7902108a5919024cf3eab24b6c75e69bf055e30f9ad9e115aba8289567bd0fa9"
+  },
+  {
+    "ch": 1,
+    "seed": 9673,
+    "score": "d1c0c5677af17386b0021194c421be9886ffff2c2bb68423e00637cb84d3df4b",
+    "full": "f5139b45755e96ca36c69de81b60da48a94d894f9c86c2dbac0056b648d0d4ff",
+    "light": "c9215864bb4b1fb7ffc064672ac63d599d8a44fd4a3ff5554e31b04e5497802f",
+    "live": "86ac0effba0900020e662c20e6ffce6ac0c20b3c997497517b8c9a394f760bfb",
+    "handoff": "abf0763f360b16ec02555b0eb1d3cab1b793c58ae60d0bf45d1458a10984d477"
+  },
+  {
+    "ch": 2,
+    "seed": 8852,
+    "score": "8cbed191388145615210ff94cc8f2b684231479c9ebdbff6021aafa3ad0eeb44",
+    "full": "4a1fede2fde3f0f7ac57f54a4aae88246f4b2cd8fb80b7baba2a2b7b492d8561",
+    "light": "e9048d2342caac904e59145ad9e173120de75db40c64fb1d262aae9af47881d4",
+    "live": "242d4913e6a497e43ce757ff2d1acc067be5b90fc492a0389e987da95d3f2fe9",
+    "handoff": "ccc68aa4dbcb2ae197d88301a7d6bac6d2471ef157d40ba38e5fd621077c28e6"
+  },
+  {
+    "ch": 3,
+    "seed": 23,
+    "score": "1245b501e0c4a04472827bf35578d5c091073d05e3519e9c1f7b5534283b05ef",
+    "full": "0884aac6c5b1f68c0a03208c9d0ca282ab65a364df67ad41db6b617d233b50cb",
+    "light": "713801758b07b8cd21760e56a29d8fcfb79affc686b2a1d2fc05d433b2bbd4a5",
+    "live": "e4ee6f2aaa1cdc7575c633253c0adacdaa0ef08d8747447cd2af1eb7620f32f5",
+    "handoff": "7b01f90bbe96433e8a183d2503d900482e58a1e56f9cf3fa1207dfcddd035b30"
+  },
+  {
+    "ch": 4,
+    "seed": 30,
+    "score": "c754b1e98e5685ec6b15e685d5f33824727b82ce3580a8c50251f77972d81856",
+    "full": "d8b9965e2fb90bd0f43ef308b949ca06c3bb377870771d39c8f00ca0f816ec62",
+    "light": "5c214b1649788c746dce84280b41034147e14a0d5cee4bff65795edcdeb35693",
+    "live": "fda6085c17468734947fd359e85126fbd993673d7318ceacb410be661cb89049",
+    "handoff": "d1298deba4ad4a711b693483e410cf51e08916b1e97915199a240f19763c308b"
+  },
+  {
+    "ch": 5,
+    "seed": 12,
+    "score": "d210bf899861f1cc842ccfc1027561f175585354e96fa8f9843db6eb1546b53f",
+    "full": "de9df1469403fa81caa1e8ffa7a08b4e82ff62ec286aed6b0acab2691390c9fe",
+    "light": "65c7cfc92b9c9d72794aea6b861706f54fdaa7339b0b66a5928065446ef210bc",
+    "live": "046329e9a31064811271d710002e940f189a469a3f8e186598283f3c67ca36f6",
+    "handoff": "7bb2265b3edde42455491e91e8ced2a3543aa8f470bb3b94deacd348c0d11595"
+  }
+]
