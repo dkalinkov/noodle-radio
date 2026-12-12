@@ -1,0 +1,18 @@
+// Decode sequentially, transferring ownership as soon as each bank is ready.
+// The active Worker owns all instrument data for the lifetime of the player.
+async function loadInstruments(worker) {
+  const decoder = new OfflineAudioContext(1, 1, SR)
+  for (const [bank, id] of [
+    ['notes', '#takes'],
+    ['touch', '#touch'],
+    ['keys', '#keys'],
+  ]) {
+    const packed = atob($(id).textContent.trim())
+    const bytes = new Uint8Array(packed.length)
+    for (let i = 0; i < bytes.length; i++) bytes[i] = packed.charCodeAt(i)
+    const audio = await decoder.decodeAudioData(bytes.buffer)
+    const samples = audio.getChannelData(0)
+    worker.postMessage({ bank, samples }, [samples.buffer])
+  }
+}
+const url = URL.createObjectURL(new Blob([$('#synthesis').textContent], { type: 'text/javascript' }))

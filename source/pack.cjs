@@ -142,6 +142,10 @@ let page =
   '\n' +
   read('dance.js') +
   '\n' +
+  read('dom.js') +
+  '\n' +
+  read('banks.js') +
+  '\n' +
   read('player.js') +
   '</script>'
 const uri = (p) => {
