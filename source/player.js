@@ -72,13 +72,13 @@ function listeningTime() {
   }
   return ctx.currentTime - (ctx.outputLatency || 0)
 }
-// A copied live URL follows the station. When leaving live, link to the
-// personal song that actually started (including a worker-selected skip).
-function updateLiveLink() {
+// Keep listening links current, including worker-selected skips. Leave a
+// fresh unseeded session random on reload until the listener goes live.
+function updateListeningLink() {
   if (location.protocol !== 'https:' && location.protocol !== 'http:') return
   const link = new URL(location.href)
   const query = link.searchParams
-  if (!live && query.get('live') !== '1') return
+  if (!live && !query.has('seed') && query.get('live') !== '1') return
   query.set('station', route[now.channel])
   if (live) {
     query.delete('seed')
@@ -101,7 +101,7 @@ function syncTrack() {
     if (!bar.track) continue
     now = bar.track
     record = now
-    updateLiveLink()
+    updateListeningLink()
     lastSecond = -1
     if (!document.hidden) show()
   }
@@ -109,6 +109,7 @@ function syncTrack() {
   // Web Audio can stop during device sleep. Also catch slow drift or a
   // corrected device clock using the existing draw and refill callbacks.
   if (live && Math.abs((utcFrame() - now.utc) / SR - (clock - now.start)) > 0.35) {
+    discardAudio()
     tune(selected, 'live')
     show()
     return
@@ -216,21 +217,34 @@ function release(bus, when) {
   if (!bus) return
   for (const source of sources) if (source.bus === bus) source.stop(when)
 }
+// A paused context can still hold several seconds of scheduled audio,
+// including the outgoing side of a fade. Never resume it for a new selection.
+function discardAudio() {
+  for (const source of sources) {
+    source.onended = null
+    source.stop()
+    source.disconnect()
+  }
+  sources.clear()
+  audible?.disconnect()
+  if (stream !== audible) stream?.disconnect()
+  stream = audible = null
+  pending = []
+}
 function fail() {
   generation++
   active = loaded = busy = light = false
   now = bar = request = joining = null
-  pending = []
-  show()
-  $('.track p').textContent = 'Audio stopped. Tap play to retry.'
   job?.terminate()
   job = ready = null
-  for (const source of sources) source.stop()
-  sources.clear()
-  audible?.disconnect()
-  stream?.disconnect()
-  stream = audible = null
-  ctx?.suspend()
+  discardAudio()
+  if (ctx) {
+    ctx.onstatechange = null
+    if (ctx.state !== 'closed') ctx.close().catch(() => {})
+    ctx = scope = mixer = null
+  }
+  show()
+  $('.track p').textContent = 'Audio stopped. Tap play to retry.'
 }
 function volume() {
   muted = $('#level').valueAsNumber === 0
@@ -341,9 +355,14 @@ function tune(channel, action, savedSeed) {
   stream.fade = live || action === 'replay' ? 0.14 : 0.65
   stream.connect(scope)
   if (!job) {
-    job = new Worker(url)
-    job.onmessage = receive
-    job.onerror = fail
+    const worker = new Worker(url)
+    job = worker
+    worker.onmessage = (event) => {
+      if (worker === job) receive(event)
+    }
+    worker.onerror = () => {
+      if (worker === job) fail()
+    }
     ready = loadInstruments(job)
   }
   ready
@@ -365,10 +384,15 @@ function tune(channel, action, savedSeed) {
     })
 }
 async function play(ch = selected, action = null, savedSeed) {
+  let context
   try {
+    if (ctx?.state === 'closed') fail()
     if (!ctx) {
       ctx = new AudioContext({ latencyHint: 'playback' })
-      ctx.onstatechange = requestDraw
+      ctx.onstatechange = () => {
+        if (ctx.state === 'closed') fail()
+        else requestDraw()
+      }
       mixer = ctx.createGain()
       scope = ctx.createAnalyser()
       scope.fftSize = 1024
@@ -376,15 +400,19 @@ async function play(ch = selected, action = null, savedSeed) {
       mixer.connect(ctx.destination)
       mixer.gain.value = $('#level').valueAsNumber / 100
     }
-    const starting = ctx.resume()
+    context = ctx
     if (action) live = action === 'live'
     const rejoin = live && !active
+    const change = !job || action || selected !== ch || rejoin
+    if (!active && change) discardAudio()
     active = true
-    if (!job || action || selected !== ch || rejoin) tune(ch, action, savedSeed)
+    if (change) tune(ch, action, savedSeed)
+    const starting = ctx.resume()
     show()
     await starting
     fill()
   } catch (err) {
+    if (context && context !== ctx) return
     console.error(err)
     fail()
   }
@@ -397,12 +425,12 @@ toggle.onclick = () => {
     // sources now so none can play briefly when the context wakes up.
     generation++
     request = null
-    for (const source of sources) source.stop()
-    audible?.disconnect()
-    audible = null
-    pending = []
+    discardAudio()
   }
-  ctx.suspend()
+  const context = ctx
+  context.suspend().catch(() => {
+    if (context === ctx) fail()
+  })
   show()
 }
 broadcast.onclick = () => play(selected, live && active ? 'replay' : 'live')
@@ -410,9 +438,9 @@ controls.forEach((el) => (el.onclick = () => play(Number(el.dataset.id))))
 $('.list').onclick = () => play(selected, 'skip')
 $('.again').onclick = () => play(selected, 'replay')
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && document.activeElement === document.body) {
+  if (e.code === 'Space' && document.activeElement === document.body && !document.querySelector('dialog[open]')) {
     e.preventDefault()
-    toggle.click()
+    if (!e.repeat) toggle.click()
   }
 })
 const field = $('.wave'),
@@ -492,7 +520,10 @@ function refreshPlayer() {
     clearTimeout(timer)
     frame = null
   } else {
-    if (live && active && ctx.state !== 'running') ctx.resume().catch(fail)
+    if (active && ctx.state !== 'running') {
+      if (live) discardAudio()
+      return play(selected, live ? 'live' : null)
+    }
     syncTrack()
     show()
   }

@@ -2,6 +2,38 @@ const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 const page = process.argv[2] || require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
 
+async function checkTransport(p) {
+  // Exercise history on an HTTP origin without relying on a development server.
+  await p.route('http://noodle.test/**', (route) =>
+    route.fulfill({ path: require('node:url').fileURLToPath(page), contentType: 'text/html' }),
+  )
+  await p.goto('http://noodle.test/?station=lofi&seed=23&light=night')
+  await p.click('.list')
+  await p.waitForFunction(() => now && !busy)
+  const track = await p.evaluate(() => now)
+  assert.notEqual(track.seed, 23)
+  assert.equal(new URL(p.url()).searchParams.get('seed'), String(track.seed))
+  await p.click('.control')
+  await p.waitForFunction(() => ctx.state === 'suspended')
+  assert(await p.evaluate(() => {
+    const queued = [...sources]
+    document.querySelector('nav button[data-id="5"]').click()
+    return queued.length > 0 && queued.every((source) => !sources.has(source))
+  }))
+  await p.waitForFunction(() => now?.channel === 5)
+  const link = new URL(p.url()).searchParams
+  assert.equal(link.get('station'), 'techno')
+  assert.equal(link.get('light'), 'night')
+  const seed = await p.evaluate(() => now.seed)
+  assert.equal(link.get('seed'), String(seed))
+  await p.evaluate(() => ctx.close())
+  await p.waitForFunction(() => !active && !job)
+  await p.click('.control')
+  await p.waitForFunction(() => ctx?.state === 'running' && now && loaded)
+  assert.equal(await p.evaluate(() => now.seed), seed)
+  console.log('Current listening links, paused station change and retry after audio shutdown')
+}
+
 // These three songs have a steady tempo. Compare a bar of rendered poses
 // against the output clock, independently of the player's queued bar index.
 async function checkDance(p, track, station) {
@@ -110,6 +142,7 @@ async function checkMotionSettings(p) {
       if (station === 'techno') await checkMotionSettings(p)
       console.log(page, station, seed, track.title)
     }
+    if (page.startsWith('file:')) await checkTransport(p)
     assert.deepEqual(errors, [])
   } finally {
     await b.close()
