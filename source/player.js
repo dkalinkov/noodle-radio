@@ -1,4 +1,5 @@
 import './tokyo.js'
+import './burst.js'
 import { $ } from './dom.js'
 import { url, loadInstruments } from './banks.js'
 import { route } from './routes.js'
