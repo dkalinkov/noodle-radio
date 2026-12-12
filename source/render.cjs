@@ -1,6 +1,6 @@
 const fs = require('node:fs'),
   assert = require('node:assert/strict')
-const { station, SR, successor } = require('./load.cjs').load()
+const { station, SR, successor } = require('./engine.cjs')
 function decode(file) {
   const buf = fs.readFileSync(file + '.bin')
   return new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4)

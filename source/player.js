@@ -1,3 +1,13 @@
+import './tokyo.js'
+import { $ } from './dom.js'
+import { url, loadInstruments } from './banks.js'
+import { route } from './routes.js'
+import { channels, SR } from './stations.js'
+import { songInfo } from './song.js'
+import { broadcastAt } from './broadcast.js'
+import { recordCrate } from './crate.js'
+import { dancer } from './dance.js'
+
 const ui = $('#panel'),
   controls = [...document.querySelectorAll('nav button')],
   toggle = $('.control'),
@@ -8,7 +18,6 @@ $('#info').onclick = () => {
 }
 // Optional listening links carry a station and a 32-bit seed.
 const params = new URLSearchParams(location.search)
-const route = ['sunset', 'market', 'train', 'lofi', 'vaporwave', 'techno']
 const stationId = route.indexOf(params.get('station'))
 const initial = params.get('seed')
 const preset =
@@ -34,7 +43,12 @@ let ctx,
 // Pick the opening side before starting Web Audio so the jacket is playable
 // and collectible immediately, even when arriving via a listening link.
 let record = live ? broadcastAt(selected, utcFrame()) : songInfo(selected, preset ?? randomSeed())
-const updateRecord = recordCrate()
+const updateRecord = recordCrate({
+  get live() { return live },
+  get active() { return active },
+  toggle: () => toggle.click(),
+  listen: (song) => play(song.channel, 'record', song.seed),
+})
 function resize() {
   const w = document.documentElement.clientWidth,
     h = document.documentElement.clientHeight,
@@ -72,6 +86,7 @@ function listeningTime() {
   }
   return ctx.currentTime - (ctx.outputLatency || 0)
 }
+const outputClock = { read: listeningTime }
 // Keep listening links current, including worker-selected skips. Leave a
 // fresh unseeded session random on reload until the listener goes live.
 function updateListeningLink() {
@@ -95,7 +110,7 @@ function updateListeningLink() {
 }
 function syncTrack() {
   if (!active || ctx.state !== 'running') return
-  const clock = listeningTime()
+  const clock = outputClock.read()
   while (pending.length && clock >= pending[0].when) {
     bar = pending.shift()
     // A worker stall can leave silence between scheduled bars. Anchor the
@@ -547,3 +562,9 @@ window.addEventListener('resize', show)
 document.fonts.ready.then(show)
 show()
 volume()
+
+export {
+  $, ctx, now, bar, generation, pending, selected, syncTrack, listeningTime, outputClock, ready, scope,
+  sources, audible, active, ahead, busy, mixer, ui, controls, toggle, low, live, timeline, job, loaded, mascot,
+  utcFrame, broadcastAt, SR, url, loadInstruments,
+}

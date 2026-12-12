@@ -1,5 +1,5 @@
-const SR = 32000
-const channels = [
+export const SR = 32000
+export const channels = [
   { name: 'Sunset Express', style: 'City pop', bpm: [87, 108] },
   { name: 'Night Market', style: 'Pocket funk', bpm: [92, 114] },
   { name: 'Last Train', style: 'Midnight jazz', bpm: [68, 86] },

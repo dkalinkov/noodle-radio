@@ -1,6 +1,13 @@
+import { SR } from './stations.js'
+import { overlapFrames } from './song.js'
+import { broadcastAt } from './broadcast.js'
+import { perform } from './perform.js'
+import { successor } from './composer.js'
+import { makeSong } from './director.js'
+
 // Keep the pitch and all the score's rubato. Spread the difference between
 // the planned slot and the exact score over the bars before synthesis.
-function broadcastSong(slot) {
+export function broadcastSong(slot) {
   const song = makeSong(slot.channel, slot.seed)
   const length = slot.end - slot.start
   const frames = Math.round(song.meta.duration * SR) + song.fade
@@ -20,7 +27,7 @@ function broadcastSong(slot) {
 
 // Save just the final chord and room tail. The next block begins on the new
 // song's clock, so the timestamp, song ID and sound stay in sync during overlap.
-function station(channel, seed, samples, quality = { light: false }, liveFrame) {
+export function station(channel, seed, samples, quality = { light: false }, liveFrame) {
   let song, render, index, offset, tail
   const live = liveFrame !== undefined
   // Joining during a crossfade also needs the previous band's last chord.

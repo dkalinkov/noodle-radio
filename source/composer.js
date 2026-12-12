@@ -1,4 +1,11 @@
-function identity(channel, seed) {
+import * as Tonal from 'tonal'
+import records from './records.json'
+import { SR } from './stations.js'
+import { dice, songInfo, songGroups, overlapFrames } from './song.js'
+import { makeSide } from './sides.js'
+import { harmony } from './harmony.js'
+
+export function identity(channel, seed) {
   const draws = dice(seed)
   const info = songInfo(channel, seed, draws)
   const openings = channel < 3 ? charts[channel].verse.length : records[channel - 3].length
@@ -6,7 +13,7 @@ function identity(channel, seed) {
 }
 // Both the automatic advance and Skip choose the same successor.
 // Keep adjacent songs apart in tempo, tonic, title and rhythm section.
-function successor(meta) {
+export function successor(meta) {
   const { random } = dice(meta.seed ^ 0xad7182a3)
   for (;;) {
     const seed = Math.floor(random() * 4294967296)
@@ -23,7 +30,7 @@ function successor(meta) {
 }
 // Two related four-bar phrases make each section. The numerals specify harmonic
 // functions. Tonal resolves them into actual notes in the key of each song.
-const charts = [
+export const charts = [
   {
     // City pop
     verse: [
@@ -269,7 +276,7 @@ function melodyFor(channel, harmonies, idea, pick, random, solo = false) {
     return line
   })
 }
-function sketch(channel, seed) {
+export function sketch(channel, seed) {
   const meta = identity(channel, seed)
   if (channel >= 3) return makeSide(meta)
   const { pick, random } = dice(seed ^ 0xf97aedb1)

@@ -1,3 +1,6 @@
+import { dice, songInfo } from './song.js'
+import { channels } from './stations.js'
+
 // Each station prints in five spot colors plus paper. All geometry is in
 // jacket coordinates, shared by the player, the crate and the print export.
 const editions = [
@@ -33,7 +36,7 @@ const editions = [
   ],
 ]
 
-function sleeveArt({ channel, seed }) {
+export function sleeveArt({ channel, seed }) {
   // A separate stream keeps visual choices independent of the musical draws.
   const { random, pick } = dice(seed ^ Math.imul(channel + 1, 0x9e3779b1))
   const variant = dice(seed ^ 0x1acb92a3).pick([0, 1, 2])

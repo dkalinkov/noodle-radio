@@ -22,3 +22,6 @@ __pycache__/
 /source/assets/
 /source/articulations/
 /source/vs.json
+
+/source/engine.cjs
+/.migration/

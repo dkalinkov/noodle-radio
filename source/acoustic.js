@@ -1,6 +1,9 @@
+import { dice } from './song.js'
+import { SR } from './stations.js'
+
 // The clocks and dynamics belong to the score. Performance changes only
 // affect the instrument layers and mix. They never consume musical RNG.
-function instruments(seed, quality) {
+export function instruments(seed, quality) {
   const ring = new Float32Array(2048)
   const { random, advance } = dice(seed ^ 0xfeb89c2)
   const frequency = (pitch) => 440 * 2 ** ((pitch - 69) / 12)

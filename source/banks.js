@@ -1,6 +1,9 @@
+import { SR } from './stations.js'
+import { $ } from './dom.js'
+
 // Decode sequentially, transferring ownership as soon as each bank is ready.
 // The active Worker owns all instrument data for the lifetime of the player.
-async function loadInstruments(worker) {
+export async function loadInstruments(worker) {
   const decoder = new OfflineAudioContext(1, 1, SR)
   for (const [bank, id] of [
     ['notes', '#takes'],
@@ -15,4 +18,4 @@ async function loadInstruments(worker) {
     worker.postMessage({ bank, samples }, [samples.buffer])
   }
 }
-const url = URL.createObjectURL(new Blob([$('#synthesis').textContent], { type: 'text/javascript' }))
+export const url = URL.createObjectURL(new Blob([$('#synthesis').textContent], { type: 'text/javascript' }))

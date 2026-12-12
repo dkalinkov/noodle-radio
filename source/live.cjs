@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url')
 const { chromium } = require('playwright-core')
-const { SR, broadcastAt, broadcastHour, broadcastSong, hourFrames, successor } = require('./load.cjs').load()
+const { SR, broadcastAt, broadcastHour, broadcastSong, hourFrames, successor } = require('./engine.cjs')
 const url = pathToFileURL(process.cwd() + '/Noodle-Radio.html').href
 const midnight = Date.parse('2027-01-01T00:00:00Z')
 const frame = (ms) => ms * (SR / 1000)

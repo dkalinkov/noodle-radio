@@ -1,3 +1,7 @@
+import weights from './models.json'
+import { dice } from './song.js'
+import { sketch } from './composer.js'
+
 // One 40-unit network per station. The first head predicts the next onset.
 // After we choose a gap, the second predicts the interval to sing over it.
 // Only the active network is unpacked, once, in the generation worker.
@@ -230,6 +234,6 @@ function direct(song) {
   }
   return song
 }
-function makeSong(channel, seed) {
+export function makeSong(channel, seed) {
   return direct(sketch(channel, seed))
 }

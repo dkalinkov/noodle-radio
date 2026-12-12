@@ -1,6 +1,9 @@
+import { SR } from './stations.js'
+import { dice, songInfo, songGroups, overlapFrames } from './song.js'
+
 // Both the sleeve preview and the worker can locate a show without composing
 // the earlier songs. All timestamps here are integer frames since the Unix epoch.
-const hourFrames = 3600 * SR
+export const hourFrames = 3600 * SR
 
 function plannedFrames({ channel, seed, tempo }) {
   const draw = dice(seed ^ (channel < 3 ? 0xf97aedb1 : 0xb2ea84))
@@ -11,7 +14,7 @@ function plannedFrames({ channel, seed, tempo }) {
   return Math.round(((groups * 8 + rubato) * SR * 240) / tempo) - overlapFrames(channel, tempo)
 }
 
-function broadcastHour(channel, hour) {
+export function broadcastHour(channel, hour) {
   const { random } = dice(Math.imul(hour, 0x9e3779b1) ^ Math.imul(channel + 1, 0x85ebca6b))
   const tracks = []
   let length = 0,
@@ -48,6 +51,6 @@ function broadcastHour(channel, hour) {
   })
 }
 
-function broadcastAt(channel, frame) {
+export function broadcastAt(channel, frame) {
   return broadcastHour(channel, Math.floor(frame / hourFrames)).find((track) => frame < track.end)
 }

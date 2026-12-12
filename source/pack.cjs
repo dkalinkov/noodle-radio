@@ -1,7 +1,20 @@
 const fs = require('fs'),
   read = (p) => fs.readFileSync(p, 'utf8')
-const { source, cues, load } = require('./load.cjs')
-const { channels } = load()
+const { buildSync } = require('esbuild')
+function bundle(entry, platform = 'browser') {
+  return buildSync({
+    entryPoints: [entry],
+    bundle: true,
+    write: false,
+    platform,
+    format: platform === 'node' ? 'cjs' : 'iife',
+    target: 'es2022',
+    charset: 'utf8',
+    legalComments: 'inline',
+  }).outputFiles[0].text
+}
+fs.writeFileSync('engine.cjs', bundle('engine.js', 'node'))
+const { channels } = require('./engine.cjs')
 const { PNG } = require('pngjs')
 
 // The original sprite was flattened against pink. Key the paper once, here,
@@ -43,7 +56,7 @@ header +=
       return '<button data-id="' + i + '" title="' + c.style + '">' + (c.label || c.name) + '</button>'
     })
     .join('') +
-  '</nav>' + read('tokyo.html') + '<script>' + read('tokyo.js') + '</script>'
+  '</nav>' + read('tokyo.html')
 let hero = template.slice(template.indexOf('<div class="art">'), template.indexOf('<footer'))
 let player = template.slice(template.indexOf('<footer'), template.indexOf('      let seed'))
 player = player
@@ -109,7 +122,7 @@ const credits =
   read('vendor/jtd.LICENSE') +
   '</script>'
 
-const worker = 'const cues=' + JSON.stringify(cues) + ';\n' + source + '\n' + read('worker.js')
+const worker = bundle('worker.js')
 const notices = '<script type="text/plain" id="tonal-license">' + read('vendor/tonal.LICENSE') + '</script>'
 let page =
   header +
@@ -129,24 +142,6 @@ let page =
   notices +
   '<script type="text/plain" id="synthesis">' +
   worker +
-  '</script><script>' +
-  read('stations.js') +
-  '\n' +
-  read('song.js') +
-  '\n' +
-  read('broadcast.js') +
-  '\n' +
-  read('sleeves.js') +
-  '\n' +
-  read('crate.js') +
-  '\n' +
-  read('dance.js') +
-  '\n' +
-  read('dom.js') +
-  '\n' +
-  read('banks.js') +
-  '\n' +
-  read('player.js') +
   '</script>'
 const uri = (p) => {
   const bytes = fs.readFileSync('mockup/' + p)
@@ -161,15 +156,16 @@ const licenses = fs
 page += '<script type="text/plain" id="font-licenses">' + licenses.join('\n') + '</script></body></html>'
 // Parallel test suites can build at the same time. Readers should always
 // see one complete document, including when opening the source copy offline.
-function writePlayer(directory) {
+function writePlayer(directory, entry) {
   const file = directory + '/Noodle-Radio.html'
   const pending = file + '.' + process.pid + '.new'
   try {
-    fs.writeFileSync(pending, page)
+    const script = '<script>' + bundle(entry) + '</script>'
+    fs.writeFileSync(pending, page.replace('</body>', () => script + '</body>'))
     fs.renameSync(pending, file)
   } finally {
     fs.rmSync(pending, { force: true })
   }
 }
-writePlayer('.')
-if (process.argv.includes('--publish')) writePlayer('..')
+writePlayer('.', 'test-player.js')
+if (process.argv.includes('--publish')) writePlayer('..', 'player.js')

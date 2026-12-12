@@ -1,6 +1,9 @@
+import trio from './trio.json'
+import { dice } from './song.js'
+
 // Take one joint bass/piano draw per beat. On the newer stations, interpolate
 // relative to the drummer's actual strokes. Keep club quarter notes on time.
-function bandClock(song) {
+export function bandClock(song) {
   const { meta } = song
   const { random, pick } = dice(meta.seed ^ 0xadc08)
   const intensity = [0.44, 0.4, 0.85, 0.77, 0.57, 0.22][meta.channel]
@@ -92,7 +95,7 @@ function bandClock(song) {
 
 // Sparse answer from another instrument. Resolve towards the following harmony
 // in the rest after the lead. Omit the answer when the lead fills that space.
-function answer(song, idx, front, music, when, step, play) {
+export function answer(song, idx, front, music, when, step, play) {
   const b = song.bars[idx],
     next = song.bars[idx + 1]
   if (!next || b.final || b.name === 'outro' || b.name === 'build' || b.index % 2 === 0) return

@@ -1,3 +1,9 @@
+import { channels } from './stations.js'
+import { route } from './routes.js'
+import { $ } from './dom.js'
+import { songInfo } from './song.js'
+import { sleeveArt } from './sleeves.js'
+
 // The SVG shares the player's typefaces in the document. An image decoded
 // separately for download needs its own copy of those embedded font rules.
 async function exportCover(record) {
@@ -35,7 +41,7 @@ async function exportCover(record) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 
-function recordCrate() {
+export function recordCrate(player) {
   const storageKey = 'noodle-records-v1'
   const crate = $('#crate')
   const cover = $('.cover')
@@ -98,7 +104,7 @@ function recordCrate() {
   }
 
   function buttons() {
-    const playing = !live && active && key(viewing) === key(current)
+    const playing = !player.live && player.active && key(viewing) === key(current)
     listen.classList.toggle('listening', playing)
     listen.querySelector('span').textContent = playing ? 'Pause' : 'Play'
     const kept = saved.has(key(viewing))
@@ -185,8 +191,8 @@ function recordCrate() {
     list()
   }
   listen.onclick = () => {
-    if (!live && key(viewing) === key(current)) toggle.click()
-    else play(viewing.channel, 'record', viewing.seed)
+    if (!player.live && key(viewing) === key(current)) player.toggle()
+    else player.listen(viewing)
     crate.close()
   }
   save.onclick = () => {

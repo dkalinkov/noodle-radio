@@ -1,3 +1,12 @@
+import { SR } from './stations.js'
+import { dice } from './song.js'
+import { answer, bandClock } from './ensemble.js'
+import { produce } from './production.js'
+import { room } from './room.js'
+import { carry } from './carry.js'
+import { instruments } from './acoustic.js'
+import { cues, extraTakes } from './samples.js'
+
 const levels = {
   bass: 0.825,
   upright: 0.873,
@@ -18,7 +27,7 @@ const levels = {
   crash: 1.15,
 }
 // One renderer per song. The recorder and the browser use the same path.
-function perform(song, bank, quality, first = 0) {
+export function perform(song, bank, quality, first = 0) {
   // On a live join, advance the band's choices (including alternate takes
   // and touch) without mixing audio that predates the warm-up bar.
   let silent = first > 0

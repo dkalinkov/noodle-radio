@@ -1,3 +1,11 @@
+import * as Tonal from 'tonal'
+import records from './records.json'
+import drumming from './drumming.json'
+import { dice, songGroups, overlapFrames } from './song.js'
+import { SR } from './stations.js'
+import { harmony } from './harmony.js'
+import { themes } from './melody.js'
+
 // Four-bar themes written against the changes in C. Timing in sixteenths,
 // MIDI pitch and length. Gaps are part of the phrase.
 const performers = [
@@ -5,7 +13,7 @@ const performers = [
   [4, 877, 3, 6],
   [13, 490, 1080, 40],
 ]
-function makeSide(meta) {
+export function makeSide(meta) {
   const { random, pick } = dice(meta.seed ^ 0xb2ea84)
   const { channel, tempo, key, opening, groove } = meta
   const side = channel - 3,

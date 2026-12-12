@@ -1,4 +1,6 @@
-function harmony(key, numerals) {
+import * as Tonal from 'tonal'
+
+export function harmony(key, numerals) {
   const { Progression, Voicing, Chord, Note } = Tonal
   const symbols = Progression.fromRomanNumerals(key, numerals.split(' '))
   const chords = Voicing.sequence(symbols, {

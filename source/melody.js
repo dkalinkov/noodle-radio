@@ -1,6 +1,9 @@
+import trio from './trio.json'
+import { dice } from './song.js'
+
 // Plan a whole four-bar arc before assigning it to the player. A remembered
 // rhythm makes the reprise recognizable even when the harmony moves.
-function themes(meta, originals) {
+export function themes(meta, originals) {
   const rng = dice(meta.seed ^ 0x261ae22)
   const { pick, random } = rng
   const club = meta.channel === 5,

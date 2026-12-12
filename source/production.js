@@ -1,3 +1,9 @@
+import { SR } from './stations.js'
+import { dice } from './song.js'
+import { answer, bandClock } from './ensemble.js'
+import { room } from './room.js'
+import { carry } from './carry.js'
+
 // The same sampled instruments can be heard dry, on a worn tape, or through
 // the club mix. Oscillators add the frequency ranges the acoustic kit lacks.
 const cycle = 32768,
@@ -157,7 +163,7 @@ const funkLines = [
     [15, 1, 7],
   ],
 ]
-function produce(song, quality, play, first, beginBar) {
+export function produce(song, quality, play, first, beginBar) {
   const { meta, side, bars, drums, main, swing, offset } = song
   const { tempo, groove } = meta
   const lofi = side === 0,

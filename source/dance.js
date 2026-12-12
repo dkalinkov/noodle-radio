@@ -1,6 +1,6 @@
 // The bowl carries the snapping arm, loose lead and front leg. The other
 // sneaker pivots on the floor, so a dip reads as weight on the back foot.
-function dancer(art) {
+export function dancer(art) {
   const bowl = art.querySelector('.bowl'),
     heel = art.querySelector('.heel'),
     kick = art.querySelector('.kick'),

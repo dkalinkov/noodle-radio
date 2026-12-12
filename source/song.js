@@ -1,5 +1,7 @@
+import { channels, SR } from './stations.js'
+
 // A seed fixes the score, instrumental gestures and track ID, so a replay is exact.
-function dice(seed) {
+export function dice(seed) {
   let state = seed >>> 0
   const random = () => {
     state = (state + 0x6d2b79f5) >>> 0
@@ -39,7 +41,7 @@ const names = [
     'Cut Hook System Bass Mode Rush Switch Circuit Lane Track Fever Break Bounce Lift Drive Funk',
   ],
 ]
-function songInfo(channel, seed, { pick, random } = dice(seed)) {
+export function songInfo(channel, seed, { pick, random } = dice(seed)) {
   const [min, max] = channels[channel].bpm,
     [a, b] = names[channel]
   const first = pick(a.split(' ')),
@@ -51,7 +53,7 @@ function songInfo(channel, seed, { pick, random } = dice(seed)) {
 }
 
 // Length in eight-bar groups, counting the two four-bar bookends as one.
-function songGroups(channel, tempo, pick) {
+export function songGroups(channel, tempo, pick) {
   const side = channel >= 3
   const counts = Array.from({ length: side ? 18 : 15 }, (_, i) => i + (side ? 6 : 7)).filter((n) => {
     const seconds = (n * 1920) / tempo
@@ -59,6 +61,6 @@ function songGroups(channel, tempo, pick) {
   })
   return pick(counts)
 }
-function overlapFrames(channel, tempo) {
+export function overlapFrames(channel, tempo) {
   return Math.round(SR * (channel === 5 ? 120 / tempo : Math.min(channel < 3 ? 1.95 : 2.2, 150 / tempo)))
 }

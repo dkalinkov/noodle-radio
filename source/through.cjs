@@ -1,6 +1,6 @@
 const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
-const { successor } = require('./load.cjs').load()
+const { successor } = require('./engine.cjs')
 ;(async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-gpu'] })
   try {
@@ -48,7 +48,7 @@ const { successor } = require('./load.cjs').load()
       // read can already be in the next output buffer.
       const readTime = listeningTime
       let time
-      listeningTime = () => (time = readTime())
+      outputClock.read = () => (time = readTime())
       const move = mascot.move
       mascot.move = (station, beat, strength) => {
         move(station, beat, strength)

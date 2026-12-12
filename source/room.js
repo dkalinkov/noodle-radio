@@ -1,5 +1,5 @@
 // Short early reflections and a damped, diffuse tail. The room persists across blocks.
-function room(jazz) {
+export function room(jazz) {
   const lengths = [1087, 1283, 1559, 1811]
   const [a, b, c, d] = lengths.map((n) => new Float32Array(n))
   const early = new Float32Array(997)

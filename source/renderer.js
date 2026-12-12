@@ -1,4 +1,8 @@
-function createRenderer(send, time = () => performance.now()) {
+import { SR } from './stations.js'
+import { station } from './radio.js'
+import { identity, successor } from './composer.js'
+
+export function createRenderer(send, time = () => performance.now()) {
   // Retain exactly one compact bank across station changes. The UI transfers
   // each decoded mono buffer once, then drops its reference.
   const bank = {}
