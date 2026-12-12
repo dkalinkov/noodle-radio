@@ -28,6 +28,6 @@ module.exports = {
       'cues',
       source +
         ';return {makeSong,identity,successor,station,SR,channels,charts,harmony,' +
-        'broadcastAt,broadcastHour,hourFrames}',
+        'broadcastAt,broadcastHour,hourFrames,broadcastSong}',
     )(cues),
 }

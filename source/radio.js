@@ -97,7 +97,10 @@ function room(jazz) {
   }
 }
 // One renderer per song. The recorder and the browser use the same path.
-function perform(song, bank, quality) {
+function perform(song, bank, quality, first = 0) {
+  // On a live join, advance the band's choices (including alternate takes
+  // and touch) without mixing audio that predates the warm-up bar.
+  let silent = first > 0
   const model = instruments(song.meta.seed, quality)
   const { meta, bars, feel } = song
   const { channel, groove } = meta
@@ -171,7 +174,7 @@ function perform(song, bank, quality) {
     else if (name === 'guitar' && (bar > 0 || at > 0.09) && length > 0.14 && embellish() < 0.17)
       play('shift', at - 0.064, 0, 0.109, 0.019, pan, 0, 0.027, 0, -1.7)
     const start = Math.max(0, Math.round((at + 0.071) * SR))
-    if (pitch) model(left, right, name, start, pitch, length, release, level, pan, layer, detune)
+    if (pitch) model(left, right, name, start, pitch, length, release, level, pan, layer, detune, silent)
     if (name === 'clav') return
     const electric = name === 'wurli' || name === 'pianet'
     const extra = extraTakes.includes(name)
@@ -205,6 +208,7 @@ function perform(song, bank, quality) {
               : 0.91
     const fall = 1 / Math.max(1, release * SR),
       vibrato = (r(4.7, 5.55) * Math.PI * 2) / SR
+    if (silent) return
     let src = offset + align,
       low = 0,
       step = speed
@@ -233,11 +237,19 @@ function perform(song, bank, quality) {
       src += step
     }
   }
-  if (channel >= 3)
-    return produce(song, quality, (stereo, ...args) => {
-      ;[left, right] = stereo
-      play(...args)
-    })
+  if (channel >= 3) {
+    const next = produce(
+      song,
+      quality,
+      (stereo, ...args) => {
+        ;[left, right] = stereo
+        play(...args)
+      },
+      first,
+    )
+    silent = false
+    return next
+  }
   const funkKicks = [
     [0, 3, 6, 10, 14],
     [0, 6, 7, 10],
@@ -608,6 +620,8 @@ function perform(song, bank, quality) {
   const buffer = () => new Float32Array(SR * 9)
   left = buffer()
   right = buffer()
+  for (; bar < first; bar++) arrange(0, bars[bar].frames / SR)
+  silent = false
   return function nextBar() {
     const frames = bars[bar].frames
     arrange(0, frames / SR)
@@ -627,24 +641,60 @@ function carry(bus, frames) {
   bus.fill(0, bus.length - frames)
 }
 
+// Keep the pitch and all the score's rubato. Spread the difference between
+// the planned slot and the exact score over the bars before synthesis.
+function broadcastSong(slot) {
+  const song = makeSong(slot.channel, slot.seed)
+  const length = slot.end - slot.start
+  const frames = Math.round(song.meta.duration * SR) + song.fade
+  song.stretch = (length + song.fade) / frames
+  let original = 0,
+    adjusted = 0
+  for (const bar of song.bars) {
+    original += bar.frames
+    const end = Math.round(original * song.stretch)
+    bar.frames = end - adjusted
+    adjusted = end
+  }
+  song.meta.utc = slot.start
+  song.meta.duration = length / SR
+  return song
+}
+
 // Save just the final chord and room tail. The next block begins on the new
 // song's clock, so the timestamp, song ID and sound stay in sync during overlap.
-function station(channel, seed, samples, quality = { light: false }) {
-  let song,
-    render,
-    blocks = 0,
-    tail
-  return function next() {
-    const first = blocks === 0
-    if (first) {
-      song = makeSong(channel, seed)
-      render = perform(song, samples, quality)
-      blocks = song.bars.length
+function station(channel, seed, samples, quality = { light: false }, liveFrame) {
+  let song, render, index, offset, tail
+  const live = liveFrame !== undefined
+  // Joining during a crossfade also needs the previous band's last chord.
+  if (live) {
+    const slot = broadcastAt(channel, liveFrame)
+    if (liveFrame - slot.start < 2.2 * SR) {
+      liveFrame = slot.start - 1
+      next()
     }
-    // Keep the score's full bar length, even when the tail of the last bar
-    // will be mixed into the next song. Shortening it would speed up the dance.
-    const index = song.bars.length - blocks
+  }
+  return next
+
+  function next() {
+    const first = !song
+    if (first) {
+      const slot = live && broadcastAt(channel, liveFrame)
+      song = slot ? broadcastSong(slot) : makeSong(channel, seed)
+      index = offset = 0
+      if (slot) {
+        while (slot.start + offset + song.bars[index].frames <= liveFrame) {
+          offset += song.bars[index++].frames
+        }
+        liveFrame = slot.end
+      }
+      render = perform(song, samples, quality, Math.max(0, index - 1))
+      if (index) render() // Warm up the room and let sustained notes cross the join.
+    }
+    const track = first ? song.meta : null
+    // Keep the original beat length when a final bar overlaps the next intro.
     const { frames, name } = song.bars[index]
+    const bar = { index, frames, name, offset }
     let pair = render()
     if (tail) {
       const n = tail[0].length
@@ -657,11 +707,13 @@ function station(channel, seed, samples, quality = { light: false }) {
       }
       tail = null
     }
-    if (--blocks === 0) {
+    offset += frames
+    if (++index === song.bars.length) {
       tail = pair.map((x) => x.slice(-song.fade))
       pair = pair.map((x) => x.slice(0, -song.fade))
-      seed = successor(song.meta)
+      if (!live) seed = successor(song.meta)
+      song = null
     }
-    return { left: pair[0], right: pair[1], track: first ? song.meta : null, bar: { index, frames, name } }
+    return { left: pair[0], right: pair[1], track, bar }
   }
 }

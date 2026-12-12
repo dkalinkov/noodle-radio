@@ -157,16 +157,17 @@ const funkLines = [
     [15, 1, 7],
   ],
 ]
-function produce(song, quality, play) {
+function produce(song, quality, play, first) {
   const { meta, side, bars, drums, main, swing, offset } = song
   const { tempo, groove } = meta
   const lofi = side === 0,
     vapor = side === 1,
     club = side === 2
-  const { random } = dice(meta.seed ^ 0xfad103)
-  const step = 15 / tempo
+  const { random, advance } = dice(meta.seed ^ 0xfad103)
+  const step = (15 / tempo) * (song.stretch || 1)
   const r = (a, b) => a + (b - a) * random()
-  const mix = consoleMix(song, quality)
+  const cursor = bars.slice(0, first).reduce((sum, b) => sum + b.frames, 0)
+  const mix = consoleMix(song, quality, cursor)
   const clock = bandClock(song)
   let bar = 0
   const buses = Array.from({ length: 3 }, () => [new Float32Array(9 * SR), new Float32Array(9 * SR)])
@@ -174,6 +175,11 @@ function produce(song, quality, play) {
     const b = bars[bar],
       { index, name, root, chord, final } = b
     const [kit, bottom, music] = buses
+    const audible = bar >= first
+    const snareClap = (at, level, gate) => {
+      if (audible) clap(kit, at, level, random, gate)
+      else advance(Math.ceil((gate ? 0.48 : 0.23) * SR))
+    }
     const performance = drums[(bar + offset) % drums.length]
     const feel = clock(bar, performance)
     const voice = b.lead
@@ -192,21 +198,21 @@ function produce(song, quality, play) {
       play(kit, name, at, 0, len, v, pan, layer, 0.06, 0, detune)
     if (club && final) {
       // Two beats of the outgoing kit, then hand the downbeat to the new song.
-      bassDrum(kit, t, 0.326, true)
+      if (audible) bassDrum(kit, t, 0.326, true)
       hit('open', tOf(2), 0.061, 0.25, 1.3, 0.092)
-      bassDrum(kit, tOf(4), 0.28, true)
-      clap(kit, tOf(4), 0.39, random, false)
+      if (audible) bassDrum(kit, tOf(4), 0.28, true)
+      snareClap(tOf(4), 0.39, false)
       hit('ride', tOf(6), 0.061, 0.21, -0.5, 1.1)
     }
     if (club && !dropOut) {
       for (let q = 0; q < 16; q += 4) {
         if (cut && q >= 12) continue
         if (!build || index < 6 || q === 0) {
-          bassDrum(kit, tOf(q), 0.406, true)
+          if (audible) bassDrum(kit, tOf(q), 0.406, true)
           hit('kick', tOf(q), 0.36, 0, 1, 0.15, 1)
         }
         if (!early || q % 8 === 4) hit('open', tOf(q + 2), peak ? 0.091 : 0.067, 0.29, 1.3, 0.092)
-        if (q % 8 === 4) clap(kit, tOf(q) + 0.004, 0.51, random, false)
+        if (q % 8 === 4) snareClap(tOf(q) + 0.004, 0.51, false)
       }
       if (build && index >= 6) {
         for (let s = 0; s < (cut ? 13 : 16); s += end ? 1 : 2)
@@ -226,7 +232,7 @@ function produce(song, quality, play) {
         if (club || velocity < 19 || (vapor && grid % 2 !== 0)) continue
         const v = (0.44 + 0.56 * force) * intensity
         hit('kick', at, v * (vapor ? 0.53 : 0.63), 0, vapor ? -5 : -3, 0.32, 1)
-        bassDrum(kit, at, v * (lofi ? 0.31 : 0.27), false)
+        if (audible) bassDrum(kit, at, v * (lofi ? 0.31 : 0.27), false)
       } else if (snare) {
         if (vapor && velocity < 48) continue
         const delay = lofi ? 0.025 : vapor ? 0.018 : 0.003
@@ -241,7 +247,7 @@ function produce(song, quality, play) {
           velocity >= 80 ? 1 : 0,
         )
         if (velocity > 54) {
-          if (vapor) clap(kit, at + delay + 0.01, 0.38 * v, random, true)
+          if (vapor) snareClap(at + delay + 0.01, 0.38 * v, true)
           if (lofi) hit('stick', at + delay + 0.012, 0.11 * v, 0.1, -3, 0.1)
         }
       } else {
@@ -340,7 +346,8 @@ function produce(song, quality, play) {
           0,
           vapor ? 3 : 0,
         )
-        tone(bottom, at, pitch, len, amp * (club ? 0.128 : vapor ? 0.113 : 0.078), club ? 'pluck' : 'sub')
+        if (audible)
+          tone(bottom, at, pitch, len, amp * (club ? 0.128 : vapor ? 0.113 : 0.078), club ? 'pluck' : 'sub')
       }
     }
     const endChord = final || (early && vapor)
@@ -413,7 +420,7 @@ function produce(song, quality, play) {
           0,
           vapor ? 5 : lofi ? 2 : 0,
         )
-        if (vapor && s === 0 && (!quality.light || j === 0 || j === 3))
+        if (audible && vapor && s === 0 && (!quality.light || j === 0 || j === 3))
           tone(music, t + j * 0.013, key, step * 13.9, quality.light ? 0.046 : 0.038, 'pad', (j - 1.5) * 0.24)
         if (peak && lofi && s === 0)
           play(music, 'guitar', time + 0.01 + j * 0.015, key, step * (n + 0.7), 0.079, 0.41, 0, 0.2)
@@ -520,6 +527,7 @@ function produce(song, quality, play) {
         play(music, 'piano', at + 0.025, key, length, v * 0.119, 0.22, 0, 0.21)
     }
   }
+  for (; bar < first; bar++) arrange(0)
   return function nextBar() {
     const b = bars[bar]
     arrange(0)
@@ -536,21 +544,20 @@ function tap(line, head, delay) {
   const i = p | 0
   return line[i & 2047] + (p - i) * (line[(i + 1) & 2047] - line[i & 2047])
 }
-function consoleMix(song, quality) {
+function consoleMix(song, quality, cursor) {
   const { meta, side, hue } = song
   const lofi = side === 0,
     vapor = side === 1,
     club = side === 2
   const air = room(vapor)
-  const { random } = dice(meta.seed ^ 0xb00b)
+  const vinyl = dice(meta.seed ^ 0xb00b)
   const tapeL = new Float32Array(2048),
     tapeR = new Float32Array(2048)
-  const beat = (SR * 60) / meta.tempo
+  const beat = ((SR * 60) / meta.tempo) * (song.stretch || 1)
   const length = Math.round(beat * (lofi ? 0.75 : vapor ? 0.75 : 0.375))
   const echoL = new Float32Array(length),
     echoR = new Float32Array(length)
-  let cursor = 0,
-    e = 0,
+  let e = 0,
     h = 0,
     loL = 0,
     loR = 0,
@@ -570,6 +577,9 @@ function consoleMix(song, quality) {
     return Math.max(Math.exp(-phase * (club ? 7 : 4)), rise * rise * (3 - 2 * rise))
   })
   return ([[dl, dr], [bl, br], [ml, mr]], frames, b) => {
+    // Give each broadcast bar its own crackle pattern, so late arrivals
+    // get the same noise without running the earlier per-sample draws.
+    const random = song.stretch ? dice(meta.seed ^ 0xb00b ^ cursor).random : vinyl.random
     const left = new Float32Array(frames),
       right = new Float32Array(frames)
     const half = b.name === 'break' || (b.name === 'outro' && b.index >= 4)

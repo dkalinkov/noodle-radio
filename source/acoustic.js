@@ -2,14 +2,14 @@
 // affect the instrument layers and mix. They never consume musical RNG.
 function instruments(seed, quality) {
   const ring = new Float32Array(2048)
-  const random = dice(seed ^ 0xfeb89c2).random
+  const { random, advance } = dice(seed ^ 0xfeb89c2)
   const frequency = (pitch) => 440 * 2 ** ((pitch - 69) / 12)
 
   // A damped travelling wave on a string. The initial deflection is a
   // triangle at the pluck point. Fractional delay tunes the loop between
   // integer samples, and the low-pass reflection absorbs the bright modes.
   // Read two points on the string to model the position of the pickup.
-  function string(L, R, start, n, pitch, sustain, release, level, pan, kind, force) {
+  function string(L, R, start, n, pitch, sustain, release, level, pan, kind, force, silent) {
     const bass = kind !== 'guitar' && kind !== 'clav'
     const upright = kind === 'plucked' || kind === 'upright'
     const clav = kind === 'clav'
@@ -19,6 +19,7 @@ function instruments(seed, quality) {
     const loss = upright ? 0.44 : bass ? 0.32 : 0.19
     const delay = SR / hz - loss
     const size = Math.floor(delay)
+    if (silent) return advance(size)
     const frac = delay - size
     const tap = Math.round(size * pickup)
     const damping = Math.exp(-(upright ? 2.45 : clav ? 3.5 : bass ? 1.32 : 1.75) / hz)
@@ -56,7 +57,7 @@ function instruments(seed, quality) {
 
   // Free vibration of a struck bar. Solve each damped mode with a second
   // order recurrence. The hammer excites upper modes more on a hard attack.
-  function tine(L, R, start, n, pitch, sustain, release, level, pan, kind, force) {
+  function tine(L, R, start, n, pitch, sustain, release, level, pan, kind, force, silent) {
     const vibes = kind === 'vibes',
       piano = kind === 'piano'
     const hz = frequency(pitch)
@@ -64,6 +65,7 @@ function instruments(seed, quality) {
       right = level * Math.sqrt(1 + pan)
     const fall = 1 / Math.max(1, release)
     const drift = 0.0018 + 0.0012 * random()
+    if (silent) return
     function mode(ratio, gain, decay) {
       if (ratio * hz > SR * 0.42) return
       const w = (2 * Math.PI * ratio * hz) / SR
@@ -93,17 +95,17 @@ function instruments(seed, quality) {
       mode(vibes ? 9.91 : 6.266, 0.13 + force * 0.23, vibes ? 9 : 17)
     }
   }
-  function body(L, R, kind, start, pitch, length, release, volume, pan, layer, detune) {
+  function body(L, R, kind, start, pitch, length, release, volume, pan, layer, detune, silent) {
     const sustain = length * SR,
       off = release * SR
     const n = Math.min(L.length - start, Math.ceil(sustain + off))
     const hit = Math.min(1, volume * 1.3 + 0.39 * layer)
     const bass = ['bass', 'plucked', 'upright'].includes(kind)
     if (kind === 'clav') {
-      string(L, R, start, n, pitch, sustain, off, volume * 0.89, pan, kind, hit)
+      string(L, R, start, n, pitch, sustain, off, volume * 0.89, pan, kind, hit, silent)
     } else if (!quality.light && length > 0.07) {
       if (kind === 'guitar' || bass) {
-        string(L, R, start, n, pitch + detune, sustain, off, volume * (bass ? 0.074 : 0.098), pan, kind, hit)
+        string(L, R, start, n, pitch + detune, sustain, off, volume * (bass ? 0.074 : 0.098), pan, kind, hit, silent)
       } else if (
         kind === 'vibes' ||
         kind === 'pianet' ||
@@ -122,6 +124,7 @@ function instruments(seed, quality) {
           pan,
           kind,
           hit,
+          silent,
         )
       }
     }

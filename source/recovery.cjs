@@ -11,7 +11,7 @@ const factory = new Function(
     source +
     '\n' +
     fs.readFileSync('worker.js', 'utf8') +
-    '\nreturn {send:data=>onmessage({data}), bank, instruments, SR, makeSong, sketch, network};',
+    '\nreturn {send:data=>onmessage({data}), bank, instruments, SR, makeSong, sketch, network, broadcastHour, station};',
 )
 let last,
   now = 0,
@@ -87,4 +87,29 @@ for (const [voice, midi] of [
   }
   assert(best > 1 && Math.abs(cents) < 8)
   console.log(voice, midi, 'offset cents', cents)
+}
+
+// Compare a late join with the same passage played from the intro. A single
+// warm-up bar leaves a little room and echo energy from the bar before it.
+for (let ch = 0; ch < 6; ch++) {
+  const slot = api.broadcastHour(ch, 500001)[5]
+  const at = slot.start + Math.floor((slot.end - slot.start) * 0.75)
+  const listen = (frame) => api.station(ch, slot.seed, api.bank, { light: false }, frame)
+  const joined = listen(at)()
+  const next = listen(slot.start)
+  let playing
+  do {
+    playing = next()
+  } while (playing.bar.index < joined.bar.index)
+  assert.deepEqual(playing.bar, joined.bar)
+  let energy = 0, difference = 0
+  for (const side of ['left', 'right']) {
+    for (let i = 0; i < playing[side].length; i++) {
+      energy += playing[side][i] ** 2
+      difference += (joined[side][i] - playing[side][i]) ** 2
+    }
+  }
+  const ratio = Math.sqrt(difference / energy)
+  assert(ratio < 0.02, 'Live join changed the performance on station ' + ch)
+  console.log('Station', ch, 'live join at bar', joined.bar.index, 'relative RMS difference', ratio)
 }

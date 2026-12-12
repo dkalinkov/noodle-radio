@@ -16,14 +16,14 @@ onmessage = ({ data }) => {
     bank[data.bank] = compact
     return
   }
+  quality.light = conserve || !!data.low
   if (data.ch !== undefined) {
     // Next works even on a jacket selected before the first press of Play.
     const seed = data.skip ? successor(identity(data.ch, data.seed)) : data.seed
-    compose = station(data.ch, seed, bank, quality)
+    compose = station(data.ch, seed, bank, quality, data.liveFrame)
     current = data.id
   }
   if (current !== data.id || !compose) return
-  quality.light = conserve || !!data.low
   const started = performance.now()
   const block = compose()
   const elapsed = performance.now() - started
