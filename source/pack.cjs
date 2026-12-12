@@ -87,6 +87,8 @@ let page =
   '</script><script>' +
   read('stations.js') +
   '\n' +
+  read('dance.js') +
+  '\n' +
   read('player.js') +
   '</script>'
 const uri = (p) =>
