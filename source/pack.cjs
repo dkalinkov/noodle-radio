@@ -152,7 +152,7 @@ const uri = (p) => {
 page = page.replace(/url\(((?:fonts|images)\/[^)]+)\)/g, (_, p) => 'url(' + uri(p) + ')')
 const licenses = fs
   .readdirSync('mockup/fonts')
-  .filter((x) => x.endsWith('.txt') && !/instrument|cormorant/.test(x))
+  .filter((x) => x.endsWith('-LICENSE.txt') && !/^(dm-sans|space-mono)-/.test(x))
   .map((x) => read('mockup/fonts/' + x))
 page += '<script type="text/plain" id="font-licenses">' + licenses.join('\n') + '</script></body></html>'
 // Parallel test suites can build at the same time. Readers should always

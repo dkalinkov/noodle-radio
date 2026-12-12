@@ -28,9 +28,15 @@ button {
   place-items: center;
   touch-action: manipulation;
 }
-button:hover {
-  filter: brightness(0.93);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  button:hover {
+    filter: brightness(0.93);
+    transform: translateY(-2px);
+  }
+  .clock:hover time {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 button:focus-visible,
 input:focus-visible {
@@ -105,6 +111,7 @@ nav button[aria-pressed='true']:after {
 input[type='range'] {
   accent-color: var(--ink);
   width: 98px;
+  height: 38px;
   cursor: pointer;
 }
 #mute,
@@ -299,7 +306,8 @@ input[type='range'] {
   right: 10px;
 }
 .phone nav button {
-  height: 36px;
+  min-width: 48px;
+  height: 40px;
 }
 .phone nav button[aria-pressed='true']:after {
   bottom: 1px;
@@ -309,8 +317,8 @@ input[type='range'] {
   gap: 8px;
 }
 #info {
-  width: 32px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
 }
 dialog {
   width: min(94vw, 540px);
@@ -337,8 +345,11 @@ dialog form {
 }
 dialog button {
   font-size: 29px;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
+}
+dialog button:focus-visible {
+  outline-offset: 2px;
 }
 dialog pre {
   white-space: pre-wrap;
@@ -374,8 +385,8 @@ dialog pre {
   .playing .wave,
   .playing:not(.low) .star,
   .playing:not(.low) .sticker,
-  .mascot.dancing,
-  .mascot.dancing div {
+  .mascot.dancing .bowl,
+  .mascot.dancing .piece:not(.head) {
     will-change: transform;
   }
   #panel:not(.low) .mascot:not(.dancing) div {
@@ -427,10 +438,6 @@ header button:focus-visible,
   opacity: 0;
   cursor: pointer;
 }
-.clock:hover time {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .clock g {
   display: none;
 }
@@ -446,6 +453,31 @@ header button:focus-visible,
 }
 .phone .clock svg:first-child {
   width: 20px;
+}
+/* On landscape phones the poster scales down to about 36%. Keep the
+   artwork in place and use some of the wave's space for touch targets. */
+@media (max-height: 570px), (max-width: 920px) {
+  #panel:not(.phone) :is(nav button, #info, .clock, .again, #mute, #level, .list, .live) {
+    min-width: 68px;
+    height: 68px;
+  }
+  #panel:not(.phone) nav button {
+    font-size: 20px;
+  }
+  #panel:not(.phone) .again {
+    margin-right: 12px;
+  }
+  #panel:not(.phone) .wave {
+    width: 220px;
+  }
+  #panel:not(.phone) .live {
+    width: 128px;
+    border-radius: 34px;
+  }
+  #panel:not(.phone) .vol {
+    gap: 6px;
+    padding-left: 12px;
+  }
 }
 
 /* Extend the sky and rooftops past the poster's edges on wide screens. */
