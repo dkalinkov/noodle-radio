@@ -1,3 +1,4 @@
+import type { RecordId } from '../../shared/music.js'
 import { dice, songInfo } from '../../shared/song.js'
 import { channels } from '../../shared/stations.js'
 
@@ -36,32 +37,32 @@ const editions = [
   ],
 ]
 
-export function sleeveArt({ channel, seed }) {
+export function sleeveArt({ channel, seed }: RecordId) {
   // A separate stream keeps visual choices independent of the musical draws.
   const { random, pick } = dice(seed ^ Math.imul(channel + 1, 0x9e3779b1))
   const variant = dice(seed ^ 0x1acb92a3).pick([0, 1, 2])
-  const n = (a, b) => a + Math.floor(random() * (b - a + 1))
-  const repeat = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join('')
+  const n = (a: number, b: number) => a + Math.floor(random() * (b - a + 1))
+  const repeat = (count: number, draw: (index: number) => string) => Array.from({ length: count }, (_, i) => draw(i)).join('')
   const [ink, sky, mid, red, gold] = pick(editions[channel])
     .split(' ')
     .map((hex) => '#' + hex)
   const paper = '#fff3d4'
-  const path = (d, fill) => `<path d="${d}" fill="${fill}"/>`
-  const line = (d, stroke, weight) =>
+  const path = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`
+  const line = (d: string, stroke: string, weight: number) =>
     `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${weight}"/>`
-  const dot = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`
-  const rect = (x, y, w, h, fill, r = 0) =>
+  const dot = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`
+  const rect = (x: number, y: number, w: number, h: number, fill: string, r = 0) =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`
-  const group = (transform, body) => `<g transform="${transform}">${body}</g>`
-  const flip = (art) => (random() < 0.5 ? group('translate(480 0) scale(-1 1)', art) : art)
-  const star = (x, y, size, color) =>
+  const group = (transform: string, body: string) => `<g transform="${transform}">${body}</g>`
+  const flip = (art: string) => (random() < 0.5 ? group('translate(480 0) scale(-1 1)', art) : art)
+  const star = (x: number, y: number, size: number, color: string) =>
     path(
       `M${x} ${y - size}q0 ${size} ${size} ${size}q-${size} 0 -${size} ${size}q0 -${size} -${size} -${size}q${size} 0 ${size} -${size}`,
       color,
     )
-  const stars = (count, bottom) => repeat(count, () => star(n(0, 480), n(135, bottom), n(3, 10), paper))
+  const stars = (count: number, bottom: number) => repeat(count, () => star(n(0, 480), n(135, bottom), n(3, 10), paper))
 
-  function skyline(base, color) {
+  function skyline(base: number, color: string) {
     return repeat(16, (i) => {
       const x = i * 31,
         y = base - n(18, 88)
@@ -86,7 +87,7 @@ export function sleeveArt({ channel, seed }) {
   function windowSeat() {
     const coat = pick([ink, ink, mid, red])
     const sleeping = random() < 0.55
-    const eye = (x) =>
+    const eye = (x: number) =>
       sleeping
         ? line(`M${x - 17} 314q17 16 34 0`, paper, 7)
         : dot(x, 312, 18, gold) + dot(x + 3, 312, 11, ink) + dot(x + 7, 306, 4, paper)
@@ -137,7 +138,7 @@ export function sleeveArt({ channel, seed }) {
   function mall() {
     const x = n(160, 320),
       y = n(212, 224)
-    const palm = (at, height) =>
+    const palm = (at: number, height: number) =>
       group(
         `translate(${at} 319) scale(${height / 160})`,
         path('M-35 5Q-29-92 0-160Q-14-78-15 5Z', ink) +
@@ -153,7 +154,7 @@ export function sleeveArt({ channel, seed }) {
         ? repeat(4, (i) => {
             const a = [310, 325, 351, 390, 448][i],
               b = [325, 351, 390, 448][i]
-            const edge = (j, h) => x + (j - 10) * ((h - 270) * 0.82)
+            const edge = (j: number, h: number) => x + (j - 10) * ((h - 270) * 0.82)
             return repeat(10, (j) => {
               const k = 2 * j + (i % 2)
               return path(`M${edge(k, a)} ${a}H${edge(k + 1, a)}L${edge(k + 1, b)} ${b}H${edge(k, b)}Z`, mid)
@@ -255,7 +256,7 @@ export function sleeveArt({ channel, seed }) {
   }
 
   function market() {
-    function lantern(x, y, size, body, emblem) {
+    function lantern(x: number, y: number, size: number, body: string, emblem: number) {
       const stamp = [
         star(0, 89, 32, body) + dot(0, 89, 9, paper),
         path('M-29 85H29Q25 108 7 110V115H-7V110Q-25 108-29 85Z', body) +
@@ -358,7 +359,7 @@ export function sleeveArt({ channel, seed }) {
   const title = songInfo(channel, seed).title
   const label = channels[channel].label || channels[channel].name
   const id = 'NR' + (channel + 1) + '–' + seed.toString(36).toUpperCase().padStart(7, '0')
-  const type = (x, y, text, align = 'start') =>
+  const type = (x: number, y: number, text: string, align = 'start') =>
     `<text x="${x}" y="${y}" fill="${y < 100 ? color : paper}" text-anchor="${align}" font-family="Bric" font-size="16" font-weight="800" letter-spacing="1.3">${text}</text>`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
     ${rect(0, 0, 480, 480, sky)}${scene}${rect(0, 0, 480, 120, sky)}

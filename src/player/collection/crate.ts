@@ -1,12 +1,13 @@
+import type { RecordId, SongInfo } from '../../shared/music.js'
 import { channels } from '../../shared/stations.js'
-import { route } from '../../shared/routes.js'
+import { route, routeId } from '../../shared/routes.js'
 import { $ } from '../dom.js'
 import { songInfo } from '../../shared/song.js'
 import { sleeveArt } from './sleeves.js'
 
 // The SVG shares the player's typefaces in the document. An image decoded
 // separately for download needs its own copy of those embedded font rules.
-async function exportCover(record) {
+async function exportCover(record: SongInfo) {
   const fonts = Array.from(document.styleSheets)
     // All bundled faces are inline. A host's external stylesheet can be
     // cross-origin and throw when reading cssRules.
@@ -14,7 +15,7 @@ async function exportCover(record) {
     .flatMap((sheet) => Array.from(sheet.cssRules))
     .filter(
       (rule) =>
-        rule.type === CSSRule.FONT_FACE_RULE &&
+        rule instanceof CSSFontFaceRule &&
         ['Bric', 'Shrikhand', 'Archivo'].includes(rule.style.fontFamily.replace(/^['"]|['"]$/g, '')),
     )
     .map((rule) => rule.cssText)
@@ -28,11 +29,11 @@ async function exportCover(record) {
   canvas.width = canvas.height = 1440
   try {
     await image.decode()
-    canvas.getContext('2d').drawImage(image, 0, 0)
+    canvas.getContext('2d')!.drawImage(image, 0, 0)
   } finally {
     URL.revokeObjectURL(image.src)
   }
-  const png = await new Promise((resolve) => canvas.toBlob(resolve))
+  const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve))
   if (!png) throw new Error('PNG encoding failed')
   const link = document.createElement('a')
   link.download = `Noodle Radio - ${record.title} - ${route[record.channel]}-${record.seed}.png`
@@ -41,21 +42,28 @@ async function exportCover(record) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 
-export function recordCrate(player) {
+interface CratePlayer {
+  readonly live: boolean
+  readonly active: boolean
+  toggle(): void
+  listen(song: SongInfo): void
+}
+
+export function recordCrate(player: CratePlayer) {
   const storageKey = 'noodle-records-v1'
-  const crate = $('#crate')
+  const crate = $<HTMLDialogElement>('#crate')
   const cover = $('.cover')
   const save = $('#save-record')
   const listen = $('#record-play')
   const shelf = $('#shelf')
   const note = $('#crate-note')
-  const backPage = $('#back-page')
-  const nextPage = $('#next-page')
-  const changes = new Map()
+  const backPage = $<HTMLButtonElement>('#back-page')
+  const nextPage = $<HTMLButtonElement>('#next-page')
+  const changes = new Map<string, RecordId | null>()
   const pageSize = 5
-  const key = ({ channel, seed }) => route[channel] + '/' + seed
-  let current,
-    viewing,
+  const key = ({ channel, seed }: RecordId) => route[channel] + '/' + seed
+  let current: SongInfo,
+    viewing: SongInfo,
     page = 0,
     temporary = false
 
@@ -68,29 +76,30 @@ export function recordCrate(player) {
       temporary = true
       return saved
     }
-    const records = new Map()
-    let entries
+    const records = new Map<string, RecordId>()
+    let entries: unknown
     try {
-      entries = JSON.parse(raw)
+      entries = JSON.parse(raw ?? '[]')
     } catch {
       // Bad data should not prevent the next save from repairing the crate.
       return records
     }
     if (!Array.isArray(entries)) return records
     for (const entry of entries) {
-      const channel = route.indexOf(entry?.station)
-      const seed = entry?.seed
-      if (channel < 0 || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) continue
+      if (!entry || typeof entry !== 'object') continue
+      const { station, seed }: { station?: unknown, seed?: unknown } = entry
+      const channel = routeId(station)
+      if (channel === undefined || typeof seed !== 'number' || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) continue
       records.set(key({ channel, seed }), { channel, seed })
     }
     return records
   }
-  let saved = new Map()
+  let saved = new Map<string, RecordId>()
   // Keep failed writes in this tab, including removals. Merge them with
   // other tabs' changes and retry the whole set on the next save or removal.
   function reload() {
     const records = read()
-    const additions = []
+    const additions: [string, RecordId][] = []
     for (const [id, record] of changes) {
       records.delete(id)
       if (record) additions.push([id, record])
@@ -106,19 +115,19 @@ export function recordCrate(player) {
   function buttons() {
     const playing = !player.live && player.active && key(viewing) === key(current)
     listen.classList.toggle('listening', playing)
-    listen.querySelector('span').textContent = playing ? 'Pause' : 'Play'
+    listen.querySelector('span')!.textContent = playing ? 'Pause' : 'Play'
     const kept = saved.has(key(viewing))
     save.setAttribute('aria-pressed', String(kept))
     save.title = kept ? 'Remove from saved records' : 'Save to this browser'
-    save.querySelector('span').textContent = kept ? 'Saved' : 'Save'
-    for (const item of shelf.children) {
+    save.querySelector('span')!.textContent = kept ? 'Saved' : 'Save'
+    for (const item of shelf.querySelectorAll('button')) {
       item.setAttribute('aria-current', String(item.dataset.record === key(viewing)))
     }
   }
 
   // Inspecting a jacket pins it. A song boundary should never switch the
   // target of a save or a download while the listener is looking at it.
-  function inspect(record) {
+  function inspect(record: SongInfo) {
     viewing = record
     const station = channels[record.channel]
     $('#print').innerHTML = sleeveArt(record)
@@ -139,7 +148,7 @@ export function recordCrate(player) {
   function list() {
     const count = saved.size
     const focus = document.activeElement
-    const focusedRecord = focus?.dataset.record
+    const focusedRecord = focus instanceof HTMLElement ? focus.dataset.record : undefined
     page = Math.max(0, Math.min(page, Math.ceil(count / pageSize) - 1))
     $('#record-count').textContent = '(' + count + ')'
     backPage.disabled = page === 0
@@ -167,9 +176,9 @@ export function recordCrate(player) {
     }
     buttons()
     if (!crate.open) return
-    if (focusedRecord || ((focus === backPage || focus === nextPage) && focus.disabled)) {
-      const match = [...shelf.children].find((item) => item.dataset.record === focusedRecord)
-      ;(match || shelf.firstElementChild || save).focus()
+    if (focusedRecord || ((focus === backPage && backPage.disabled) || (focus === nextPage && nextPage.disabled))) {
+      const match = [...shelf.querySelectorAll('button')].find((item) => item.dataset.record === focusedRecord)
+      ;(match || shelf.querySelector('button') || save).focus()
     }
   }
 
@@ -229,8 +238,8 @@ export function recordCrate(player) {
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) refresh()
   })
-  $('#export-record').onclick = async (event) => {
-    const button = event.currentTarget
+  const button = $<HTMLButtonElement>('#export-record')
+  button.onclick = async () => {
     const record = viewing
     showNote()
     button.disabled = true
@@ -243,7 +252,7 @@ export function recordCrate(player) {
     }
   }
 
-  return (record) => {
+  return (record: SongInfo) => {
     if (!current || key(current) !== key(record)) {
       current = record
       cover.dataset.record = key(record)
