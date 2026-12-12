@@ -9,6 +9,7 @@
     "test:playback": "npm run build && cd source && node pressure.cjs && node through.cjs 8"
   },
   "devDependencies": {
-    "playwright-core": "1.66.0"
+    "playwright-core": "1.66.0",
+    "pngjs": "7.0.0"
   }
 }

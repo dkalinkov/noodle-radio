@@ -2,6 +2,27 @@ const fs = require('fs'),
   read = (p) => fs.readFileSync(p, 'utf8')
 const { source, cues, load } = require('./load.cjs')
 const { channels } = load()
+const { PNG } = require('pngjs')
+
+// The original sprite was flattened against pink. Key the paper once, here,
+// so the moving parts can share a single transparent texture on every sky.
+function mascot(bytes) {
+  const image = PNG.sync.read(bytes)
+  const { data } = image
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2]
+    // Along the outline, pixels blend ink (18,14,9) with paper (253,169,197).
+    // Recover coverage from blue and remove the pink fringe from the ink.
+    const paper = Math.min(1, (b - 9) / 188)
+    if (paper < 0.07 || Math.abs(g - 14 - 155 * paper) > 24 || Math.abs(r - 18 - 235 * paper) > 29) continue
+    data[i] = 18
+    data[i + 1] = 14
+    data[i + 2] = 9
+    data[i + 3] = paper > 0.91 ? 0 : Math.round(255 * (1 - paper))
+  }
+  return PNG.sync.write(image)
+}
+
 let template = read('mockup/noodle-radio.html')
 const icon = template
   .match(/<svg[\s\S]*?<\/svg>/)[0]
@@ -91,11 +112,11 @@ let page =
   '\n' +
   read('player.js') +
   '</script>'
-const uri = (p) =>
-  'data:' +
-  (p.endsWith('png') ? 'image/png' : 'font/woff2') +
-  ';base64,' +
-  fs.readFileSync('mockup/' + p).toString('base64')
+const uri = (p) => {
+  const bytes = fs.readFileSync('mockup/' + p)
+  const asset = p === 'images/noodle.png' ? mascot(bytes) : bytes
+  return 'data:' + (p.endsWith('png') ? 'image/png' : 'font/woff2') + ';base64,' + asset.toString('base64')
+}
 page = page.replace(/url\(((?:fonts|images)\/[^)]+)\)/g, (_, p) => 'url(' + uri(p) + ')')
 const licenses = fs
   .readdirSync('mockup/fonts')
