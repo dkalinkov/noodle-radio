@@ -189,7 +189,7 @@ const url = URL.createObjectURL(new Blob([$('#synthesis').textContent], { type: 
 let ready,
   request,
   busy = false,
-  light = false
+  adaptive = false
 const low = $('#low')
 try {
   low.checked = localStorage.getItem('noodle-low') === 'yes'
@@ -197,7 +197,7 @@ try {
 if (params.has('power')) low.checked = params.get('power') === 'low'
 const small = navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2
 function status() {
-  const conserving = low.checked || small || light
+  const conserving = low.checked || small || adaptive
   ui.classList.toggle('low', conserving)
   $('#mode').textContent = low.checked
     ? 'Fewer layers and less motion'
@@ -237,7 +237,7 @@ function discardAudio() {
 function fail() {
   generation++
   failed = true
-  active = loaded = busy = light = false
+  active = loaded = busy = adaptive = false
   now = bar = request = joining = null
   job?.terminate()
   job = ready = null
@@ -291,8 +291,8 @@ function receive({ data }) {
     track = joining
     joining = null
   }
-  if (light !== data.light) {
-    light = data.light
+  if (adaptive !== data.conserve) {
+    adaptive = data.conserve
     status()
   }
   const buffer = ctx.createBuffer(2, left.length, SR)
@@ -469,7 +469,7 @@ function requestDraw() {
 function draw(time) {
   const clock = syncTrack()
   frame = null
-  const reduced = low.checked || small || light
+  const reduced = low.checked || small || adaptive
   const playing = active && loaded && ctx.state === 'running'
   const moving = playing && !still.matches
   // Use each scheduled bar, including rubato, rather than accumulating

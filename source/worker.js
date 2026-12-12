@@ -31,14 +31,15 @@ onmessage = ({ data }) => {
   // Two slow bars or one severe stall enable savings. Use a much slower
   // recovery so the player doesn't flutter between settings under load.
   const fraction = (elapsed * SR) / (1000 * block.left.length)
-  if (!data.low) {
-    expensive = fraction > 0.055 && !block.track ? expensive + 1 : 0
+  if (!data.low && !block.track) {
+    expensive = fraction > 0.055 ? expensive + 1 : 0
     healthy = fraction < 0.022 ? healthy + 1 : 0
     if (fraction > 0.16 || expensive >= 2) conserve = true
     else if (healthy >= 16) conserve = false
   }
   block.id = current
   block.light = quality.light
+  block.conserve = conserve
   block.ms = elapsed
   postMessage(block, [block.left.buffer, block.right.buffer])
 }

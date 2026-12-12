@@ -10,6 +10,8 @@ const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.htm
     p.setDefaultTimeout(9000)
     p.on('pageerror', (err) => errors.push(err.message))
     await p.addInitScript(() => {
+      Object.defineProperty(navigator, 'hardwareConcurrency', { value: 4 })
+      Object.defineProperty(navigator, 'deviceMemory', { value: 4 })
       window.test = { jobs: 0, backlog: 0, max: 0, sent: 0, banks: 0, peak: 0, lost: 0 }
       const Base = window.Worker
       window.Worker = class extends Base {
@@ -18,6 +20,7 @@ const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.htm
           test.jobs++
           this.addEventListener('message', ({ data }) => {
             test.backlog--
+            if (data.id === generation) test.light = data.light
             if (data.id === generation && loaded && ahead < ctx.currentTime + 0.03) test.lost++
             test.peak = Math.max(test.peak, Math.max(0, ahead - ctx.currentTime) + data.left.length / SR)
           })
@@ -52,8 +55,14 @@ const url = require('node:url').pathToFileURL(process.cwd() + '/Noodle-Radio.htm
     await p.check('#low')
     await p.click('dialog button')
     await p.tap('.again')
-    await p.waitForFunction(() => loaded && now && !busy && light)
+    await p.waitForFunction(() => loaded && now && !busy && test.light)
     assert.equal(await p.locator('.mascot.dancing').count(), 0)
+    assert(await p.evaluate(() => {
+      low.click()
+      return !ui.classList.contains('low') && $('#mode').textContent === 'Automatic · full sound'
+    }))
+    await p.waitForSelector('.mascot.dancing')
+    await p.evaluate(() => low.click())
     await p.tap('.control')
     await p.waitForFunction(() => ctx.state === 'suspended' && !busy)
     const sent = await p.evaluate(() => test.sent)

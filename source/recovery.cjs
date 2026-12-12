@@ -56,6 +56,10 @@ const lite = run({ ch: 4, seed, low: true }, 35, true)
 assert.deepEqual(lite.track, first.track)
 assert.notDeepEqual(first.left, lite.left)
 assert.equal(first.left.length, lite.left.length)
+const finale = api.broadcastHour(5, 500001)[5]
+const short = run({ ch: 5, seed: finale.seed, liveFrame: finale.end - 5000 }, 180, false)
+assert(short.left.length < SR)
+run({}, 15, false)
 console.log('Slow bars, recovery, forced savings, exact replay and deterministic scores passed')
 // Check that the isolated resonators track the fundamental, including the
 // fractional delay for a very low bass note.
@@ -98,6 +102,10 @@ for (let ch = 0; ch < 6; ch++) {
   const joined = listen(at)()
   const next = listen(slot.start)
   let playing = next()
+  const overlap = listen(slot.start + Math.round(0.3 * SR))()
+  assert.equal(overlap.bar.index, 0)
+  assert.deepEqual(overlap.left, playing.left)
+  assert.deepEqual(overlap.right, playing.right)
   const second = listen(slot.start + playing.left.length)()
   assert.equal(second.bar.index, 1)
   assert.equal(second.bar.offset, playing.left.length)
