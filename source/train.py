@@ -2,7 +2,6 @@
 
 import base64
 import json
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -12,16 +11,7 @@ from phrases import collect
 rng = np.random.default_rng(92173)
 dim = 40
 offsets = np.cumsum([0] + [20, 13] * 4)
-records = json.loads(
-    subprocess.check_output(
-        [
-            "node",
-            "-e",
-            """const text=require('fs').readFileSync('sides.js','utf8')
-console.log(JSON.stringify(new Function(text+';return records')()))""",
-        ]
-    )
-)
+records = json.loads(Path("records.json").read_text())
 lessons = []
 for line in Path("studies.txt").read_text().splitlines():
     if line.startswith("["):

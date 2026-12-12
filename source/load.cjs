@@ -14,6 +14,7 @@ const source = [
   'const weights=' + read('models.json') + ';',
   read('director.js'),
   read('ensemble.js'),
+  'const records=' + read('records.json') + ';',
   read('sides.js'),
   read('acoustic.js'),
   read('production.js'),
