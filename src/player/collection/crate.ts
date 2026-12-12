@@ -87,9 +87,16 @@ export function recordCrate(player: CratePlayer) {
     if (!Array.isArray(entries)) return records
     for (const entry of entries) {
       if (!entry || typeof entry !== 'object') continue
-      const { station, seed }: { station?: unknown, seed?: unknown } = entry
+      const { station, seed }: { station?: unknown; seed?: unknown } = entry
       const channel = routeId(station)
-      if (channel === undefined || typeof seed !== 'number' || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) continue
+      if (
+        channel === undefined ||
+        typeof seed !== 'number' ||
+        !Number.isInteger(seed) ||
+        seed < 0 ||
+        seed > 0xffffffff
+      )
+        continue
       records.set(key({ channel, seed }), { channel, seed })
     }
     return records
@@ -138,11 +145,12 @@ export function recordCrate(player: CratePlayer) {
   }
 
   function showNote() {
-    note.textContent = temporary || changes.size
-      ? 'Browser storage is unavailable. Changes last only in this tab.'
-      : saved.size
-        ? ''
-        : 'Save a record to keep its music and artwork in this browser.'
+    note.textContent =
+      temporary || changes.size
+        ? 'Browser storage is unavailable. Changes last only in this tab.'
+        : saved.size
+          ? ''
+          : 'Save a record to keep its music and artwork in this browser.'
   }
 
   function list() {
@@ -176,8 +184,14 @@ export function recordCrate(player: CratePlayer) {
     }
     buttons()
     if (!crate.open) return
-    if (focusedRecord || ((focus === backPage && backPage.disabled) || (focus === nextPage && nextPage.disabled))) {
-      const match = [...shelf.querySelectorAll('button')].find((item) => item.dataset.record === focusedRecord)
+    if (
+      focusedRecord ||
+      (focus === backPage && backPage.disabled) ||
+      (focus === nextPage && nextPage.disabled)
+    ) {
+      const match = [...shelf.querySelectorAll('button')].find(
+        (item) => item.dataset.record === focusedRecord,
+      )
       ;(match || shelf.querySelector('button') || save).focus()
     }
   }

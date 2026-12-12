@@ -42,7 +42,8 @@ export function sleeveArt({ channel, seed }: RecordId) {
   const { random, pick } = dice(seed ^ Math.imul(channel + 1, 0x9e3779b1))
   const variant = dice(seed ^ 0x1acb92a3).pick([0, 1, 2])
   const n = (a: number, b: number) => a + Math.floor(random() * (b - a + 1))
-  const repeat = (count: number, draw: (index: number) => string) => Array.from({ length: count }, (_, i) => draw(i)).join('')
+  const repeat = (count: number, draw: (index: number) => string) =>
+    Array.from({ length: count }, (_, i) => draw(i)).join('')
   const [ink, sky, mid, red, gold] = pick(editions[channel])
     .split(' ')
     .map((hex) => '#' + hex)
@@ -50,7 +51,8 @@ export function sleeveArt({ channel, seed }: RecordId) {
   const path = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`
   const line = (d: string, stroke: string, weight: number) =>
     `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${weight}"/>`
-  const dot = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`
+  const dot = (x: number, y: number, r: number, fill: string) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`
   const rect = (x: number, y: number, w: number, h: number, fill: string, r = 0) =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`
   const group = (transform: string, body: string) => `<g transform="${transform}">${body}</g>`
@@ -60,7 +62,8 @@ export function sleeveArt({ channel, seed }: RecordId) {
       `M${x} ${y - size}q0 ${size} ${size} ${size}q-${size} 0 -${size} ${size}q0 -${size} -${size} -${size}q${size} 0 ${size} -${size}`,
       color,
     )
-  const stars = (count: number, bottom: number) => repeat(count, () => star(n(0, 480), n(135, bottom), n(3, 10), paper))
+  const stars = (count: number, bottom: number) =>
+    repeat(count, () => star(n(0, 480), n(135, bottom), n(3, 10), paper))
 
   function skyline(base: number, color: string) {
     return repeat(16, (i) => {

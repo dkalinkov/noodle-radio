@@ -6,7 +6,8 @@ try {
   low.checked = localStorage.getItem('noodle-low') === 'yes'
 } catch {}
 if (params.has('power')) low.checked = params.get('power') === 'low'
-const small = navigator.hardwareConcurrency <= 2 || ('deviceMemory' in navigator && Number(navigator.deviceMemory) <= 2)
+const small =
+  navigator.hardwareConcurrency <= 2 || ('deviceMemory' in navigator && Number(navigator.deviceMemory) <= 2)
 export const lowPower = () => low.checked || small
 export function status(active: boolean, adaptive: boolean) {
   const conserving = lowPower() || adaptive

@@ -156,7 +156,9 @@ nav svg.swash {
   height: 880px;
 }
 .head::after {
-  clip-path: path('M310 57H810V23H1010V140L925 305Q1045 364 985 567L908 612Q849 762 742 814L719 853Q622 896 473 865L464 841Q408 821 350 770L326 746L309 750Q260 809 153 791L107 744V418L192 328L233 322L291 201Z');
+  clip-path: path(
+    'M310 57H810V23H1010V140L925 305Q1045 364 985 567L908 612Q849 762 742 814L719 853Q622 896 473 865L464 841Q408 821 350 770L326 746L309 750Q260 809 153 791L107 744V418L192 328L233 322L291 201Z'
+  );
 }
 .snap {
   --x: 850px;
@@ -176,7 +178,9 @@ nav svg.swash {
   transform-origin: 40px 64px;
 }
 .kick::after {
-  clip-path: path('M736 811Q801 812 848 879L865 819L960 810L1030 773H1195V1240H783L768 1049L735 1008L780 904L748 867L701 852Z');
+  clip-path: path(
+    'M736 811Q801 812 848 879L865 819L960 810L1030 773H1195V1240H783L768 1049L735 1008L780 904L748 867L701 852Z'
+  );
 }
 .cord {
   --x: 10px;
@@ -263,13 +267,7 @@ text.title-line {
   width: 77px;
   height: 77px;
   border: 2px solid currentColor;
-  background: repeating-radial-gradient(
-    circle,
-    #241c18 0px,
-    #241c18 1.5px,
-    #3b3330 1.8px,
-    #19140f 2.8px
-  );
+  background: repeating-radial-gradient(circle, #241c18 0px, #241c18 1.5px, #3b3330 1.8px, #19140f 2.8px);
 }
 .vinyl:after {
   content: '';

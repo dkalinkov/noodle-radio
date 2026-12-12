@@ -6,7 +6,9 @@ const station = routeId(params.get('station'))
 const initial = params.get('seed')
 export const selected = station ?? 3
 export const seed =
-  station !== undefined && initial && /^\d{1,10}$/.test(initial) && Number(initial) < 4294967296 ? Number(initial) : null
+  station !== undefined && initial && /^\d{1,10}$/.test(initial) && Number(initial) < 4294967296
+    ? Number(initial)
+    : null
 export const live = seed === null && params.get('live') === '1'
 
 // Keep listening links current, including worker-selected skips. Leave a

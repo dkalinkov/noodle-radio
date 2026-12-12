@@ -88,7 +88,9 @@ nav button[aria-pressed='true']:after {
   justify-content: center;
   white-space: nowrap;
   color: var(--ink);
-  font: 800 17px/1 Bric, sans-serif;
+  font:
+    800 17px/1 Bric,
+    sans-serif;
   letter-spacing: -0.02em;
   gap: 7px;
   border: 2px solid;
@@ -569,7 +571,8 @@ header button:focus-visible,
 }
 html[data-light='night'] .type,
 html[data-light='dusk'] .type {
-  filter: drop-shadow(0 0 2px rgb(255 203 214 / var(--neon))) drop-shadow(0 0 13px rgb(255 36 133 / var(--neon)));
+  filter: drop-shadow(0 0 2px rgb(255 203 214 / var(--neon)))
+    drop-shadow(0 0 13px rgb(255 36 133 / var(--neon)));
 }
 .type use:last-of-type {
   fill: color-mix(in srgb, var(--paper), #fff3ef var(--lit));

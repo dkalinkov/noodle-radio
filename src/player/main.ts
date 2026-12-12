@@ -22,7 +22,8 @@ $('#info').onclick = () => {
 const level = $<HTMLInputElement>('#level')
 let lastSecond = -1
 let previewTimer: number | undefined
-const timeline = $('.timeline'), progress = $('.timeline i')
+const timeline = $('.timeline'),
+  progress = $('.timeline i')
 const stamp = (t: number) => Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStart(2, '0')
 export const player = new Transport(selected, seed, live, {
   change: show,
@@ -39,12 +40,16 @@ export const player = new Transport(selected, seed, live, {
       lastSecond = Math.floor(elapsed)
     }
     progress.style.transform = 'scaleX(' + elapsed / duration + ')'
-  }
+  },
 })
 export const display = animation(player)
 const updateRecord = recordCrate({
-  get live() { return player.live },
-  get active() { return player.active },
+  get live() {
+    return player.live
+  },
+  get active() {
+    return player.active
+  },
   toggle: () => player.toggle(),
   listen: (song) => player.play(song.channel, 'record', song.seed),
 })
@@ -88,16 +93,18 @@ function show() {
   if (failed) $('.track p').textContent = 'Tap Play to retry'
   broadcast.setAttribute('aria-pressed', String(live && active))
   broadcast.querySelector('span')!.textContent = live && active ? 'Live' : 'Go live'
-  broadcast.title = live && active
-    ? 'Leave live and play this song from the start'
-    : 'Join the live broadcast on this station'
+  broadcast.title =
+    live && active
+      ? 'Leave live and play this song from the start'
+      : 'Join the live broadcast on this station'
   $<HTMLButtonElement>('.again').title = live ? 'Replay in personal mode' : 'Replay song'
   $<HTMLButtonElement>('.list').title = live ? 'Next song in personal mode' : 'Next song'
   toggle.title = active ? 'Pause' : live ? 'Join live now' : 'Play'
 }
 
 low.addEventListener('change', show)
-let muted = false, oldLevel = 72
+let muted = false,
+  oldLevel = 72
 function volume() {
   muted = level.valueAsNumber === 0
   $('#mute').setAttribute('aria-label', muted ? 'Unmute' : 'Mute')
@@ -120,7 +127,11 @@ for (const el of controls) {
 $('.list').onclick = () => player.play(player.selected, 'skip')
 $('.again').onclick = () => player.play(player.selected, 'replay')
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && document.activeElement === document.body && !document.querySelector('dialog[open]')) {
+  if (
+    e.code === 'Space' &&
+    document.activeElement === document.body &&
+    !document.querySelector('dialog[open]')
+  ) {
     e.preventDefault()
     if (!e.repeat) toggle.click()
   }
