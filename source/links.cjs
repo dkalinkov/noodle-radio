@@ -28,9 +28,26 @@ async function checkTransport(p) {
   assert.equal(link.get('seed'), String(seed))
   await p.evaluate(() => ctx.close())
   await p.waitForFunction(() => !active && !job)
+  await p.setViewportSize({ width: 360, height: 640 })
+  await p.waitForSelector('.phone .track')
+  assert(await p.evaluate(() => {
+    const message = $('.track p')
+    return message.textContent.includes('retry') && message.scrollWidth <= message.clientWidth
+  }))
   await p.click('.control')
   await p.waitForFunction(() => ctx?.state === 'running' && now && loaded)
   assert.equal(await p.evaluate(() => now.seed), seed)
+  await p.click('.live')
+  await p.waitForFunction(() => live && now)
+  assert.equal(new URL(p.url()).searchParams.get('live'), '1')
+  assert(!new URL(p.url()).searchParams.has('seed'))
+  await p.click('nav button[data-id="4"]')
+  await p.waitForFunction(() => live && now?.channel === 4)
+  assert.equal(new URL(p.url()).searchParams.get('station'), 'vaporwave')
+  await p.click('.again')
+  await p.waitForFunction(() => !live && now)
+  assert(!new URL(p.url()).searchParams.has('live'))
+  assert.equal(new URL(p.url()).searchParams.get('seed'), String(await p.evaluate(() => now.seed)))
   console.log('Current listening links, paused station change and retry after audio shutdown')
 }
 

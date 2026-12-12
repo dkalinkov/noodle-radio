@@ -207,17 +207,19 @@ input[type='range'] {
   transform: scale(0.72);
 }
 .phone .track {
-  width: auto;
+  width: 142px;
+  min-width: 0;
   margin: 0;
 }
 .phone .track h2 {
   font-size: 19px;
 }
 .phone .track p {
-  font-size: 14px;
+  font-size: 13px;
 }
 .phone .again {
   position: absolute;
+  margin: 0;
   right: 10px;
   top: 27px;
 }
@@ -290,20 +292,9 @@ input[type='range'] {
   cursor: default;
   transform: none;
 }
-.phone .track {
-  width: 142px;
-  min-width: 0;
-}
 .phone .timeline {
   font-size: 12px;
   gap: 6px;
-}
-.phone .track p {
-  font-size: 13px;
-}
-.phone .again {
-  margin: 0;
-  right: 10px;
 }
 .phone nav button {
   min-width: 48px;
