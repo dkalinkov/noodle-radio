@@ -18,6 +18,12 @@ The local demo runs as the user service `noodle-radio-demo.service` on port 8787
 
 ## Listening guide
 
+Press **Play** for a personal session or **Go live** to hear what’s playing on the station right now. Try [live Lo-fi](http://localhost:8787/?station=lofi&live=1) in two tabs and press Play a minute apart. Both tabs should be playing the same phrase. To listen with a friend on Wi-Fi, open the LAN address printed by the launcher and copy the link while live.
+
+Switching stations keeps you live. Pause stops the sound on your device. Play rejoins the current broadcast. Tap the yellow **Live** button or **Replay** to start the song from the beginning in personal mode. **Next** and playing a record from the crate also switch to personal mode. Tap **Go live** to catch up again.
+
+The broadcast works offline with the same build and reasonably accurate device clocks. Every browser plays the score locally. Clock differences, audio hardware and Bluetooth latency can put listeners slightly apart.
+
 The sky follows Tokyo time. Tap the clock to try **Pastel morning**, **Pink afternoon**, **Golden hour** or **Neon night** while a song plays. Choose **Follow Tokyo time** to return to the daily cycle. The clock always shows the actual time in Tokyo.
 
 - Start the morning with [Rain Notes](http://localhost:8787/?station=lofi&seed=23&light=morning) on Lo-fi. The bowl pairs a relaxed nod with a heel lift at 75 BPM.
@@ -52,14 +58,14 @@ The spectrum responds to the audio, and the star and sticker move to the beat. *
 
 **Collectible album covers.** Each song has a sleeve and a catalogue number. The station and seed determine the illustration, palette and lettering. A replay or a listening link brings back the same artwork. The [Record crate](#listening-guide) keeps favorite songs and covers on this device and works offline.
 
+**Shared live broadcast and personal listening.** Each of the six stations has its own UTC schedule shared by all its listeners. [Go live](#listening-guide) joins mid-song and catches up after sleep. Personal sessions still work independently, and seeded links open a specific composition.
+
 ### Next priority
 
-**Shared live broadcast.** Let people tuning into the same station around the world hear the same song at roughly the same point. Have each browser calculate the current track and playback position from a common schedule and UTC time. Test joining midway through a song and resuming after sleep. Device clock differences can affect synchronization.
+**Play with the band.** Let listeners change instruments, edit rhythms and bring parts in or out while the music plays. Apply changes on the next bar so the band stays together.
 
 ### More ways to listen
 
-- **Live and personal modes.** Join the shared broadcast or start a private, endless session. Let listeners skip, replay and experiment in personal mode, then return to the live point with one tap.
-- **Play with the band.** Let listeners change instruments, edit rhythms and bring parts in or out while the music plays. Apply changes on the next bar so the band stays together.
 - **Ambient soundscapes.** Give Tokyo rain, ramen shop chatter, passing trains and vinyl crackle their own optional volume controls.
 - **A world for each station.** Give each station its own illustration, colors, mascot outfit and atmosphere. Extend the music-reactive animation into the scene with details like steam rising on a snare hit or a sign pulsing with the bass.
 
@@ -72,6 +78,6 @@ Keep the site deployable as static files. Generate the music locally, preserve o
 
 ## Verification
 
-Run `npm test` for scores, transport, listening links, dancing, a full day of Tokyo lighting and the Record crate. The tests include offline cover downloads, saved playback after a reload and blocked storage. Run `npm run test:playback` for rapid switching, touch controls and automatic changes of song, tempo and cover. These tests use Chromium at `/usr/bin/chromium`.
+Run `npm test` for scores, transport, listening links, dancing, a full day of Tokyo lighting and the Record crate. The tests include offline cover downloads, saved playback after a reload and blocked storage. Run `npm run test:playback` for two listeners in different time zones, clock changes, simulated sleep, the UTC hour boundary, rapid switching, touch controls and automatic changes of song, tempo and cover. These tests use Chromium at `/usr/bin/chromium`.
 
 The generated HTML and older builds under `previous/` stay local. The current build and tests need no archived files. For comparisons in another checkout, supply the earlier HTML to `source/audition.cjs` or use `node measure.cjs 24 skip` from `source/` to profile just the current player.

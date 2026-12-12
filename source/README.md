@@ -32,6 +32,16 @@ Tap the clock to preview the lighting or open the player with `?light=morning`, 
 
 [crate.js](crate.js) stores station names and unsigned 32-bit seeds in a versioned list under `noodle-records-v1`. The version identifies the song and cover generators. Preserve the old mappings or provide a migration if those generators change. Each page of the crate draws at most five saved thumbnails. PNG downloads embed the bundled fonts and rasterize the selected jacket only on request.
 
+## Live radio
+
+The player defaults to personal playback. Press **Go live** or open `?station=lofi&live=1` and press Play. A valid station and seed take precedence over the live flag. The HTTP demo updates its address once the new song reaches the speakers. Opening the standalone file directly also supports live playback.
+
+[broadcast.js](broadcast.js) runs in both the page and the worker. A UTC hour and station seed a search for 15 contrasting songs whose estimated durations add up to within 0.1% of an hour. The search keeps the closest complete set if it reaches its limit. The duration estimate uses the same eight-bar counts and overlaps as the composer, with an allowance for rubato. Integer frame boundaries partition the hour exactly. A new listener can find the current song without rendering the preceding ones.
+
+[radio.js](radio.js) distributes the small timing adjustment across a live song’s bars before synthesis. The original pitch, arrangement and relative bar lengths are preserved. A private replay uses the score’s original duration. During a join, the worker advances the band’s random choices and sample history through the earlier bars, renders one preceding bar to restore room and sustain, then returns the requested bar. Arrivals during an overlap also get the preceding song’s tail. Small differences in effects tails can remain shortly after joining.
+
+[player.js](player.js) measures the elapsed wall time again when the audio is ready and starts the buffer at the corresponding offset. Playback, progress, the sleeve and the dance use the same Web Audio timeline. A difference of more than 350 ms from UTC triggers a fresh join. The existing draw, visibility and audio callbacks check for drift, including after device sleep. Pause in live mode discards the queue. Personal pause preserves it. This design assumes a common build and synchronized device clocks and requires no server, accounts or network time requests.
+
 ## Editing the music
 
 Use Node from this directory. The mockup directory contains the art, fonts, licenses and template. Install build and test dependencies with `npm ci` at the project root. The instrument banks are already built. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the Tokyo clock for the musicians, sources and licenses.
@@ -57,6 +67,7 @@ node check.cjs
 node links.cjs
 node lighting.cjs
 node crate.cjs
+node live.cjs
 node pressure.cjs
 node through.cjs 8
 ```
@@ -65,7 +76,7 @@ The listening-link test checks a bar of movement on each of the three example so
 
 Select the station at the top. The forward button skips to a fresh song on that station. The circular arrow plays the current composition again from its original seed.
 
-Open the app with ?station=lofi&seed=23 to play Rain Notes. Other station names in URLs are vaporwave, techno, sunset, market and train. Omitting the seed starts a fresh song.
+Open the app with ?station=lofi&seed=23 to play Rain Notes. Other station names in URLs are vaporwave, techno, sunset, market and train. Omitting the seed starts a fresh song unless the link requests live playback.
 
 ## Listening comparison
 
@@ -129,7 +140,8 @@ node pack.cjs
 - `node speed.cjs` generates about two minutes per station offline in Chromium and measures elapsed time per second of audio. Add `Noodle-Radio.html 115 low` for the low-power path.
 - `node measure.cjs 24` profiles real-time playback of Crystal Suite on Linux, first using the archived player and then both new modes. Each trial starts an isolated Chromium instance with GPU acceleration disabled. The script samples renderer proportional set size and sums CPU time across the browser’s processes. A reading of 100% is one logical core. Pass `skip` as the second argument to omit the archive.
 - `node pressure.cjs` checks touch input, the saved power preference, pause during startup, dozens of station changes, bounded scheduling and continuity under Chromium CPU throttling.
-- `node recovery.cjs` requires the three .bin files from the sampler instructions. It tests the worker using simulated render times, checks pitch for isolated physical models, and checks deterministic replay after recovery.
+- `node live.cjs` checks two days of schedules for all six stations and compares real Web Audio joins in two offline Chromium contexts. It covers staggered starts, Low power, mobile touch input, station switches, personal playback, simulated sleep and a handoff at UTC New Year.
+- `node recovery.cjs` requires the three .bin files from the sampler instructions. It tests the worker using simulated render times, checks pitch for isolated physical models, and checks deterministic replay after recovery. It also compares a live join three quarters of the way through each of six songs with uninterrupted rendering.
 
 ## Local test results
 
