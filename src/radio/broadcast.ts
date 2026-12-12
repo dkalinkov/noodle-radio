@@ -1,7 +1,8 @@
 import type { BroadcastSlot, SongInfo, StationId } from '../shared/music.js'
-type Planned = SongInfo & { frames: number }
 import { SR } from '../shared/stations.js'
 import { dice, songInfo, songGroups, overlapFrames } from '../shared/song.js'
+
+type Planned = SongInfo & { frames: number }
 
 // Both the sleeve preview and the worker can locate a show without composing
 // the earlier songs. All timestamps here are integer frames since the Unix epoch.

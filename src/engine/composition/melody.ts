@@ -33,7 +33,7 @@ export function themes(meta: Identity, originals: Theme[][]) {
       }
       if (i % 2 && copy.length > 2 && random() < 0.58) copy.splice(copy.length - 2, 1)
       if (!vapor && i === 2 && random() < 0.6) {
-        const a = copy.findIndex(([t, p, len]) => len >= 3)
+        const a = copy.findIndex(([, , len]) => len >= 3)
         if (a >= 0) {
           const [t, p, d] = copy[a]
           copy[a][2] = d - 1

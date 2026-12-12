@@ -88,7 +88,7 @@ export function makeSide(meta: Identity): ProducedScore {
         (name === 'groove' && i < 4) ||
         name === 'break' ||
         (name === 'outro' && i >= 4)
-      const quote = track.phrase.filter(([s, n, len], k) => {
+      const quote = track.phrase.filter(([s, , len], k) => {
         if (final) return false
         if (sparse) return (i === 0 || i === 4) && k < 2
         if (response && i === 7) return k === 0 || s < 7

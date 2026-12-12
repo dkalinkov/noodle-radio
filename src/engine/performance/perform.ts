@@ -141,8 +141,7 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
       vibrato = (r(4.7, 5.55) * Math.PI * 2) / SR
     if (silent) return
     let src = offset + align,
-      low = 0,
-      step = speed
+      low = 0
     for (let i = 0; i < stop && src < end; i++) {
       const ii = src | 0
       low += filt * (samples[ii] + (src - ii) * (samples[ii + 1] - samples[ii]) - low)
@@ -151,6 +150,7 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
         const k = 1 - (i - tail) * fall
         env *= k * k * (3 - 2 * k)
       }
+      let step = speed
       if (horn) {
         const t = i / SR
         const amount = Math.max(0, Math.min(1, (t - 0.23) * 3.2))
@@ -161,7 +161,6 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
             (name === 'reed' ? 0.00052 : 0.0039) * amount * Math.sin(i * vibrato) -
             bend * 0.055 * Math.max(0, 1 - t * 10) ** 2)
       } else if (bend && i < SR * 0.055) step = speed * (1 - 0.056 * bend * (1 - i / (SR * 0.055)) ** 2)
-      else step = speed
       const v = low * env
       left[start + i] += L * v
       right[start + i] += R * v

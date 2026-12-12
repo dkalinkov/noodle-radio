@@ -1,11 +1,12 @@
 import type { AudioBlock, BankName, RenderedBar, WorkerRequest } from '../shared/messages.js'
+import { SR } from '../shared/stations.js'
+import { station } from '../radio/playlist.js'
+import { identity, successor } from '../engine/composition/composer.js'
+
 type CompactBank = Record<BankName, Int16Array>
 function complete(bank: Partial<CompactBank>): bank is CompactBank {
   return !!(bank.keys && bank.touch && bank.notes)
 }
-import { SR } from '../shared/stations.js'
-import { station } from '../radio/playlist.js'
-import { identity, successor } from '../engine/composition/composer.js'
 
 export function createRenderer(send: (block: RenderedBar) => void, time = () => performance.now()) {
   // Retain exactly one compact bank across station changes. The UI transfers

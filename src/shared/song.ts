@@ -1,6 +1,7 @@
 import type { SongInfo, StationId } from './music.js'
-export type PickOne = <T>(choices: readonly T[]) => T
 import { channels, SR } from './stations.js'
+
+export type PickOne = <T>(choices: readonly T[]) => T
 
 // A seed fixes the score, instrumental gestures and track ID, so a replay is exact.
 export function dice(seed: number) {
