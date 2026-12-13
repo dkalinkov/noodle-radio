@@ -89,6 +89,41 @@ async function checkDay(browser) {
   await page.close()
 }
 
+async function checkLocal(browser) {
+  const page = await browser.newPage({ timezoneId: 'America/New_York' })
+  await page.context().setOffline(true)
+  await page.clock.install({ time: new Date('2026-03-08T06:59:30Z') })
+  await page.clock.pauseAt(new Date('2026-03-08T06:59:59Z'))
+  await page.goto(url)
+  assert.equal(await page.textContent('.clock time'), 'Tokyo, 3:59 PM')
+  await page.focus('#lighting')
+  await page.keyboard.press('ArrowDown')
+  assert.equal(await page.inputValue('#lighting'), 'local')
+  assert.equal(await page.textContent('.clock time'), 'Local, 1:59 AM')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'night')
+  // Spring forward, then let the local morning arrive while playback is idle.
+  await page.clock.runFor(1000)
+  assert.equal(await page.getAttribute('.clock time', 'datetime'), '03:00')
+  assert.match(await page.getAttribute('#lighting', 'aria-label'), /Local, 3:00 AM/)
+  await page.clock.fastForward('04:30:00')
+  assert.equal(await page.textContent('.clock time'), 'Local, 7:30 AM')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'morning')
+
+  // A preview keeps the current clock. A new visit starts in Tokyo.
+  await page.selectOption('#lighting', 'night')
+  assert.equal(await page.textContent('.clock time'), 'Local, 7:30 AM')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'night')
+  await page.selectOption('#lighting', 'local')
+  await page.reload()
+  assert.equal(await page.inputValue('#lighting'), 'auto')
+  assert.equal(await page.textContent('.clock time'), 'Tokyo, 8:30 PM')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'night')
+  await page.goto(url + '?light=morning')
+  assert.equal(await page.textContent('.clock time'), 'Tokyo, 8:30 PM')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'morning')
+  await page.close()
+}
+
 async function checkPreviews(browser) {
   const page = await browser.newPage({
     timezoneId: 'Pacific/Auckland',
@@ -97,16 +132,30 @@ async function checkPreviews(browser) {
     hasTouch: true,
   })
   await page.context().setOffline(true)
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage blocked', 'SecurityError')
+      },
+    })
+  })
   await page.clock.setFixedTime(new Date('2026-12-01T03:59:00Z'))
   await page.goto(url + '?station=lofi&seed=23&light=night&power=low')
   assert.equal(await page.inputValue('#lighting'), 'night')
   await page.tap('.control')
   await page.waitForFunction(() => loaded && now)
   const start = await page.evaluate(() => ({ time: ctx.currentTime, generation }))
-  for (const scene of ['night', 'morning', 'sunset', 'day', 'auto']) {
+  for (const [scene, sky, clock] of [
+    ['night', 'night', 'Tokyo, 12:59 PM'],
+    ['local', 'sunset', 'Local, 4:59 PM'],
+    ['morning', 'morning', 'Local, 4:59 PM'],
+    ['sunset', 'sunset', 'Local, 4:59 PM'],
+    ['day', 'day', 'Local, 4:59 PM'],
+    ['auto', 'day', 'Tokyo, 12:59 PM'],
+  ]) {
     await page.selectOption('#lighting', scene)
-    assert.equal(await page.getAttribute('html', 'data-light'), scene === 'auto' ? 'day' : scene)
-    assert.equal(await page.textContent('.clock time'), 'Tokyo, 12:59 PM')
+    assert.equal(await page.getAttribute('html', 'data-light'), sky)
+    assert.equal(await page.textContent('.clock time'), clock)
     assert.equal(await page.textContent('h2'), 'Rain Notes')
     assert(
       await page.evaluate(() => {
@@ -129,13 +178,14 @@ async function checkPreviews(browser) {
   await page.tap('dialog button')
   await page.tap('.control')
   await page.close()
-  console.log('Mobile previews, local time independence and uninterrupted offline playback')
+  console.log('Mobile previews, clock changes and uninterrupted playback with storage blocked')
 }
 
-test('Tokyo lighting across a full day and mobile previews', async () => {
+test('Tokyo and local lighting across a full day, daylight saving and mobile previews', async () => {
   const browser = await launch()
   try {
     await checkDay(browser)
+    await checkLocal(browser)
     await checkPreviews(browser)
   } finally {
     await browser.close()

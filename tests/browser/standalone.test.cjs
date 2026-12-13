@@ -9,12 +9,13 @@ test('The shop renders and accepts Play before the sample banks arrive', async (
   assert(split > 0)
   const browser = await launch()
   t.after(() => browser.close())
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kathmandu' })
+  await page.clock.setFixedTime(new Date('2026-03-07T01:45:00Z'))
   await page.context().setOffline(true)
   await page.route('http://noodle.test/**', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
   )
-  await page.goto('http://noodle.test/?station=lofi&seed=23&light=night')
+  await page.goto('http://noodle.test/?station=lofi&seed=23&light=local')
   // Keep the HTML parser open between the two chunks of the real release.
   await page.evaluate(
     (first) => {
@@ -26,8 +27,8 @@ test('The shop renders and accepts Play before the sample banks arrive', async (
   assert.equal(await page.evaluate(() => document.readyState), 'loading')
   assert.equal(await page.locator('#takes').count(), 0)
   assert.equal(await page.locator('.phone nav button').count(), 6)
-  assert.match(await page.textContent('.clock time'), /^Tokyo, /)
-  assert.equal(await page.getAttribute('html', 'data-light'), 'night')
+  assert.equal(await page.textContent('.clock time'), 'Local, 7:30 AM')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'morning')
   assert(await page.getAttribute('#burst', 'd'))
   await page.click('.control', { timeout: 3000 })
   assert.equal(await page.textContent('.track p'), 'Tuning in…')

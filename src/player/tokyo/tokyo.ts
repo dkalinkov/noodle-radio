@@ -1,5 +1,5 @@
 import { $ } from '../../shared/dom.js'
-// The shop follows Tokyo wall time, even while the audio clock is paused.
+// The shop follows wall time, even while the audio clock is paused.
 
 const root = document.documentElement
 const picker = $<HTMLSelectElement>('#lighting')
@@ -18,7 +18,7 @@ const palettes = {
   dusk: ['79599d', 'ec86bc', 'ffa57f', 'bf5993', '72356e'],
   night: ['241640', '834485', 'fc6d9e', '713466', '331840'],
 }
-// Tokyo minutes since midnight. Dawn follows the twilight colors in reverse.
+// Minutes since midnight. Dawn follows the twilight colors in reverse.
 type Sky = keyof typeof palettes
 const stops: [number, Sky][] = [
   [0, 'night'],
@@ -63,21 +63,30 @@ function paintSky(minutes: number) {
 
 const previews: Partial<Record<string, number>> = { morning: 450, day: 720, sunset: 1020, night: 0 }
 const requested = new URLSearchParams(location.search).get('light')
-if (requested && Object.hasOwn(previews, requested)) picker.value = requested
+// Start each visit in Tokyo unless the link explicitly asks for local time.
+let local = requested === 'local'
+picker.value = requested && Object.hasOwn(previews, requested) ? requested : local ? 'local' : 'auto'
+
 let timer: number | undefined
 function update() {
   clearTimeout(timer)
   if (document.hidden) return
   const now = new Date()
-  const time = tokyo.format(now)
+  // Read the device zone afresh each minute, including after travel or sleep.
+  const time = local ? now.toTimeString().slice(0, 5) : tokyo.format(now)
   const [hour, minute] = time.split(':').map(Number)
   clock.dateTime = time
-  clock.textContent = 'Tokyo, ' + (hour % 12 || 12) + time.slice(2) + (hour < 12 ? ' AM' : ' PM')
-  picker.setAttribute('aria-label', clock.textContent + ' · Shop lighting')
+  clock.textContent =
+    (local ? 'Local, ' : 'Tokyo, ') + (hour % 12 || 12) + time.slice(2) + (hour < 12 ? ' AM' : ' PM')
+  picker.setAttribute('aria-label', clock.textContent + ' · Shop clock and lighting')
   paintSky(previews[picker.value] ?? hour * 60 + minute)
   timer = setTimeout(update, 60000 - (now.getTime() % 60000))
 }
-picker.addEventListener('change', update)
+picker.addEventListener('change', () => {
+  // Fixed lighting previews leave the selected clock running.
+  if (picker.value === 'local' || picker.value === 'auto') local = picker.value === 'local'
+  update()
+})
 document.addEventListener('visibilitychange', update)
 window.addEventListener('pageshow', update)
 update()

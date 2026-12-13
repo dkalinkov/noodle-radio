@@ -108,13 +108,13 @@ To try it, open [live Lo-fi](https://dkalinkov.github.io/noodle-radio/?station=l
 
 ## 7. What moves the shop
 
-![The audible beat drives the dancing bowl, the station and seed identify the record, and Tokyo time sets the sky independently.](diagrams/shop.svg)
+![The audible beat drives the dancing bowl, the station and seed identify the record, and Tokyo or local time sets the sky independently.](diagrams/shop.svg)
 
 **The beat drives the dance.** The [animation loop](../src/player/mascot/animation.ts) takes the fraction of the current bar that has reached the speakers, multiplies it by four and adds the beats in preceding bars. That follows small changes in tempo and mid-bar joins. The [choreography](../src/player/mascot/dance.ts) turns that beat into a Lo-fi nod, Vaporwave sway or Techno Funk bounce. The spectrum reads the audio analyser. Reduced motion keeps the visuals still. Low power rests the mascot and slows updates. Hiding the tab stops drawing.
 
 **The seed identifies the sleeve.** The [illustrator](../src/player/collection/sleeves.ts) picks a palette, draws an SVG and prints a catalogue number from the station ID and seed. The [crate](../src/player/collection/crate.ts) stores entries like `{"station":"lofi","seed":23}` under `noodle-records-v1` in browser storage. If a write fails, the tab keeps pending edits and retries on the next change. Opening the crate pins the record you are inspecting, even if the radio moves on. Downloading renders that SVG with the bundled fonts to a 1440 × 1440 PNG.
 
-**Tokyo time sets the sky.** The [lighting code](../src/player/tokyo/tokyo.ts) reads `Asia/Tokyo` each minute and blends the sky and skyline between color stops. It catches up when the tab becomes visible. A lighting preview changes the palette while the clock keeps showing Tokyo time.
+**The shop clock sets the sky.** The [lighting code](../src/player/tokyo/tokyo.ts) reads Tokyo time or your device’s local time each minute and blends the sky and skyline between color stops. It catches up when the tab becomes visible. Two listeners can watch different skies while hearing the same live song.
 
 ## Check the examples
 

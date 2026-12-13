@@ -6,7 +6,7 @@ The playable demo lives in `dist/` and at the project root. A refresh loads the 
 
 ## Sound and power
 
-Open the info button next to the Tokyo clock and select **Low power** to reduce instrument layers, chorus modulation and movement. The setting is saved in this browser when local storage is available. Use `?power=low` or `?power=auto` for a single visit. A change to the sound takes effect as the next bars are generated. Existing audio can play for up to about ten seconds first.
+Open the info button next to the clock and select **Low power** to reduce instrument layers, chorus modulation and movement. The setting is saved in this browser when local storage is available. Use `?power=low` or `?power=auto` for a single visit. A change to the sound takes effect as the next bars are generated. Existing audio can play for up to about ten seconds first.
 
 The default mode watches the time taken to make each bar. It skips the first block of each song because that block also includes composition and any warm-up for a live join. Two measured bars in a row above 5.5% of their playing time or one above 16% enable the lighter mix. Automatic recovery requires 16 consecutive measured bars below 2.2%. Devices reporting two or fewer logical processors or at most 2 GiB of RAM start and remain in the lighter mode. These thresholds guide the renderer. They do not cap CPU or measure battery use.
 
@@ -28,11 +28,13 @@ The worker sends each bar's index, section and original frame count with the aud
 
 Reduced motion keeps the mascot, decorations and spectrum still. Hiding the tab stops the draw loop. Audio scheduling continues and the next visible frame picks up the current beat.
 
-## Tokyo lighting
+## Tokyo and local time
 
-[tokyo.ts](../src/player/tokyo/tokyo.ts) reads the clock in `Asia/Tokyo` and blends the sky and skyline colors between fixed times of day. The clock and lighting update at the next minute boundary. The timer stops in a hidden tab and reads the current time again when the page becomes visible. There is no network lookup or extra animation loop.
+[tokyo.ts](../src/player/tokyo/tokyo.ts) uses `Asia/Tokyo` by default. Choose **Follow local time** to use the device’s time zone, including daylight saving changes. The same color stops blend the sky and skyline in either mode. A single timer updates the clock and lighting at each minute boundary. It stops in hidden tabs and refreshes when the page becomes visible. No location permission or network connection is needed.
 
-Tap the clock to preview the lighting or open the player with `?light=morning`, `?light=day`, `?light=sunset` or `?light=night`. With a seeded song, append `&light=night` to the link. The preview leaves the clock and music alone. Choose **Follow Tokyo time** to resume the cycle.
+The clock choice lasts until you reload or reopen the player. Every visit starts on Tokyo time unless the link explicitly requests local time with `?light=local`. With a seeded song, append `&light=local` to the link.
+
+The four previews (`?light=morning`, `?light=day`, `?light=sunset` and `?light=night`) hold the sky at a fixed palette while the chosen clock keeps running. Choose either clock mode to resume the daily cycle. Live playback always follows UTC.
 
 The [clock](../src/player/tokyo/clock.html) and [skyline](../src/player/tokyo/tokyo.html) are separate template fragments. [pack.cjs](../tools/build/pack.cjs) uses pngjs at build time to remove the flat pink background behind the mascot. The original drawing stays intact, and the player still needs just one embedded sprite.
 
@@ -56,7 +58,7 @@ The player defaults to personal playback. Press **Go live** or open `?station=lo
 
 Install the build and test dependencies with `npm ci` at the project root. Edit the player in `src/player/` and the engine in `src/engine/`. Imports in TypeScript use `.js` suffixes. TypeScript and esbuild resolve them to the corresponding `.ts` sources. See [music.ts](../src/shared/music.ts) for the score and transport types and [messages.ts](../src/shared/messages.ts) for messages between the page and the audio worker.
 
-The repository includes both the trained data in `assets/models/` and the prepared instruments in `assets/samples/`. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the Tokyo clock for the musicians, sources and licenses.
+The repository includes both the trained data in `assets/models/` and the prepared instruments in `assets/samples/`. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the clock for the musicians, sources and licenses.
 
 - [stations.ts](../src/shared/stations.ts) defines the station names and tempo ranges.
 - [composer.ts](../src/engine/composition/composer.ts) builds one score per seed using Tonal. See [the library comparison](libraries.md).

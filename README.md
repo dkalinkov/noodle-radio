@@ -85,7 +85,7 @@ Press **Go live** to join at any time. Tap the yellow **Live** button to keep th
 ### Around the shop
 
 - **Record crate.** Tap the cover to save a song, replay a favorite or download a 1440 × 1440 PNG. Your collection lives in this browser at the address you used. If storage is blocked or full, unsaved changes last only in this tab.
-- **Tokyo clock.** The sky follows the time in Tokyo. Tap the clock to preview the morning, pink afternoon, sunset or neon night. Choose **Follow Tokyo time** to return to the daily cycle.
+- **Clock and sky.** The shop opens on Tokyo time by default. Tap the clock and choose **Follow local time** to match the clock and sky to your device for this visit. You can also preview a time of day, then choose **Follow Tokyo time** or **Follow local time** to resume the daily cycle.
 - **Motion and power.** The bowl nods to Lo-fi, sways to Vaporwave and bounces to Techno Funk. Reduced motion keeps the animation still. Open the info button beside the clock and select **Low power** for fewer instrument layers and less movement.
 
 ## How it works
@@ -109,7 +109,7 @@ Run `npm run check` for both TypeScript targets, ESLint, Prettier and the standa
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Seeded scores, UTC boundaries, offline playback, band edits, movement, Tokyo lighting and cover export |
+| `npm test` | Seeded scores, UTC boundaries, offline playback, band edits, movement, Tokyo and local lighting, and cover export |
 | `npm run test:playback` | Two listeners, sleep and recovery, rapid station changes and automatic song transitions |
 | `npm run test:scores` | Pitch, duration and variety across 400 songs per station |
 | `npm run test:audio` | Sample integrity, tuning, live joins and stereo reference renders for all six stations. Requires FFmpeg |

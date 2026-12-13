@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="542" viewBox="0 0 800 542" role="img" aria-labelledby="title desc">
   <title id="title">What moves the shop?</title>
-  <desc id="desc">The audible bar drives the bowl’s dance. The station and seed recreate a record sleeve and its catalogue number. Tokyo time independently controls the sky, including while music is paused.</desc>
+  <desc id="desc">The audible bar drives the bowl’s dance. The station and seed recreate a record sleeve and its catalogue number. Tokyo or local time controls the sky, even when the music is paused.</desc>
   <style>
     text { font-family: Arial, sans-serif; font-size: 19px; fill: #26162c }
     .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
@@ -64,7 +64,7 @@
   <text x="525" y="284" class="tag">LO-FI  /  SEED 23</text>
   <text x="525" y="314" class="head">Rain Notes</text>
   <text x="525" y="340">NR4–000000N</text>
-  <text x="29" y="434" class="head">Tokyo time</text>
+  <text x="29" y="434" class="head">Tokyo or local time</text>
   <text x="29" y="466">The sky keeps changing</text>
   <text x="29" y="492">when the music pauses.</text>
   <path class="arrow" d="M278 459h46m-9-8 9 8-9 8"/>
