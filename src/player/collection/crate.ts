@@ -43,7 +43,7 @@ async function exportCover(record: SongInfo) {
 }
 
 interface CratePlayer {
-  readonly live: boolean
+  readonly personalTrack: RecordId | null
   readonly active: boolean
   toggle(): void
   listen(song: SongInfo): void
@@ -119,8 +119,15 @@ export function recordCrate(player: CratePlayer) {
     cover.classList.toggle('collected', saved.has(key(current)))
   }
 
+  // The outgoing cover stays visible during a skip. Only toggle playback
+  // when this record is actually on the personal playback timeline.
+  function isCurrentTrack() {
+    const track = player.personalTrack
+    return track !== null && key(viewing) === key(track)
+  }
+
   function buttons() {
-    const playing = !player.live && player.active && key(viewing) === key(current)
+    const playing = player.active && isCurrentTrack()
     listen.classList.toggle('listening', playing)
     listen.querySelector('span')!.textContent = playing ? 'Pause' : 'Play'
     const kept = saved.has(key(viewing))
@@ -214,7 +221,7 @@ export function recordCrate(player: CratePlayer) {
     list()
   }
   listen.onclick = () => {
-    if (!player.live && key(viewing) === key(current)) player.toggle()
+    if (isCurrentTrack()) player.toggle()
     else player.listen(viewing)
     crate.close()
   }

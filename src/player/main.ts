@@ -44,8 +44,8 @@ export const player = new Transport(selected, seed, live, {
 })
 export const display = animation(player)
 const updateRecord = recordCrate({
-  get live() {
-    return player.live
+  get personalTrack() {
+    return player.live ? null : (player.audio?.now ?? null)
   },
   get active() {
     return player.active

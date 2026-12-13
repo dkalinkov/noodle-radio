@@ -1,4 +1,4 @@
-/* global ctx, loaded, now */
+/* global ctx, generation, loaded, now */
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const { test } = require('node:test')
@@ -112,6 +112,31 @@ async function testCrate(p) {
   console.log('Six stations, replay, skip, crate pagination, saved playback, removal and offline PNG export')
 }
 
+async function testPendingSkip(p) {
+  await p.goto(url + query)
+  // Both clicks happen before the first worker response. The outgoing sleeve
+  // still shows Rain Notes, while the paused request is for its successor.
+  await p.evaluate(() => {
+    document.querySelector('.list').click()
+    document.querySelector('.control').click()
+  })
+  await p.waitForFunction(() => ctx.state === 'suspended')
+  await p.click('.cover')
+  assert.equal(await p.textContent('#record-name'), 'Rain Notes')
+  await p.click('#record-play')
+  await p.waitForFunction(() => now && loaded)
+  assert.equal(await p.evaluate(() => now.seed), 23)
+
+  // Once that song is audible, the same control must pause and resume it.
+  const id = await p.evaluate(() => generation)
+  for (const state of ['suspended', 'running']) {
+    await p.click('.cover')
+    await p.click('#record-play')
+    await p.waitForFunction((state) => ctx.state === state, state)
+    assert.equal(await p.evaluate(() => generation), id)
+  }
+}
+
 async function testStorageFallback(p) {
   await p.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
@@ -208,7 +233,7 @@ async function testStorageUpdates(p) {
 test('Collect, store, replay and export sleeves', async () => {
   const browser = await launch()
   try {
-    for (const test of [testCrate, testStorageFallback, testStorageUpdates]) {
+    for (const test of [testCrate, testPendingSkip, testStorageFallback, testStorageUpdates]) {
       const mobile = test === testStorageFallback
       const p = await browser.newPage({
         viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 },
