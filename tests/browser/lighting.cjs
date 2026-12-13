@@ -207,3 +207,64 @@ test('Tokyo and local lighting across a full day, daylight saving and mobile pre
     await browser.close()
   }
 })
+
+test('Open the illustrated time menus with touch and keyboard while offline', async (t) => {
+  const browser = await launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ isMobile: true, hasTouch: true })
+  await page.context().setOffline(true)
+  await page.goto(url)
+  if (!(await page.evaluate(() => CSS.supports('appearance: base-select')))) {
+    return t.skip('This browser uses its system picker')
+  }
+
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height })
+    for (const [id, value] of [
+      ['lighting', 'night'],
+      ['settings-lighting', 'auto'],
+    ]) {
+      if (id === 'settings-lighting') await page.tap('#info')
+      const select = page.locator('#' + id)
+      await select.tap()
+      const options = select.getByRole('option')
+      assert.equal(await options.count(), 6)
+      const visible = await options.evaluateAll((items) =>
+        items.every((option) => {
+          const r = option.getBoundingClientRect()
+          const icon = option.querySelector('svg').getBoundingClientRect()
+          return (
+            r.left >= 0 &&
+            r.right <= innerWidth &&
+            r.top >= 0 &&
+            r.bottom <= innerHeight &&
+            icon.width >= 40 &&
+            option.contains(document.elementFromPoint(r.x + 20, r.y + r.height / 2))
+          )
+        }),
+      )
+      assert(visible, id + ' placement at ' + width + ' × ' + height)
+      await select.locator('option[value="' + value + '"]').tap()
+      assert.equal(await page.inputValue('#lighting'), value)
+      assert.equal(await page.inputValue('#settings-lighting'), value)
+      assert.equal(await page.locator('.sky-picker:open').count(), 0)
+    }
+    await page.keyboard.press('Escape')
+  }
+
+  await page.focus('#lighting')
+  await page.keyboard.press('Space')
+  await page.keyboard.press('End')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.inputValue('#lighting'), 'auto')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  assert.equal(await page.textContent('#lighting-choice'), 'Neon night')
+  assert.equal(await page.getAttribute('html', 'data-light'), 'night')
+})
