@@ -1,3 +1,4 @@
+import { sameMix, type BandMix } from '../shared/band.js'
 import type { RenderedBar, RenderRequest } from '../shared/messages.js'
 import type { SongInfo, StationId } from '../shared/music.js'
 import { SR } from '../shared/stations.js'
@@ -22,6 +23,10 @@ export class Transport {
   job: Worker | null = null
   ready: Promise<void> | null = null
   private request: RenderRequest | null = null
+  mix: BandMix = {}
+  private rendering: BandMix | null = null
+  private replaceAt: number | null = null
+  private editTimer?: number
   generation = 0
   busy = false
   active = false
@@ -72,7 +77,25 @@ export class Transport {
     return clock
   }
 
+  setMix(mix: BandMix) {
+    if (sameMix(this.mix, mix)) return
+    this.mix = mix
+    this.fill()
+  }
+
+  // A background tab may throttle the timer that groups pad taps.
+  hide() {
+    if (this.editTimer !== undefined) this.fill()
+  }
+
+  private clearEdit() {
+    clearTimeout(this.editTimer)
+    this.editTimer = undefined
+  }
+
   private fail() {
+    this.clearEdit()
+    this.replaceAt = null
     this.generation++
     this.failed = true
     this.active = this.busy = this.adaptive = false
@@ -94,10 +117,37 @@ export class Transport {
   private fill() {
     const { audio, job, request } = this
     if (!this.active || !job || this.busy || !request || audio?.ctx.state !== 'running') return
-    if (audio.ahead - audio.ctx.currentTime >= 6) return
+    let next = request
+    this.clearEdit()
+    if (this.loaded && (!this.rendering || !sameMix(this.mix, this.rendering))) {
+      const point = audio.editPoint()
+      if (!point) return
+      const { bar, track } = point
+      // Fold a burst of pad taps into one render. The normal six-second
+      // queue still covers this interval, even if the timer is throttled.
+      const wait = bar.end - audio.ctx.currentTime - 0.6
+      if (wait > 0.005 && audio.ahead > bar.end && !document.hidden) {
+        this.editTimer = setTimeout(() => this.fill(), wait * 1000)
+        return
+      }
+      this.replaceAt = bar.end
+      next = {
+        id: this.generation,
+        ch: track.channel,
+        seed: track.seed,
+        liveFrame: track.utc,
+        after: { index: bar.index, mix: bar.mix },
+      }
+    } else {
+      if (audio.ahead - audio.ctx.currentTime >= 6) return
+      if (this.live && 'ch' in next) next.liveFrame = utcFrame()
+    }
+    if ('ch' in next) {
+      this.rendering = this.mix
+      next.mix = this.mix
+    }
     this.busy = true
-    if (this.live && 'ch' in request) request.liveFrame = utcFrame()
-    job.postMessage({ ...request, low: this.listener.lowPower() } satisfies RenderRequest)
+    job.postMessage({ ...next, low: this.listener.lowPower() } satisfies RenderRequest)
     this.request = { id: this.generation }
   }
 
@@ -112,7 +162,15 @@ export class Transport {
     if (data.id !== this.generation || !this.audio) return this.fill()
     const loaded = this.loaded
     const { id } = data
-    const result = this.audio.schedule(data, this.live, () => {
+    if (this.replaceAt !== null) {
+      const when = this.replaceAt
+      this.replaceAt = null
+      if (!this.audio.replace(when, data)) {
+        this.rendering = null
+        return this.fill()
+      }
+    }
+    const result = this.audio.schedule(data, this.live, this.rendering!, () => {
       if (id !== this.generation) return
       this.syncTrack()
       this.fill()
@@ -128,6 +186,9 @@ export class Transport {
 
   private tune(channel: StationId, action: Action, savedSeed?: number) {
     if (!this.audio) throw Error('Audio device unavailable')
+    this.clearEdit()
+    this.replaceAt = null
+    if (channel !== this.selected) this.mix = {}
     const id = ++this.generation
     // Keep the outgoing jacket on Skip until its successor is audible.
     if (this.live) this.record = broadcastAt(channel, utcFrame())
@@ -204,6 +265,7 @@ export class Transport {
   toggle() {
     if (!this.active || !this.audio) return this.play()
     this.active = false
+    this.clearEdit()
     if (this.live) {
       // A paused broadcast follows the station preview and rejoins at wall time.
       this.generation++

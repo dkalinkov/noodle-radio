@@ -1,3 +1,4 @@
+import type { BandMix, EditPoint } from './band.js'
 import type { BarPosition, StationId, Track } from './music.js'
 
 export type BankName = 'notes' | 'keys' | 'touch'
@@ -16,6 +17,8 @@ export interface Tune extends NextBar {
   seed: number
   skip?: boolean
   liveFrame?: number
+  mix?: BandMix
+  after?: EditPoint
 }
 export type RenderRequest = NextBar | Tune
 export type WorkerRequest = LoadBank | RenderRequest

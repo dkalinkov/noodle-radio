@@ -1,3 +1,4 @@
+import type { BandMix } from '../shared/band.js'
 import type { RenderedBar } from '../shared/messages.js'
 import type { BarPosition, Track } from '../shared/music.js'
 import { SR } from '../shared/stations.js'
@@ -9,9 +10,10 @@ interface ScheduledBar extends BarPosition {
   start: number
   end: number
   track: TimedTrack | null
+  mix: BandMix
 }
 type Bus = GainNode & { fade: number; when: number }
-type Source = AudioBufferSourceNode & { bus: Bus }
+type Source = AudioBufferSourceNode & { bus: Bus; when: number }
 
 // All times here are seconds on the audio device's clock. A bar may already
 // be partway through when the source starts during a live join.
@@ -60,6 +62,44 @@ export class Scheduler {
       // After an underrun the silence between bars must not count as music.
       if (this.now) this.now.start = bar.start - bar.offset / SR
     }
+  }
+
+  // The device can be ahead of the visible playhead, especially on Bluetooth.
+  // Leave everything it has started alone, including a queued track change.
+  editPoint() {
+    let bar = this.bar
+    let track = this.now
+    for (const queued of this.pending) {
+      if (bar && queued.when > this.ctx.currentTime + 0.03) break
+      bar = queued
+      track = queued.track ?? track
+    }
+    return bar && track && { bar, track }
+  }
+
+  // Keep the entire old queue playable until the replacement is ready.
+  // If the device beat us to the downbeat, retry on the following bar.
+  replace(when: number, block: RenderedBar) {
+    if (this.ahead <= when) return true
+    if (when < this.ctx.currentTime + 0.03) return false
+    for (const source of this.sources) {
+      if (source.bus !== this.stream || source.when < when) continue
+      if (source.when === when && source.buffer) {
+        // Blend the old room tail into the reconstructed one for 15 ms.
+        const frames = Math.min(Math.round(SR * 0.015), source.buffer.length, block.left.length)
+        for (const [side, samples] of [block.left, block.right].entries()) {
+          const old = source.buffer.getChannelData(side)
+          for (let i = 0; i < frames; i++) samples[i] = old[i] + (samples[i] - old[i]) * (i / frames)
+        }
+      }
+      source.onended = null
+      source.stop()
+      source.disconnect()
+      this.sources.delete(source)
+    }
+    while (this.pending.length && this.pending.at(-1)!.when >= when) this.pending.pop()
+    this.ahead = when
+    return true
   }
 
   private release(bus: Bus, when: number) {
@@ -124,7 +164,7 @@ export class Scheduler {
     this.audible = stream
   }
 
-  schedule(data: RenderedBar, live: boolean, ended: () => void) {
+  schedule(data: RenderedBar, live: boolean, mix: BandMix, ended: () => void) {
     const { ctx, stream } = this
     if (!stream) throw Error('No station selected')
     const { left, right, bar } = data
@@ -148,7 +188,7 @@ export class Scheduler {
     const buffer = ctx.createBuffer(2, left.length, SR)
     buffer.copyToChannel(left, 0)
     buffer.copyToChannel(right, 1)
-    const source = Object.assign(ctx.createBufferSource(), { bus: stream })
+    const source = Object.assign(ctx.createBufferSource(), { bus: stream, when: start })
     source.buffer = buffer
     source.connect(stream)
     this.sources.add(source)
@@ -163,6 +203,7 @@ export class Scheduler {
     const origin = start - offset
     this.pending.push({
       ...bar,
+      mix,
       when: start,
       start: origin,
       end: origin + buffer.duration,
@@ -170,7 +211,7 @@ export class Scheduler {
     })
     if (!this.loaded) this.transition(stream, start, live)
     source.start(start, offset)
-    this.ahead = start + buffer.duration - offset
+    this.ahead = origin + buffer.duration
     return 'scheduled'
   }
 }
