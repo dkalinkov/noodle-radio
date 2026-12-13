@@ -59,7 +59,14 @@
         autocomplete="off"
       />
     </label>
-    <label class="preference" for="settings-lighting">
+    <button
+      class="preference"
+      id="settings-lighting"
+      type="button"
+      aria-haspopup="menu"
+      aria-expanded="false"
+      aria-controls="sky-menu"
+    >
       <svg viewBox="0 0 56 56" aria-hidden="true">
         <circle cx="27" cy="27" r="20" fill="var(--pink)" />
         <circle cx="27" cy="27" r="15" fill="var(--paper)" />
@@ -68,13 +75,13 @@
       </svg>
       <span>
         <strong>Clock &amp; lighting</strong>
-        <small id="lighting-choice" aria-hidden="true"></small>
-        <select id="settings-lighting" class="sky-picker"></select>
+        <small id="lighting-choice"></small>
       </span>
-      <svg class="down" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m5 9 7 7 7-7" />
+      <svg class="picker-arrow" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="var(--butter)" stroke-width="2" />
+        <path d="m8 10 4 4 4-4" />
       </svg>
-    </label>
+    </button>
   </div>
   <div id="credits" role="tabpanel" aria-labelledby="credits-tab" hidden>
     <div class="liner">

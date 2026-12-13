@@ -312,7 +312,7 @@ input[type='range'] {
 .phone .info {
   gap: 0;
 }
-.phone .info button:focus-visible {
+.phone .info button:not(.clock):focus-visible {
   outline-offset: -1px;
   border-radius: 50%;
 }
@@ -494,8 +494,7 @@ header {
 header button:hover {
   filter: none;
 }
-header button:focus-visible,
-.clock:has(select:focus-visible) {
+header button:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
 }
@@ -515,15 +514,8 @@ header button:focus-visible,
   gap: 7px;
   white-space: nowrap;
 }
-.clock select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  font: inherit;
-  font-size: 16px;
-  opacity: 0;
-  cursor: pointer;
+.clock:hover {
+  transform: none;
 }
 .clock g {
   display: none;

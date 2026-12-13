@@ -1,9 +1,10 @@
 import { $ } from '../../shared/dom.js'
+import { lightingMenu } from './picker.js'
+
 // The shop follows wall time, even while the audio clock is paused.
 
 const root = document.documentElement
-const picker = $<HTMLSelectElement>('#lighting')
-const settings = $<HTMLSelectElement>('#settings-lighting')
+const picker = $<HTMLButtonElement>('#lighting')
 const clock = $<HTMLTimeElement>('.clock time')
 const tokyo = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Tokyo',
@@ -65,10 +66,9 @@ function paintSky(minutes: number) {
 const previews: Partial<Record<string, number>> = { morning: 450, day: 720, sunset: 1020, night: 0 }
 // Use the shop's colors for each fixed sky in both menus.
 for (const [scene, [sky, middle, horizon]] of Object.entries(palettes)) {
-  const option = picker.querySelector<HTMLOptionElement>(`[value="${scene}"]`)
+  const option = document.querySelector<HTMLButtonElement>(`#sky-menu [value="${scene}"]`)
   option?.style.setProperty('--sky-swatch', `#${sky}, #${middle}, #${horizon}`)
 }
-settings.append(...Array.from(picker.children, (child) => child.cloneNode(true)))
 
 const requested = new URLSearchParams(location.search).get('light')
 // Start each visit in Tokyo unless the link explicitly asks for local time.
@@ -85,34 +85,18 @@ function update() {
   clock.dateTime = time
   clock.textContent =
     (local ? 'Local, ' : 'Tokyo, ') + (hour % 12 || 12) + time.slice(2) + (hour < 12 ? ' AM' : ' PM')
-  picker.setAttribute('aria-label', clock.textContent + ' · Shop clock and lighting')
+  picker.setAttribute(
+    'aria-label',
+    clock.textContent + ' · Shop clock and lighting · ' + $('#lighting-choice').textContent,
+  )
   paintSky(previews[picker.value] ?? hour * 60 + minute)
   timer = setTimeout(update, 60000 - (now.getTime() % 60000))
 }
-function chooseLighting(value: string) {
-  picker.value = settings.value = value
-  $('#lighting-choice').textContent = picker.selectedOptions[0].label
+document.addEventListener('visibilitychange', update)
+window.addEventListener('pageshow', update)
+const initial = requested && Object.hasOwn(previews, requested) ? requested : local ? 'local' : 'auto'
+lightingMenu(initial, (value) => {
   // Fixed lighting previews leave the selected clock running.
   if (value === 'local' || value === 'auto') local = value === 'local'
   update()
-}
-for (const select of [picker, settings]) {
-  select.addEventListener('change', () => chooseLighting(select.value))
-  // Customizable selects open on arrow keys. Keep the radio's shortcuts when
-  // closed, and leave the open menu and modified keys to the browser.
-  if (!CSS.supports('appearance: base-select')) continue
-  select.addEventListener('keydown', (event) => {
-    if (event.target !== select || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    let index = select.selectedIndex
-    if (event.key === 'Home') index = 0
-    else if (event.key === 'End') index = select.length - 1
-    else if (event.key === 'ArrowUp') index--
-    else if (event.key === 'ArrowDown') index++
-    else return
-    event.preventDefault()
-    if (select.options[index]) chooseLighting(select.options[index].value)
-  })
-}
-document.addEventListener('visibilitychange', update)
-window.addEventListener('pageshow', update)
-chooseLighting(requested && Object.hasOwn(previews, requested) ? requested : local ? 'local' : 'auto')
+})

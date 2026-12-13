@@ -117,21 +117,21 @@
     transition: transform 140ms ease-out;
   }
 }
-.preference .down {
+.preference .picker-arrow {
   width: 22px;
   justify-self: center;
 }
 #settings-lighting {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px;
+  height: auto;
+  font: inherit;
+  justify-items: start;
+  text-align: left;
+  transform: none;
+  filter: none;
 }
 #settings :is(summary, #notice, a, pre):focus-visible,
-.preference:has(select:focus-visible) {
+#settings-lighting:focus-visible {
   outline: 3px solid #073cab;
   outline-offset: -2px;
 }

@@ -82,7 +82,7 @@ test('Settings and credits work offline on small screens with the original notic
   })
   await page.goto(standaloneUrl)
   await page.tap('#info')
-  assert.equal(await page.inputValue('#settings-lighting'), 'auto')
+  assert.equal(await page.getAttribute('#settings-lighting', 'value'), 'auto')
   assert.equal(await page.isChecked('#station-looks'), false)
   await page.tap('#credits-tab')
   await page.tap('#notices summary')

@@ -99,6 +99,7 @@ const parts = {
   clock: read('src/player/tokyo/clock.html'),
   tokyo: read('src/player/tokyo/tokyo.html'),
   outfits: read('src/player/mascot/outfits.html'),
+  picker: read('src/player/tokyo/picker.html'),
   settings: read('src/player/settings/settings.html'),
   crate: read('src/player/collection/crate.html'),
   band: read('src/player/band/band.html'),
