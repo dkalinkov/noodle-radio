@@ -28,6 +28,189 @@
     <use href="#flecks" x="491" y="562" />
   </svg>
   <div class="setting-sun"></div>
+  <!-- Anchor the scenery to the edges of the window, like the city below.
+       The usable strip runs from below the header down to the roofs at y=574. -->
+  <svg class="scenery" fill="currentColor">
+    <defs>
+      <linearGradient id="perch-wire" gradientUnits="userSpaceOnUse" x1="385" x2="526">
+        <stop stop-color="currentColor" />
+        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+      </linearGradient>
+      <g id="utility">
+        <path d="M37 361h8l3 292H34ZM9 382h66v5H9Zm5 21h56v4H14Z" />
+        <path stroke="currentColor" stroke-width="4" d="M15 375v10m51-10v10M23 397v11m36-11v11" />
+        <rect x="49" y="426" width="17" height="33" rx="4" />
+        <path stroke="currentColor" stroke-width="2" fill="none" d="M56 427q3-26-16-26M67 377q-17 52-28 33" />
+      </g>
+      <g id="sparrow">
+        <path d="M-25 -22L-7 -16Q4 -21 5 -26Q9 -37 18 -30L25 -27L19 -24Q14 2 -3 -5L-9 -11L-26 -16Z" />
+        <path stroke="currentColor" stroke-width="2" d="M1 -6L-1 0M6 -7L8 0" />
+      </g>
+      <path
+        id="palm"
+        d="M0 0Q-16 -115 15 -207Q-3 -191 -10 -165L-12 -182L-24 -148L-23 -168L-34 -141Q-40 -193 1 -210Q-34 -207 -55 -185L-52 -195L-85 -169Q-67 -218 -4 -221Q-38 -235 -76 -219Q-47 -248 -9 -236L-14 -244Q7 -236 16 -220Q-11 -252 -58 -254Q-13 -277 24 -225Q43 -287 99 -262L66 -250L73 -261Q49 -252 33 -224Q77 -269 132 -219L105 -226L112 -218Q74 -234 44 -218Q100 -223 115 -173L98 -191L98 -182L78 -201L81 -192Q64 -207 38 -209Q85 -180 67 -138L58 -163L56 -153L44 -186L44 -173L26 -205Q4 -126 24 0Z"
+      />
+      <g id="bridge-tower">
+        <path d="M55 402h9v212H52ZM92 402h9l3 212H92ZM63 415h30v6H63Zm0 58h30v5H63Zm0 72h30v9H63Z" />
+        <path stroke="#ffe59a" stroke-width="4" d="M55 403h9m28 0h9" />
+      </g>
+      <path
+        id="gull"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="4"
+        d="M-23 -10Q-4 -9 0 2Q5 -9 23 -10"
+      />
+      <g id="lantern">
+        <path d="M-2 0h4v23h-4Zm-11 13h22v65h-22Z" />
+        <rect
+          x="-22"
+          y="20"
+          width="44"
+          height="51"
+          rx="18"
+          stroke="currentColor"
+          stroke-width="3"
+          fill="var(--lantern,#ff664f)"
+        />
+        <path
+          stroke="currentColor"
+          stroke-width="2"
+          opacity=".52"
+          d="M-19 28q19 5 38 0m-41 8q22 5 44 0m-44 9q22 5 44 0m-44 9q22 5 44 0m-41 9q19 5 38 0"
+        />
+        <path fill="#fff5a6" d="M-3 78h5l4 14H-7ZM-14 40q1-12 8-11l-3 10-1 16q-5 0-4-15" />
+      </g>
+      <pattern id="carriages" patternUnits="userSpaceOnUse" width="165" height="42">
+        <rect width="163" height="40" rx="5" />
+        <path
+          fill="var(--windows)"
+          d="M6 9h11v14H6Zm20 0h7v16h-7Zm11 0h7v16h-7Zm16 0h25v14H53Zm31 0h25v14H84Zm35 0h7v16h-7Zm11 0h7v16h-7Zm16 0h11v14h-11Z"
+        />
+        <path fill="#ff8967" d="M0 29h163v4H0Z" />
+      </pattern>
+      <pattern id="gantries" patternUnits="userSpaceOnUse" width="274" height="105">
+        <path d="M38 5h5v100h-5ZM26 13h61v4H26ZM31 45h39v3H31Z" />
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          d="M0 25Q37 21 86 15Q180 40 275 25M42 43L77 17M0 48H275M174 63L155 48L140 63M182 63H132"
+        />
+      </pattern>
+    </defs>
+    <g class="lofi">
+      <g class="perch">
+        <path
+          fill="none"
+          stroke="url(#perch-wire)"
+          stroke-width="2"
+          d="M-10 5Q274 123 558 -22M-10 28Q314 143 627 -28"
+        />
+        <use href="#sparrow" x="257" y="58" />
+        <use href="#sparrow" transform="translate(308 55) scale(-.84 .84)" />
+        <use href="#sparrow" x="374" y="45" />
+      </g>
+      <use href="#utility" />
+      <use href="#utility" x="-100%" transform="scale(-1 1) translate(12 -32)" />
+      <svg y="318" height="255" viewBox="0 0 1440 255" preserveAspectRatio="none">
+        <path
+          d="M-18 40Q663 348 1458 3M-18 60Q841 391 1458 20"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+        />
+      </svg>
+    </g>
+    <g class="vaporwave">
+      <path
+        fill="#ffda67"
+        d="M23 468a92 92 0 0 1 176 0Zm-3 9h182l1 20H19Zm0 29h182l-5 15H25Zm10 25h162l-9 12H39Zm21 23h120l-13 9H64Z"
+      />
+      <use href="#palm" transform="translate(58 612) scale(.8)" />
+      <use href="#palm" transform="translate(148 609) scale(.48)" />
+      <use href="#palm" x="-100%" transform="scale(-1 1) translate(71 609)" />
+    </g>
+    <g class="techno">
+      <path fill="#fff393" opacity=".36" d="M42 599L525 0L74 599ZM109 599L29 37L138 599Z" />
+      <path id="beam" fill="#6df8e3" opacity=".38" d="M8 170L177 599H157ZM313 246L12 599H28Z" />
+      <use href="#beam" x="-100%" transform="scale(-1 1)" />
+      <svg id="meters" width="50%" height="620">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="19"
+          stroke-dasharray="9 4"
+          d="M9 608V475M33 608V418M57 608V455M81 608V526M105 608V491M129 608V554M153 608V539M177 608V570M201 608V547M225 608V570M249 608V522M273 608V539M297 608V488M321 608V525M345 608V562M369 608V549M393 608V568M417 608V527M441 608V542M465 608V505M489 608V530M513 608V491M537 608V522M561 608V542M585 608V516M609 608V563"
+        />
+      </svg>
+      <use href="#meters" x="-100%" transform="scale(-1 1)" />
+    </g>
+    <g class="sunset">
+      <use href="#bridge-tower" />
+      <use href="#bridge-tower" x="418" y="35" />
+      <path
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        d="M-8 492Q30 456 60 420M97 420C200 571 375 559 478 455M515 455Q623 552 795 555"
+      />
+      <path
+        stroke="currentColor"
+        stroke-width="2"
+        d="M9 475V555M32 452V555M120 450V555M145 475V555M172 495V555M200 511V555M228 523V555M258 530V555M288 533V555M317 532V555M347 528V555M375 520V555M403 508V555M430 494V555M455 476V555M540 475V555M566 493V555M594 509V555M624 523V555M655 534V555M687 543V555M722 549V555M758 553V555"
+      />
+      <rect y="555" width="100%" height="12" />
+      <rect y="556" width="100%" height="3" fill="#ffe59a" />
+      <g class="gulls">
+        <use href="#gull" transform="translate(276 78) rotate(-8)" />
+        <use href="#gull" transform="translate(338 44) rotate(10) scale(.7)" />
+        <use href="#gull" transform="translate(376 80) rotate(12) scale(.55)" />
+      </g>
+    </g>
+    <g class="market">
+      <!-- Keep the hanging lights in the gaps around the lettering and music notes. -->
+      <svg class="outer-lights" x="50%" width="1440" height="180" overflow="visible">
+        <g transform="translate(-720 0)">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            d="M-1500 8Q-702 114 0 8Q263 119 516 5Q720 60 922 5Q1177 119 1440 8Q2142 114 2940 8"
+          />
+          <use href="#lantern" x="-54" y="15" style="--lantern: #ffda5e" />
+          <use href="#lantern" x="40" y="24" />
+          <use href="#lantern" x="214" y="61" style="--lantern: #ffda5e" />
+          <use href="#lantern" x="295" y="60" />
+          <use href="#lantern" x="376" y="49" style="--lantern: #ffda5e" />
+          <use href="#lantern" x="457" y="27" />
+          <use href="#lantern" x="1397" y="25" style="--lantern: #ffda5e" />
+          <use href="#lantern" x="1494" y="15" />
+        </g>
+      </svg>
+      <g class="inner-lights">
+        <svg viewBox="0 0 1000 100" height="100" preserveAspectRatio="none">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            d="M0 16Q180 111 360 6Q500 57 640 6Q820 111 1000 16"
+          />
+        </svg>
+        <use href="#lantern" x="4%" y="34" />
+        <use href="#lantern" x="96%" y="34" />
+        <use href="#lantern" x="12%" y="56" style="--lantern: #ffda5e" />
+        <use href="#lantern" x="88%" y="56" style="--lantern: #ffda5e" />
+      </g>
+    </g>
+    <g class="train">
+      <rect width="100%" height="105" fill="url(#gantries)" transform="translate(0 457)" />
+      <rect width="100%" height="42" fill="url(#carriages)" transform="translate(0 518)" />
+      <rect y="559" width="100%" height="14" />
+      <line y1="596" x2="100%" y2="596" stroke="currentColor" stroke-width="50" stroke-dasharray="18 147" />
+    </g>
+  </svg>
   <svg class="tower" viewBox="-45 0 90 164" fill="currentColor">
     <path d="M-1 4h2l2 37 2 30q4 56 39 92H27q-27-50-54 0h-17Q-9 127-5 71l2-30Z" />
     <path

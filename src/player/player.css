@@ -610,8 +610,7 @@ header button:focus-visible,
   pointer-events: none;
 }
 .tokyo::before,
-.tokyo::after,
-.roofs {
+.tokyo::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -627,12 +626,50 @@ header button:focus-visible,
   height: calc(100vh / var(--scale));
   background: var(--near);
 }
-.roofs {
-  top: var(--roofline);
-  height: 130px;
+.roofs,
+.scenery {
+  position: absolute;
+  left: 50%;
   width: calc(100vw / var(--scale) / var(--city-scale) + 4px);
   transform: translateX(-50%) scale(var(--city-scale));
   transform-origin: center top;
+}
+.roofs {
+  top: var(--roofline);
+  height: 130px;
+}
+.scenery {
+  top: calc(var(--roofline) - 548px * var(--city-scale));
+  height: 620px;
+  color: color-mix(in srgb, var(--near), #632045 24%);
+}
+#perch-wire,
+.perch,
+.gulls {
+  color: color-mix(in srgb, currentColor, #ffdfb4 calc(66% * var(--neon)));
+}
+.scenery .techno {
+  opacity: 0.76;
+}
+#carriages,
+#gantries,
+.scenery .train {
+  --windows: #ffeba3;
+  color: color-mix(in srgb, var(--near), #441f43 52%);
+}
+[data-station='vaporwave'] .setting-sun,
+.phone .outer-lights,
+#panel:not(.phone) .inner-lights {
+  display: none;
+}
+.phone .perch {
+  transform: translate(-224px, 99px);
+}
+.phone .gulls {
+  transform: translate(-230px, 99px);
+}
+.phone .market {
+  transform: translateY(110px);
 }
 .tower {
   position: absolute;
