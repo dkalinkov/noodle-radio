@@ -1,4 +1,4 @@
-/* global $, ahead, bar, busy, ctx, generation, job, joins, listeningTime, live, loaded, now, pending, scope, selected, sentEarly, syncTrack, timeline, ui, utcFrame */
+/* global $, ahead, bar, busy, ctx, generation, job, joins, listeningTime, live, loaded, now, pending, scope, selected, sentEarly, sources, syncTrack, timeline, ui, utcFrame */
 const assert = require('node:assert/strict')
 const { test } = require('node:test')
 const { launch, playerUrl } = require('./fixture.cjs')
@@ -186,6 +186,31 @@ async function listenTogether(browser) {
   })
   await a.waitForFunction((id) => generation !== id, first.generation)
   assert.equal((await synced(a, 3)).now.seed, resumed.now.seed)
+
+  // The device can resume autonomously without a visibility event or redraw.
+  // Check the queued audio before any foreground callback could repair it.
+  await a.evaluate(async () => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await ctx.suspend()
+  })
+  await a.waitForFunction(() => sources.size === 0 && !loaded)
+  await a.evaluate(async () => {
+    window.shift += 420000
+    await ctx.resume()
+  })
+  await a.waitForFunction(() => loaded && !busy && listeningTime() >= joins[generation].when)
+  const hidden = await a.evaluate(() => ({
+    seed: (now ?? pending[0].track).seed,
+    frame: utcFrame(),
+    generation,
+  }))
+  assert.equal(hidden.seed, broadcastAt(3, hidden.frame).seed)
+  await a.evaluate(() => {
+    delete document.hidden
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  assert.equal((await synced(a, 3, true)).generation, hidden.generation)
   // Hold a real refill until the speaker queue has run dry. Check the
   // returned bar against UTC independently of the song start timestamp.
   const stalled = await a.evaluate(() => {

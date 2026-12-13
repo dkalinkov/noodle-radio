@@ -17,6 +17,21 @@ async function checkTransport(p) {
   assert.equal(new URL(p.url()).searchParams.get('seed'), String(track.seed))
   await p.click('.control')
   await p.waitForFunction(() => ctx.state === 'suspended')
+  // A fresh device timestamp is usable even without a baseLatency estimate.
+  const lag = await p.evaluate(() => {
+    Object.defineProperties(ctx, {
+      baseLatency: { configurable: true, value: undefined },
+      getOutputTimestamp: {
+        configurable: true,
+        value: () => ({ performanceTime: performance.now(), contextTime: ctx.currentTime - 0.25 }),
+      },
+    })
+    const offset = ctx.currentTime - listeningTime()
+    delete ctx.baseLatency
+    delete ctx.getOutputTimestamp
+    return offset
+  })
+  assert(Math.abs(lag - 0.25) < 0.01)
   assert(
     await p.evaluate(() => {
       const queued = [...sources]

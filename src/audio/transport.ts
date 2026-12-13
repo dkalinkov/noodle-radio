@@ -172,11 +172,16 @@ export class Transport {
         this.audio = new Scheduler(this.listener.volume())
         const { ctx } = this.audio
         ctx.onstatechange = () => {
-          if (ctx.state === 'closed') this.fail()
-          else {
-            this.fill()
-            this.listener.redraw()
+          if (ctx.state === 'closed') return this.fail()
+          if (this.active && this.live) {
+            // A device can restart with the tab still hidden. Drop the old
+            // broadcast before it can play. fill() takes fresh UTC on resume.
+            if (ctx.state !== 'running') return this.rejoinLive()
+            // Both events can arrive after the device is already running.
+            this.syncTrack()
           }
+          this.fill()
+          this.listener.redraw()
         }
       }
       device = this.audio

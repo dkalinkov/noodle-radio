@@ -45,7 +45,7 @@ export class Scheduler {
     if (output?.performanceTime && output.contextTime !== undefined) {
       const age = (performance.now() - output.performanceTime) / 1000
       // The first timestamp on resume can still be from before suspension.
-      if (age < Math.max(0.05, 2 * ctx.baseLatency))
+      if (age < Math.max(0.05, 2 * (ctx.baseLatency ?? 0)))
         return Math.min(ctx.currentTime, output.contextTime + age)
     }
     return ctx.currentTime - (ctx.outputLatency || 0)
