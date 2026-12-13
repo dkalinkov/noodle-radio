@@ -12,6 +12,14 @@ The default mode watches the time taken to make each bar. It skips the first blo
 
 Both modes use the same neural composition, harmony, rhythm and duration for a given seed. Low power keeps the main instrument takes and the modelled clavinet. It drops some additional resonances, halves the number of vaporwave pad voices, fades the modulated chorus, slows the spectrum display and keeps the mascot still. Replay on a fixed mode reproduces the performance. Adaptive changes can affect the timbre during playback.
 
+## Band controls
+
+The [Band panel](../src/player/band/band.ts) sends the [mix](../src/shared/band.ts) for this station to the transport. Each part can follow the score or sit out. Lead, chords and bass can also take a different instrument. The [drum loop](../src/engine/performance/beat.ts) represents each row as eight bits, starting with beat one in the lowest bit. It uses the station’s timing and adds small variations in touch. The step indicator shares the mascot’s draw loop and rests in Low power and reduced motion.
+
+The [transport](../src/audio/transport.ts) groups rapid taps until about 600 ms before the next downbeat when there is already audio queued. The worker silently advances through the score and renders the current bar with the previous mix to recover notes that ring into the next bar. Replacement instruments use a separate random stream. Muted parts keep advancing through the original performance choices, so bringing a part back preserves its place in the arrangement.
+
+The [scheduler](../src/audio/scheduler.ts) keeps the old audio ready until the edited bar arrives. It replaces only future buffers, blending the first 15 ms with the old room sound. If the device has already committed to that bar, the music continues and the edit moves to the following bar. A live edit uses the current UTC slot and preserves the broadcast timing. The mix stays in memory while the listener remains on the station.
+
 ## Dancing to the music
 
 The [template](../src/player/index.html) clips the original 1254 × 1254 illustration into moving parts. The standalone file embeds the image once. [dance.ts](../src/player/mascot/dance.ts) sets each pose from the station and the fractional beat. The hand, front sneaker and cord pivot with the bowl, while the other foot stays planted. Pause eases the parts back to their resting positions.

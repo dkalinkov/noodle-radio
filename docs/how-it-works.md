@@ -79,6 +79,8 @@ There are three different moments in the life of a bar.
 
 **Which changes take effect immediately?** The volume and mute controls act on the output after the analyser. They can change the level of music already in the queue, and the spectrum still responds while muted. Switching stations crossfades two Web Audio streams as soon as the new one is ready.
 
+**What if you change the band?** Switch off the bass in **Rain Notes** halfway through its first bar. At 75 BPM the second bar starts at 0:03.2. The worker prepares that bar without new bass notes and lets the opening notes ring out. Switching the bass back on brings the player in at the current chord. [Band controls](engine.md#band-controls) explains how the scheduler replaces music it has already queued.
+
 **Low power** changes how the worker renders future bars. The [power controls](../src/player/controls/power.ts) can request it, or the worker can switch automatically when bars take too long to render. It reduces extra resonances and effects while preserving the score. Queued audio plays out before the sound changes. See [Sound and power](engine.md#sound-and-power) for thresholds and recovery.
 
 ## 6. How two listeners hear the same broadcast

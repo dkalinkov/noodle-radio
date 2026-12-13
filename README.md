@@ -4,7 +4,7 @@
 
 Press **Play** and your browser writes, performs and mixes a song. As the last chord rings out, the band starts the next one. Listen on your own or join the live broadcast. The whole radio fits in one HTML file and works offline.
 
-**[Play Noodle Radio](https://dkalinkov.github.io/noodle-radio/)** · [Join live Lo-fi](https://dkalinkov.github.io/noodle-radio/?station=lofi&live=1) · [Start here](#start-here) · [Listening guide](#listening-guide) · **[Documentation](#documentation)** · [Roadmap](#roadmap)
+**[Play Noodle Radio](https://dkalinkov.github.io/noodle-radio/)** · [Join live Lo-fi](https://dkalinkov.github.io/noodle-radio/?station=lofi&live=1) · [Start here](#start-here) · [Listening guide](#listening-guide) · [Play with the band](#play-with-the-band) · **[Documentation](#documentation)** · [Roadmap](#roadmap)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/player-night.webp">
@@ -59,6 +59,14 @@ The links open the public player. For an offline file or another host, append th
 
 For a quick listen, the [72-second comparison](Noodle-Radio.mp3) pairs two versions of the first three songs. Each pair plays 12 seconds from the previous engine followed by 12 seconds from the newer one.
 
+### Play with the band
+
+Open **Band** beside the waveform. Try **Rain Notes** with an upright bass and a vibraphone lead. Flip the switches to hear the lead, chords, bass or drums on their own. Choose **Original** to let the band pick the instrument again.
+
+Tap a pad to start your own one-bar drum loop. Each pair of columns is one beat. Try **Clear pads**, then put the kick on 1 and 3, the snare on 2 and 4 and the hi-hat on each **&**. You can also move between pads with the arrow keys and press Space to toggle a hit.
+
+Changes come in on the next bar. **Reset all** restores the original arrangement. Your mix carries over to the next song on this station and clears when you switch stations or reload. Only you hear the edits, even in live mode. Saved records and shared links keep the original song.
+
 ### Listen together
 
 Open [live Lo-fi](https://dkalinkov.github.io/noodle-radio/?station=lofi&live=1) in two tabs. Press **Play** in one, then start the other a minute later. Both should be playing the same phrase. To listen with a friend, send them the live link.
@@ -101,7 +109,7 @@ Run `npm run check` for both TypeScript targets, ESLint, Prettier and the standa
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Seeded scores, UTC boundaries, offline playback, controls, movement, Tokyo lighting and cover export |
+| `npm test` | Seeded scores, UTC boundaries, offline playback, band edits, movement, Tokyo lighting and cover export |
 | `npm run test:playback` | Two listeners, sleep and recovery, rapid station changes and automatic song transitions |
 | `npm run test:scores` | Pitch, duration and variety across 400 songs per station |
 | `npm run test:audio` | Sample integrity, tuning, live joins and stereo reference renders for all six stations. Requires FFmpeg |
@@ -110,13 +118,16 @@ The [tests](tests) build a separate player under `.cache/test/`. The standalone 
 
 ## Roadmap
 
-### Next up · Play with the band
+### Now playing · [Play with the band](#play-with-the-band)
 
-Let listeners change instruments, edit rhythms and bring parts in or out while a song plays. Apply changes on the next bar so the musicians stay together.
+All six stations support instrument changes, part switches and an eight-step drum loop. [See how edits stay in time](docs/engine.md#band-controls).
+
+### Next up · Sounds of Tokyo
+
+Mix in Tokyo rain, ramen shop chatter, passing trains or vinyl crackle.
 
 ### Later ideas
 
-- Mix in Tokyo rain, ramen shop chatter, passing trains or vinyl crackle.
 - Give each station its own scenery, outfit and dance details.
 - Share an ordered mixtape in a single link.
 - Issue a collectible record each Tokyo day for everyone to discover.
