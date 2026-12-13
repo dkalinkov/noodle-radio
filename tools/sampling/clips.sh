@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The first verse of the three new stations. Render with node render.cjs full.
+# From .cache/test, first run node ../../tools/sampling/render.cjs full | tee logs.txt
 set -euo pipefail
 for i in 3 4 5; do
   cue=$(awk -v station="$i" '$1==station && $3==0{print 1920/$7}' logs.txt)

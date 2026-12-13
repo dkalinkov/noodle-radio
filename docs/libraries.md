@@ -22,7 +22,7 @@ Use [Tonal](https://github.com/tonaljs/tonal) inside the audio worker. Its [voic
 
 Sunset Express, Night Market and Last Train choose a seed, key, tempo and groove. A song-specific plan combines short harmonic phrases into sections. Tonal turns the scale degrees into chords and finds playable shapes. A melodic idea combines a rhythm and a pitch contour. Repeating that idea over different chords produces a related question and answer. A contrasting bridge, solos, reduced instrumentation and a final cadence give the song a beginning and end. The next track must change key, opening progression, groove and tempo by at least four beats per minute.
 
-Lo-fi, Vaporwave and Techno Funk use eight written sketches per station to guide melodic contours and rhythm. Each song selects two compatible sketches. A search over candidate notes generates four related phrases against the song’s chords. The arrangement repeats phrases, edits the responses and strips away parts at transitions. [Tonal](https://github.com/tonaljs/tonal) supplies the chord voicings. The time and force of drum hits come from twelve performances in the [Groove MIDI Dataset](https://magenta.withgoogle.com/datasets/groove). Electric piano samples come from [Greg Sullivan](https://github.com/sfzinstruments/GregSullivan.E-Pianos). See credits.txt and takes.txt for full attribution.
+Lo-fi, Vaporwave and Techno Funk use eight written sketches per station to guide melodic contours and rhythm. Each song selects two compatible sketches. A search over candidate notes generates four related phrases against the song’s chords. The arrangement repeats phrases, edits the responses and strips away parts at transitions. [Tonal](https://github.com/tonaljs/tonal) supplies the chord voicings. The time and force of drum hits come from twelve performances in the [Groove MIDI Dataset](https://magenta.withgoogle.com/datasets/groove). Electric piano samples come from [Greg Sullivan](https://github.com/sfzinstruments/GregSullivan.E-Pianos). See [credits.txt](../assets/samples/credits.txt) and [takes.txt](../assets/samples/takes.txt) for full attribution.
 
 The generator uses a finite musical vocabulary. Related chord progressions and rhythmic figures can return. The player renders individual notes locally, so it needs no inference service, music API or streaming catalogue.
 
@@ -30,7 +30,7 @@ The generator uses a finite musical vocabulary. Related chord progressions and r
 
 esbuild bundles the required modules from the pinned tonal 6.19.1 npm package. The original MIT notice is included in assets/licenses/tonal.LICENSE and in the built page.
 
-Run `node validate.cjs 120` to check 120 consecutive scores per station. The melody check compares intervals relative to the first note of the verse so moving a melody into a different key alone does not count as a new melody. The three new stations also have a check for variation in onset patterns. These are structural measures. Listening is still the best way to judge how different the songs feel.
+From the project root, run `npm run test:scores` to check 400 consecutive scores per station. The melody check compares intervals relative to the first note of the verse so moving a melody into a different key alone does not count as a new melody. The three new stations also have a check for variation in onset patterns. These are structural measures. Listening is still the best way to judge how different the songs feel.
 
 ## Fitting a small model for playback
 

@@ -37,7 +37,9 @@ async function record(browser, file, tag) {
             const block = await new Promise((ok, fail) => {
               worker.onmessage = (e) => ok(e.data)
               worker.onerror = (e) => fail(new Error(e.message))
-              worker.postMessage(count === 0 ? { ch: channel, seed, samples } : {})
+              const request = count === 0 ? { id: channel, ch: channel, seed } : { id: channel }
+              if (!count && legacy) request.samples = samples
+              worker.postMessage(request)
             })
             if (!count) {
               track = block.track

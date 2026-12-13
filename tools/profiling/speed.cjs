@@ -41,7 +41,7 @@ const seconds = Number(process.argv[3] || 115)
             let block = await new Promise((ok, fail) => {
               worker.onerror = (e) => fail(new Error(e.message))
               worker.onmessage = (e) => ok(e.data)
-              worker.postMessage(!blocks ? { ch, seed, low } : { low })
+              worker.postMessage(!blocks ? { id: ch, ch, seed, low } : { id: ch, low })
             })
             const ms = performance.now() - t
             if (!blocks) {

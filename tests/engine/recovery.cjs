@@ -67,7 +67,7 @@ for (const [voice, midi] of [
 ]) {
   const play = api.instruments(seed, { light: false })
   const L = new Float32Array(SR)
-  play(L, new Float32Array(SR), voice, 0, midi, 0.75, 0.2, 0.4, 0, 1, 0)
+  play(L, new Float32Array(SR), voice, 0, midi, 0.75, 0.2, 0.4, 0, 1, 0, false)
   const target = 440 * 2 ** ((midi - 69) / 12)
   let best = 0,
     cents
