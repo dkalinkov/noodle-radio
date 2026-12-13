@@ -54,6 +54,9 @@ function wallpapers() {
       dialog.close()
       return
     }
+    openGallery()
+  }
+  function openGallery() {
     if (document.querySelector('dialog[open]')) return
     if (!strip.childElementCount) {
       if (document.documentElement.classList.contains('dark')) index = 1
@@ -81,7 +84,12 @@ function wallpapers() {
 
   link.hidden = false
   link.onclick = (event) => {
-    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) returnTo = location.href
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    // Keep the entire mixtape in the address bar while browsing wallpapers.
+    if (location.hash.startsWith('#tape=')) {
+      event.preventDefault()
+      openGallery()
+    } else returnTo = location.href
   }
   $('.wallpaper-layout').onchange = changeLayout
   preview.onerror = () => {

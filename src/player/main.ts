@@ -12,12 +12,12 @@ import { recordCrate } from './collection/crate.js'
 import { bandControls } from './band/band.js'
 import { soundControls } from './sounds/sounds.js'
 import { animation } from './mascot/animation.js'
-import { selected, seed, live, updateListeningLink } from './controls/links.js'
+import { selected, seed, live, initialTape, updateListeningLink } from './controls/links.js'
 import { lowPower, status } from './controls/power.js'
 import { low, stationLooks } from './controls/preferences.js'
 
 const ui = $('#panel'),
-  controls = stationButtons((id) => player.play(id)),
+  controls = stationButtons((id) => player.selectStation(id)),
   toggle = $('.control'),
   broadcast = $('.live')
 
@@ -27,36 +27,33 @@ let previewTimer: number | undefined
 const timeline = $('.timeline'),
   progress = $('.timeline i')
 const stamp = (t: number) => Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStart(2, '0')
-export const player = new Transport(selected, seed, live, {
-  change: show,
-  redraw: () => display.requestDraw(),
-  lowPower,
-  volume: () => level.valueAsNumber / 100,
-  track(song, live) {
-    lastSecond = -1
-    updateListeningLink(song, live)
+export const player = new Transport(
+  selected,
+  seed,
+  live,
+  {
+    change: show,
+    redraw: () => display.requestDraw(),
+    lowPower,
+    volume: () => level.valueAsNumber / 100,
+    track(song, live) {
+      lastSecond = -1
+      updateListeningLink(song, live, player.tape)
+    },
+    progress(elapsed, duration) {
+      if (Math.floor(elapsed) !== lastSecond) {
+        $('.elapsed').textContent = stamp(elapsed)
+        lastSecond = Math.floor(elapsed)
+      }
+      progress.style.transform = 'scaleX(' + elapsed / duration + ')'
+    },
   },
-  progress(elapsed, duration) {
-    if (Math.floor(elapsed) !== lastSecond) {
-      $('.elapsed').textContent = stamp(elapsed)
-      lastSecond = Math.floor(elapsed)
-    }
-    progress.style.transform = 'scaleX(' + elapsed / duration + ')'
-  },
-})
+  initialTape,
+)
 const band = bandControls(player)
 const updateSounds = soundControls(player)
 export const display = animation(player, band.tick)
-const updateRecord = recordCrate({
-  get personalTrack() {
-    return player.live ? null : (player.audio?.now ?? null)
-  },
-  get active() {
-    return player.active
-  },
-  toggle: () => player.toggle(),
-  listen: (song) => player.play(song.channel, 'record', song.seed),
-})
+const updateRecord = recordCrate(player)
 
 function updateLooks() {
   if (stationLooks.checked) ui.dataset.station = route[player.selected]
@@ -98,7 +95,8 @@ function show() {
   }
   $<HTMLButtonElement>('.again').disabled = !now && !(live && !active)
   $<HTMLButtonElement>('.list').disabled = active && !now
-  $('.track p').textContent = c.style + '  ·  ' + record.tempo + ' BPM'
+  const source = player.tape ? 'Tape ' + (player.tapeIndex + 1) + '/' + player.tape.tracks.length : c.style
+  $('.track p').textContent = source + '  ·  ' + record.tempo + ' BPM'
   toggle.setAttribute('aria-label', active ? 'Pause' : live ? 'Play live' : 'Play')
   ui.classList.toggle('playing', active)
 

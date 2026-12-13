@@ -1,30 +1,42 @@
-import type { SongInfo } from '../../shared/music.js'
+import { readTape, tapeKey } from '../collection/tape.js'
+import type { Mixtape, SongInfo } from '../../shared/music.js'
 import { route, routeId } from '../../shared/routes.js'
 
 export const params = new URLSearchParams(location.search)
 const station = routeId(params.get('station'))
 const initial = params.get('seed')
-export const selected = station ?? 3
+export const initialTape = readTape(location.hash.slice(1))
+const first = initialTape?.tracks[0]
+export const selected = first?.channel ?? station ?? 3
 export const seed =
-  station !== undefined && initial && /^\d{1,10}$/.test(initial) && Number(initial) < 4294967296
+  first?.seed ??
+  (station !== undefined && initial && /^\d{1,10}$/.test(initial) && Number(initial) < 4294967296
     ? Number(initial)
-    : null
+    : null)
 export const live = seed === null && params.get('live') === '1'
 
 // Keep listening links current, including worker-selected skips. Leave a
 // fresh unseeded session random on reload until the listener goes live.
-export function updateListeningLink(now: SongInfo, live: boolean) {
+export function updateListeningLink(now: SongInfo, live: boolean, tape?: Mixtape) {
   if (location.protocol !== 'https:' && location.protocol !== 'http:') return
   const link = new URL(location.href)
   const query = link.searchParams
-  if (!live && !query.has('seed') && query.get('live') !== '1') return
-  query.set('station', route[now.channel])
-  if (live) {
+  if (tape) {
     query.delete('seed')
-    query.set('live', '1')
-  } else {
+    query.delete('station')
     query.delete('live')
-    query.set('seed', String(now.seed))
+    link.hash = tapeKey(tape)
+  } else {
+    if (link.hash.startsWith('#tape=') || link.hash === '#mixtapes') link.hash = ''
+    else if (!live && !query.has('seed') && query.get('live') !== '1') return
+    query.set('station', route[now.channel])
+    if (live) {
+      query.delete('seed')
+      query.set('live', '1')
+    } else {
+      query.delete('live')
+      query.set('seed', String(now.seed))
+    }
   }
   if (link.href === location.href) return
   // Embedded players can be denied history access. Keep the audio running.

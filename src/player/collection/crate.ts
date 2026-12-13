@@ -1,3 +1,5 @@
+import type { Transport } from '../../audio/transport.js'
+import { mixtapes } from './mixtapes.js'
 import type { RecordId, SongInfo } from '../../shared/music.js'
 import { channels } from '../../shared/stations.js'
 import { route, routeId } from '../../shared/routes.js'
@@ -42,14 +44,7 @@ async function exportCover(record: SongInfo) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 
-interface CratePlayer {
-  readonly personalTrack: RecordId | null
-  readonly active: boolean
-  toggle(): void
-  listen(song: SongInfo): void
-}
-
-export function recordCrate(player: CratePlayer) {
+export function recordCrate(player: Transport) {
   const storageKey = 'noodle-records-v1'
   const crate = $<HTMLDialogElement>('#crate')
   const cover = $('.cover')
@@ -122,8 +117,8 @@ export function recordCrate(player: CratePlayer) {
   // The outgoing cover stays visible during a skip. Only toggle playback
   // when this record is actually on the personal playback timeline.
   function isCurrentTrack() {
-    const track = player.personalTrack
-    return track !== null && key(viewing) === key(track)
+    const track = player.live ? null : player.audio?.now
+    return !!track && key(viewing) === key(track)
   }
 
   function buttons() {
@@ -203,7 +198,16 @@ export function recordCrate(player: CratePlayer) {
     }
   }
 
-  cover.onclick = () => {
+  const tapes = mixtapes(
+    player,
+    () => [
+      { channel: viewing.channel, seed: viewing.seed },
+      ...[...saved.values()].filter((item) => key(item) !== key(viewing)),
+    ],
+    openCrate,
+  )
+  function openCrate() {
+    tapes.reset()
     reload()
     mark()
     page = 0
@@ -212,6 +216,7 @@ export function recordCrate(player: CratePlayer) {
     crate.showModal()
     crate.scrollTop = 0
   }
+  cover.onclick = openCrate
   backPage.onclick = () => {
     page--
     list()
@@ -222,7 +227,7 @@ export function recordCrate(player: CratePlayer) {
   }
   listen.onclick = () => {
     if (isCurrentTrack()) player.toggle()
-    else player.listen(viewing)
+    else player.play(viewing.channel, 'record', viewing.seed)
     crate.close()
   }
   save.onclick = () => {
@@ -280,6 +285,9 @@ export function recordCrate(player: CratePlayer) {
       $('.sleeve').innerHTML = sleeveArt(record)
       mark()
     }
-    if (crate.open) buttons()
+    if (crate.open) {
+      buttons()
+      tapes.update()
+    }
   }
 }

@@ -149,7 +149,7 @@ async function testStorageFallback(p) {
   await p.tap('.cover')
   await p.tap('#save-record')
   assert.match(await p.textContent('#crate-note'), /only in this tab/)
-  await p.tap('#crate form button')
+  await p.tap('#crate [aria-label="Close record crate"]')
   await p.tap('.cover')
   assert.equal(await p.locator('#shelf button').count(), 1)
   await p.tap('#record-play')
