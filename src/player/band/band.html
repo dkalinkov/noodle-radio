@@ -1,0 +1,26 @@
+<dialog id="band" aria-labelledby="band-title">
+  <form method="dialog">
+    <h3 id="band-title">Play with the band</h3>
+    <button aria-label="Close band controls">×</button>
+  </form>
+  <div class="band-track flex">
+    <button id="band-play" class="circle" aria-label="Play">
+      <svg width="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="start" d="M5 2L22 12 5 22Z" />
+        <path class="stop" d="M5 3H10V21H5ZM14 3H19V21H14Z" />
+      </svg>
+    </button>
+    <div>
+      <strong id="band-song"></strong>
+      <p id="band-status" role="status"></p>
+    </div>
+    <button id="band-reset">Reset all</button>
+  </div>
+  <div id="parts"></div>
+  <div class="beat-heading flex">
+    <strong>Drum loop</strong>
+    <button id="clear-beat">Clear pads</button>
+  </div>
+  <div id="pads" role="group" aria-label="One bar of drums" aria-describedby="beat-help"></div>
+  <p id="beat-help"></p>
+</dialog>
