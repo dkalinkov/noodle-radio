@@ -1,0 +1,81 @@
+<dialog class="mix-dialog" id="sounds" aria-labelledby="sounds-title">
+  <form method="dialog">
+    <h3 id="sounds-title">Sounds of Tokyo</h3>
+    <button aria-label="Close sound controls">×</button>
+  </form>
+  <div class="mix-track flex">
+    <button id="sounds-play" class="circle" aria-label="Play">
+      <svg width="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="start" d="M5 2L22 12 5 22Z" />
+        <path class="stop" d="M5 3H10V21H5ZM14 3H19V21H14Z" />
+      </svg>
+    </button>
+    <div>
+      <strong id="sounds-song"></strong>
+      <p id="sounds-status" role="status"></p>
+    </div>
+    <button id="sounds-reset" disabled>All off</button>
+  </div>
+  <div id="layers">
+    <div id="rain">
+      <button aria-label="Tokyo rain" aria-pressed="false">
+        <svg viewBox="0 0 56 56" aria-hidden="true">
+          <path
+            fill="#90d5fb"
+            d="M13 32a9 9 0 0 1-1-18 10 10 0 0 1 17-5 13 13 0 0 1 19 9 7.4 7.4 0 0 1-3 14Z"
+          />
+          <path fill="none" d="M12 14q4 0 6 3M29 9l2 4M48 18h-4" />
+          <path
+            fill="#63b5ef"
+            d="M15 37q-8 7-5 10 6 4 5-10ZM30 38q-8 9-5 12 6 4 5-12ZM45 37q-8 7-5 10 6 4 5-10Z"
+          />
+        </svg>
+      </button>
+    </div>
+    <div id="shop">
+      <button aria-label="Ramen shop" aria-pressed="false">
+        <svg viewBox="0 0 56 56" aria-hidden="true">
+          <path fill="var(--pink)" d="M7 17h42v32H7z" />
+          <path fill="var(--ink)" d="M12 25h15v24H12zM32 25h12v15H32z" />
+          <path stroke="var(--butter)" d="M15 29v15m5-15v15m4-15v15m11-15h6m-6 4h6m-6 4h6" />
+          <path fill="var(--tomato)" d="M9 7h38l6 10v2q-3 7-10 2-5 5-10 0-5 5-10 0-5 5-10 0-7 5-10-2v-2Z" />
+          <path
+            fill="var(--paper)"
+            d="M13 21v-4l4-10h7l-1 10v4q-5 5-10 0Zm20 0v-4L32 7h7l4 10v4q-5 5-10 0Z"
+          />
+          <path d="M3 17h50M4 49h48" />
+        </svg>
+      </button>
+    </div>
+    <div id="train">
+      <button aria-label="Passing trains" aria-pressed="false">
+        <svg viewBox="0 0 56 56" aria-hidden="true">
+          <path d="m19 40-9 12m27-12 9 12M14 48h28M20 6V3h16v3" fill="none" />
+          <rect x="10" y="6" width="36" height="37" rx="8" fill="#87dbc9" />
+          <rect x="15" y="12" width="26" height="14" rx="2" fill="var(--ink)" />
+          <path d="M10 30h36M29 13v12" stroke="var(--paper)" />
+          <path d="m20 21 5-5m8 6 5-5" stroke="var(--paper)" stroke-width="1.8" />
+          <circle cx="18" cy="36" r="3" fill="var(--butter)" />
+          <circle cx="38" cy="36" r="3" fill="var(--butter)" />
+        </svg>
+      </button>
+    </div>
+    <div id="vinyl">
+      <button aria-label="Vinyl crackle" aria-pressed="false">
+        <svg viewBox="0 0 56 56" aria-hidden="true">
+          <circle cx="28" cy="28" r="23" fill="var(--ink)" />
+          <circle cx="28" cy="28" r="11" fill="var(--butter)" />
+          <circle cx="28" cy="28" r="2" fill="var(--ink)" />
+          <path
+            d="M10 27q1-12 13-16m23 18q-1 12-13 16M14 28q1-9 8-12m20 12q-1 9-8 12"
+            stroke-width="1.7"
+            fill="none"
+            stroke="var(--paper)"
+          />
+          <path d="M43 3q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9Z" fill="var(--pink)" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <p class="mix-hint" id="sounds-help" role="status">Tap an icon to turn a sound on or off.</p>
+</dialog>

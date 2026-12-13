@@ -7,6 +7,7 @@ import { stationButtons } from './controls/stations.js'
 import { channels } from '../shared/stations.js'
 import { recordCrate } from './collection/crate.js'
 import { bandControls } from './band/band.js'
+import { soundControls } from './sounds/sounds.js'
 import { animation } from './mascot/animation.js'
 import { selected, seed, live, updateListeningLink } from './controls/links.js'
 import { low, lowPower, status } from './controls/power.js'
@@ -44,6 +45,7 @@ export const player = new Transport(selected, seed, live, {
   },
 })
 const band = bandControls(player)
+const updateSounds = soundControls(player)
 export const display = animation(player, band.tick)
 const updateRecord = recordCrate({
   get personalTrack() {
@@ -66,6 +68,7 @@ function show() {
   const { record } = player
   status(active, player.adaptive)
   band.update()
+  updateSounds()
   display.requestDraw()
   const c = channels[selected]
   controls.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.id) === selected)))

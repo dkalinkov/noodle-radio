@@ -307,8 +307,19 @@ input[type='range'] {
   height: 3px;
 }
 .info {
-  gap: 8px;
+  gap: 4px;
 }
+.phone .info {
+  gap: 0;
+}
+.phone .info button:focus-visible {
+  outline-offset: -1px;
+  border-radius: 50%;
+}
+.phone .brand {
+  gap: 6px;
+}
+#sounds-open,
 #info {
   width: 40px;
   height: 40px;
@@ -560,9 +571,13 @@ header button:focus-visible,
 /* On landscape phones the poster scales down to about 36%. Keep the
    artwork in place and use some of the wave's space for touch targets. */
 @media (max-height: 570px), (max-width: 920px) {
-  #panel:not(.phone) :is(nav button, #info, .clock, .again, #mute, #level, .list, .live) {
+  #panel:not(.phone) :is(nav button, #info, #sounds-open, .clock, .again, #mute, #level, .list, .live) {
     min-width: 68px;
     height: 68px;
+  }
+  #panel:not(.phone) nav {
+    left: 46%;
+    gap: 20px;
   }
   #panel:not(.phone) nav button {
     font-size: 20px;
