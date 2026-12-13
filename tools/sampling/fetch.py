@@ -4,14 +4,14 @@ from pathlib import Path
 import zipfile
 
 from tools.download import download
+from tools.sampling import WAV_DIR
 
-folder = Path(".cache/in")
-folder.mkdir(parents=True, exist_ok=True)
+WAV_DIR.mkdir(parents=True, exist_ok=True)
 urls = json.loads(Path("tools/sampling/urls.json").read_text())
 
 
 def fetch(name):
-    download(urls[name], folder / name, minimum=10000, timeout=35)
+    download(urls[name], WAV_DIR / name, minimum=10000, timeout=35)
 
 
 for name, kit in [("jazz", "virtuosity-jazz"), ("perc", "virtuosity-percussion")]:
@@ -19,7 +19,7 @@ for name, kit in [("jazz", "virtuosity-jazz"), ("perc", "virtuosity-percussion")
     with zipfile.ZipFile(download(url, ".cache/" + name + ".zip", timeout=0)) as archive:
         for path in archive.namelist():
             if path.endswith(".wav"):
-                target = folder / Path(path).name.split(" - ")[-1]
+                target = WAV_DIR / Path(path).name.split(" - ")[-1]
                 target.write_bytes(archive.read(path))
 
 print(len(urls), flush=True)

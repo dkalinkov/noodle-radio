@@ -104,7 +104,9 @@ Run `npm run build` from the root to update the player. To publish a regenerated
 
 ## Rebuilding the instrument bank
 
-Only needed when changing the recordings. Requires Python 3, NumPy, SciPy, SoundFile, curl and FFmpeg. See [credits.txt](../assets/samples/credits.txt) and [urls.json](../tools/sampling/urls.json) for sources. The downloads are several hundred MB. Run the following from the project root, then regenerate the HTML and sampler.
+Only needed when changing the recordings. Requires Python 3, NumPy, SciPy, SoundFile, curl and FFmpeg. See [credits.txt](../assets/samples/credits.txt) and [urls.json](../tools/sampling/urls.json) for sources. Run `python tests/engine/sampling.py` from the project root to test the main bank rebuild offline. It substitutes short tones for the recordings and checks the resulting cue sheet in a temporary directory.
+
+For a real rebuild, the fetch step downloads several hundred MB of recordings into `.cache/in/`. Run the following from the project root, then regenerate the HTML and sampler.
 
 ```bash
 python -m tools.sampling.fetch

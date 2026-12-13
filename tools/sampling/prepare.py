@@ -2,6 +2,7 @@
 import numpy as np, soundfile as sf
 from scipy import signal
 from pathlib import Path
+from tools.sampling import WAV_DIR
 import re, json,subprocess
 SR=32000
 # A sync mark outside the cue list lets the player measure MP3 priming on any decoder.
@@ -12,7 +13,7 @@ pos=len(pilot)
 cues={}
 def add(track,file,seconds,note=0,vel=0,correction=0,hi=50,lo=13500):
  global pos
- x,sr=sf.read('in/'+file+'.wav',always_2d=True)
+ x,sr=sf.read(WAV_DIR / (file+'.wav'),always_2d=True)
  x=x[:int((seconds+.35)*sr)].mean(1)
  x=signal.sosfilt(signal.butter(2,[hi,lo],fs=sr,btype='bandpass',output='sos'),x)
  x=signal.resample_poly(x,SR,sr)
@@ -34,7 +35,7 @@ def add(track,file,seconds,note=0,vel=0,correction=0,hi=50,lo=13500):
  pos+=len(x)+2000
 def pitch(t,octave):
  return int(t[-1])*12+octave+{'c':0,'d':2,'eb':3,'e':4,'f#':6,'gb':6,'g#':8,'a':9,'a#':10}[t[:-1].lower()]
-for p in sorted(Path('.cache/in').glob('*.wav')):
+for p in sorted(WAV_DIR.glob('*.wav')):
  f=p.stem
  if f.startswith('vc-JHPiano'):
   n=pitch(f.split('_')[3],12)
