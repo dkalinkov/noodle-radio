@@ -102,7 +102,7 @@ For a faster check, `node ../../tools/sampling/render.cjs 2 421` renders only tw
 
 ## Updating the local demo
 
-Run `npm run build` from the root to update the player. To publish a regenerated listening comparison, copy `.cache/test/Noodle-Radio.mp3` to the root separately.
+Run `npm run build` from the root to update the player, then refresh the page. If the `noodle-radio-demo.service` user service is running, it already serves the root copy on port 8787. Otherwise follow the [local demo instructions](../README.md#local-demo). To publish a regenerated listening comparison, copy `.cache/test/Noodle-Radio.mp3` to the root separately.
 
 ## Rebuilding the instrument bank
 
