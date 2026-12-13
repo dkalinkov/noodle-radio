@@ -34,13 +34,53 @@
         stroke-linejoin="round"
       />
     </svg>
-    <select id="lighting" aria-label="Shop clock and lighting">
-      <option value="auto">Follow Tokyo time</option>
-      <option value="local">Follow local time</option>
-      <option value="morning">Pastel morning</option>
-      <option value="day">Pink afternoon</option>
-      <option value="sunset">Golden hour</option>
-      <option value="night">Neon night</option>
+    <select id="lighting" class="sky-picker" aria-label="Shop clock and lighting">
+      <option value="auto">
+        <svg viewBox="0 0 46 34" aria-hidden="true">
+          <circle cx="30" cy="14" r="11" fill="var(--pink)" stroke="none" />
+          <path d="M21 2v5M6 31h30" />
+          <path fill="var(--tomato)" d="M19 7h4c1 10 3 18 10 24h-7q-5-10-10 0H9c7-6 9-14 10-24Z" />
+          <path d="M17 12h8v4h-8zM13 21h16v3H13z" fill="var(--paper)" />
+        </svg>
+        Follow Tokyo time
+      </option>
+      <option value="local">
+        <svg viewBox="0 0 46 34" aria-hidden="true">
+          <circle cx="21" cy="17" r="13" fill="#87dbc9" />
+          <path d="M21 9v8l5 3" stroke-width="2.8" />
+          <path fill="var(--butter)" d="M34 2q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z" />
+        </svg>
+        Follow local time
+      </option>
+      <hr />
+      <option value="morning">
+        <svg viewBox="0 0 46 34" aria-hidden="true">
+          <path fill="#fff1be" d="M10 26a12 12 0 0 1 24 0" />
+          <path fill="#fff5f9" d="M-2 17Q4 14 8 19Q15 16 19 24H-2M48 22q-9-9-16 0-5-1-7 5h23" />
+        </svg>
+        Pastel morning
+      </option>
+      <option value="day">
+        <svg viewBox="0 0 46 34" aria-hidden="true">
+          <circle cx="23" cy="17" r="8" fill="var(--butter)" />
+          <path d="M23 3v2m0 24v2M9 17h2m24 0h2M13 7l2 2m16 16 2 2M13 27l2-2M31 9l2-2" />
+        </svg>
+        Pink afternoon
+      </option>
+      <option value="sunset">
+        <svg viewBox="0 0 46 34" aria-hidden="true">
+          <path fill="var(--butter)" d="M10 20a13 13 0 0 1 26 0Z" />
+          <path d="M0 20h46M15 24h16m-12 4h8" />
+        </svg>
+        Golden hour
+      </option>
+      <option value="night">
+        <svg viewBox="0 0 46 34" aria-hidden="true">
+          <path fill="var(--butter)" d="M24 5a12 12 0 1 0 6 20Q16 24 24 5Z" />
+          <path fill="var(--pink)" d="M34 5q0 7 6 8-6 1-6 8-1-7-7-8 6-1 7-8Z" />
+        </svg>
+        Neon night
+      </option>
     </select>
   </label>
   <button

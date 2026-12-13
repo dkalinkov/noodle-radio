@@ -1,0 +1,131 @@
+/* Keep the paper and ink colors on system pickers that allow option styles. */
+.sky-picker option {
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    730 17px/1.2 Bric,
+    sans-serif;
+}
+
+/* The closed selects overlay the clock and the Settings row. Their menus
+   live in the top layer, outside the scaled poster and the scrolling dialog. */
+@supports (appearance: base-select) and selector(::picker(select)) and (top: anchor(bottom)) {
+  .clock,
+  .preference:has(.sky-picker) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sky-picker,
+  .sky-picker::picker(select) {
+    appearance: base-select;
+  }
+  .sky-picker::picker(select) {
+    --menu-width: min(292px, 100vw - 24px);
+    color: var(--ink);
+    background: var(--paper);
+    width: var(--menu-width);
+    min-width: 0;
+    max-height: calc(100dvh - 60px);
+    padding: 6px;
+    margin: 0;
+    border: 3px solid;
+    border-radius: 18px;
+    box-shadow: 0 5px var(--ink);
+    scrollbar-color: var(--ink) var(--paper);
+    overscroll-behavior: contain;
+    position-area: none;
+    position-anchor: auto;
+    position-try-fallbacks: none;
+    inset: auto;
+    right: clamp(12px, anchor(right), 100vw - var(--menu-width) - 12px);
+    top: calc(anchor(bottom) + 4px);
+  }
+  #settings-lighting::picker(select) {
+    width: anchor-size(width);
+    right: anchor(right);
+    top: auto;
+    bottom: calc(anchor(top) - 10px);
+  }
+  .sky-picker option {
+    padding: 6px 12px 6px 9px;
+    min-height: 48px;
+    gap: 12px;
+    letter-spacing: -0.02em;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .sky-picker option::checkmark {
+    display: none;
+  }
+  .sky-picker hr {
+    height: 1.5px;
+    margin: 6px 8px;
+    border: none;
+    background: #bea582;
+  }
+  #settings-lighting hr {
+    margin-block: 4px;
+  }
+  .sky-picker option svg {
+    flex: none;
+    width: 44px;
+    height: 32px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-width: 2.3;
+  }
+  .sky-picker hr ~ option svg {
+    background: linear-gradient(var(--sky-swatch));
+    border: 2px solid;
+    border-radius: 7px;
+  }
+  .sky-picker option:checked {
+    background: var(--butter);
+  }
+  .sky-picker option:checked::after {
+    content: '';
+    width: 13px;
+    height: 7px;
+    margin: -3px 1px 0 auto;
+    border: solid;
+    border-width: 0 0 3px 3px;
+    transform: rotate(-48deg);
+  }
+  #settings-lighting option {
+    min-height: 40px;
+    padding-block: 4px;
+  }
+  .sky-picker option:focus-visible {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .sky-picker option:not(:checked):hover {
+      background: var(--pink);
+    }
+  }
+  .clock:has(select:open) > svg:last-of-type,
+  .preference:has(select:open) .down {
+    transform: rotate(180deg);
+  }
+  @media (max-height: 520px) {
+    #settings-lighting::picker(select) {
+      inset: 0;
+      margin: auto;
+      max-height: calc(100dvh - 24px);
+    }
+    .sky-picker option {
+      min-height: 44px;
+      padding-block: 4px;
+    }
+  }
+  @media (max-height: 360px) {
+    #lighting::picker(select) {
+      max-height: calc(100dvh - 48px);
+    }
+    .sky-picker option {
+      min-height: 40px;
+    }
+  }
+}

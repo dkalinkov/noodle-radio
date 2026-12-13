@@ -50,6 +50,7 @@ const styles = [
   'poster',
   'player',
   'settings/settings',
+  'tokyo/picker',
   'collection/crate',
   'band/band',
   'sounds/sounds',

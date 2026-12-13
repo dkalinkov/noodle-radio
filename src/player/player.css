@@ -538,7 +538,7 @@ header button:focus-visible,
   font-size: 15px;
   height: 40px;
 }
-.phone .clock svg:first-child {
+.phone .clock > svg:first-child {
   width: 20px;
 }
 /* On landscape phones the poster scales down to about 36%. Keep the
