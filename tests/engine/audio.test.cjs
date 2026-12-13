@@ -149,3 +149,41 @@ test('Selecting the current lead voice keeps its level instead of double-attenua
     assert(ratio > 0.85 && ratio < 1.15, `${voice} ratio ${ratio.toFixed(2)}`)
   }
 })
+
+test('Tape edits cross stations, carry a long fade into a fast second bar and loop', () => {
+  const tracks = [
+    { channel: 4, seed: 30 },
+    { channel: 5, seed: 12 },
+    { channel: 3, seed: 23 },
+  ]
+  for (const [index, { channel, seed }] of tracks.entries()) {
+    const song = makeSong(channel, seed)
+    const next = station(
+      channel,
+      seed,
+      renderer.bank,
+      { light: true },
+      undefined,
+      {},
+      { index: song.bars.length - 1, mix: {} },
+      { tracks, index },
+    )
+    const target = (index + 1) % tracks.length
+    const first = next()
+    assert.equal(first.track.tapeIndex, target)
+    assert.equal(first.track.channel, tracks[target].channel)
+    assert.equal(first.track.seed, tracks[target].seed)
+    assert.equal(first.bar.offset, 0)
+    const second = next()
+    assert.equal(second.bar.offset, first.left.length)
+    if (!index) {
+      assert(song.fade > first.left.length)
+      const dry = station(5, 12, renderer.bank, { light: true })
+      dry()
+      const plain = dry().left
+      const end = song.fade - first.left.length
+      assert.notDeepEqual(second.left.subarray(0, end), plain.subarray(0, end))
+      assert.deepEqual(second.left.subarray(end), plain.subarray(end))
+    }
+  }
+})

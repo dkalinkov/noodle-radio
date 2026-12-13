@@ -1,13 +1,13 @@
 import { sameMix, type BandMix } from '../shared/band.js'
 import type { RenderedBar, RenderRequest } from '../shared/messages.js'
-import type { SongInfo, StationId } from '../shared/music.js'
+import type { Mixtape, SongInfo, StationId } from '../shared/music.js'
 import { SR } from '../shared/stations.js'
 import { songInfo } from '../shared/song.js'
 import { broadcastAt } from '../radio/broadcast.js'
 import { loadInstruments, url } from './banks.js'
 import { Scheduler, utcFrame } from './scheduler.js'
 
-type Action = 'live' | 'record' | 'skip' | 'replay' | null
+type Action = 'live' | 'record' | 'skip' | 'replay' | 'tape' | null
 const randomSeed = () => Math.floor(Math.random() * 4294967296)
 interface Listener {
   change(): void
@@ -33,12 +33,14 @@ export class Transport {
   failed = false
   adaptive = false
   record: SongInfo
+  tapeIndex = 0
 
   constructor(
     public selected: StationId,
     seed: number | null,
     public live: boolean,
     private listener: Listener,
+    public tape?: Mixtape,
   ) {
     this.record = live ? broadcastAt(selected, utcFrame()) : songInfo(selected, seed ?? randomSeed())
   }
@@ -62,6 +64,10 @@ export class Transport {
     const { now, bar } = audio
     if (!now || !bar) return
     if (now !== previous) {
+      if (now.tapeIndex !== undefined) {
+        this.tapeIndex = now.tapeIndex
+        this.selected = now.channel
+      }
       this.record = now
       this.listener.track(now, this.live)
       if (!document.hidden) this.listener.change()
@@ -137,6 +143,7 @@ export class Transport {
         seed: track.seed,
         liveFrame: track.utc,
         after: { index: bar.index, mix: bar.mix },
+        tape: this.queue(track.tapeIndex),
       }
     } else {
       if (audio.ahead - audio.ctx.currentTime >= 6) return
@@ -188,7 +195,7 @@ export class Transport {
     if (!this.audio) throw Error('Audio device unavailable')
     this.clearEdit()
     this.replaceAt = null
-    if (channel !== this.selected) this.mix = {}
+    if (channel !== this.selected && !this.tape) this.mix = {}
     const id = ++this.generation
     // Keep the outgoing jacket on Skip until its successor is audible.
     if (this.live) this.record = broadcastAt(channel, utcFrame())
@@ -213,7 +220,7 @@ export class Transport {
     this.ready
       .then(() => {
         if (id !== this.generation || !this.job) return
-        this.request = { id, ch: channel, seed, skip: action === 'skip' }
+        this.request = { id, ch: channel, seed, skip: action === 'skip', tape: this.queue(this.tapeIndex) }
         this.fill()
       })
       .catch((err) => {
@@ -224,7 +231,26 @@ export class Transport {
       })
   }
 
-  async play(ch = this.selected, action: Action = null, savedSeed?: number) {
+  private queue(index?: number) {
+    if (this.tape && index !== undefined) return { tracks: this.tape.tracks, index }
+  }
+
+  playTape(tape: Mixtape, index = 0) {
+    this.tape = tape
+    this.tapeIndex = index
+    const track = tape.tracks[index]
+    return this.play(track.channel, 'tape', track.seed)
+  }
+
+  selectStation(ch: StationId) {
+    return this.tape ? this.play(ch, 'record', randomSeed()) : this.play(ch)
+  }
+
+  async play(ch = this.selected, action: Action = null, savedSeed?: number): Promise<void> {
+    if (this.tape && action === 'skip') {
+      return this.playTape(this.tape, (this.tapeIndex + 1) % this.tape.tracks.length)
+    }
+    if (action === 'record' || action === 'live') this.tape = undefined
     let device
     try {
       if (this.audio?.ctx.state === 'closed') this.fail()

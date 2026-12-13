@@ -170,8 +170,10 @@ export function bandControls(player: Transport) {
   function update() {
     if (station !== player.selected) {
       station = player.selected
-      original()
-      paint()
+      if (!player.tape || sameMix(player.mix, {})) {
+        original()
+        paint()
+      }
     }
     if (!dialog.open) return
     $('#band-song').textContent = player.record.title

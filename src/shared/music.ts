@@ -4,6 +4,11 @@ export interface RecordId {
   seed: number
 }
 
+export interface Mixtape {
+  name: string
+  tracks: RecordId[]
+}
+
 export interface SongInfo extends RecordId {
   title: string
   key: string
@@ -19,6 +24,7 @@ export interface Identity extends SongInfo {
 export interface Track extends Identity {
   duration: number
   utc?: number
+  tapeIndex?: number
 }
 
 export interface BroadcastSlot extends SongInfo {

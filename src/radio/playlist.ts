@@ -1,7 +1,7 @@
 import type { BandMix, EditPoint } from '../shared/band.js'
 import type { Instruments, Song, Stereo } from '../engine/score.js'
 import type { BroadcastSlot, StationId } from '../shared/music.js'
-import type { AudioBlock } from '../shared/messages.js'
+import type { AudioBlock, Tune } from '../shared/messages.js'
 import { SR } from '../shared/stations.js'
 import { overlapFrames } from '../shared/song.js'
 import { broadcastAt } from './broadcast.js'
@@ -39,12 +39,15 @@ export function station(
   liveFrame?: number,
   mix?: BandMix,
   after?: EditPoint,
+  tape?: Tune['tape'],
 ) {
   let song: Song | null = null,
     render: (settings?: BandMix) => Stereo,
     index: number,
     offset: number,
-    tail: Stereo | null = null
+    tail: Stereo | null = null,
+    tailOffset = 0,
+    tapeIndex = tape?.index ?? 0
   const live = liveFrame !== undefined
   // Rebuild the anchor bar with its original instruments so sustained notes
   // and the outgoing record's tail can ring across the edit.
@@ -69,6 +72,7 @@ export function station(
     if (!song) {
       const slot = liveFrame !== undefined && broadcastAt(channel, liveFrame)
       song = slot ? broadcastSong(slot) : makeSong(channel, seed)
+      if (tape) song.meta.tapeIndex = tapeIndex
       index = offset = 0
       if (after) {
         while (index < after.index) offset += song.bars[index++].frames
@@ -88,20 +92,25 @@ export function station(
     let pair = render(settings)
     if (tail) {
       const n = tail[0].length
-      for (let i = 0; i < n; i++) {
-        const t = i / (n - 1),
+      // A slow outro can overlap more than one bar of a fast tape track.
+      for (let i = 0; i < pair[0].length && tailOffset < n; i++, tailOffset++) {
+        const t = tailOffset / (n - 1),
           angle = (channel === 5 ? Math.sqrt(Math.sqrt(t)) : t) * Math.PI * 0.5
         const a = Math.cos(angle),
           b = Math.sin(angle)
-        for (let side = 0; side < 2; side++) pair[side][i] = tail[side][i] * a + pair[side][i] * b
+        for (let side = 0; side < 2; side++) pair[side][i] = tail[side][tailOffset] * a + pair[side][i] * b
       }
-      tail = null
+      if (tailOffset === n) tail = null
     }
     offset += frames
     if (++index === song.bars.length) {
       tail = [pair[0].slice(-song.fade), pair[1].slice(-song.fade)]
+      tailOffset = 0
       pair = [pair[0].slice(0, -song.fade), pair[1].slice(0, -song.fade)]
-      if (!live) seed = successor(song.meta)
+      if (tape) {
+        tapeIndex = (tapeIndex + 1) % tape.tracks.length
+        ;({ channel, seed } = tape.tracks[tapeIndex])
+      } else if (!live) seed = successor(song.meta)
       song = null
     }
     return { left: pair[0], right: pair[1], track, bar }

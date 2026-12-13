@@ -32,7 +32,7 @@ export function createRenderer(send: (block: RenderedBar) => void, time = () => 
       if (!complete(bank)) throw Error('Instrument banks are still loading')
       // Next works even on a jacket selected before the first press of Play.
       const seed = data.skip ? successor(identity(data.ch, data.seed)) : data.seed
-      compose = station(data.ch, seed, bank, quality, data.liveFrame, data.mix, data.after)
+      compose = station(data.ch, seed, bank, quality, data.liveFrame, data.mix, data.after, data.tape)
       current = data.id
     }
     if (current !== data.id || !compose) return
