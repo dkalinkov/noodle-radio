@@ -56,6 +56,14 @@ The [clock](../src/player/tokyo/clock.html) and [skyline](../src/player/tokyo/to
 
 [crate.ts](../src/player/collection/crate.ts) stores station names and unsigned 32-bit seeds in a versioned list under `noodle-records-v1`. The version identifies the song and cover generators. Preserve the old mappings or provide a migration if those generators change. Each page of the crate draws at most five saved thumbnails. PNG downloads embed the bundled fonts and rasterize the selected jacket only on request.
 
+## Daily Special and stamp cards
+
+[daily.ts](../src/player/collection/daily.ts) counts Tokyo calendar days from 1 January 2020, edition 1. The station cycles through Lo-fi, Vaporwave, Techno Funk, Sunset Express, Night Market and Last Train. Adding the edition number to `0xda110000` gives the song seed. The pair identifies the edition in saved records and mixtapes, so the sleeve and PNG export can print the date and [station seal](../src/player/collection/stamp.ts) without storing an image. Keep the epoch, rotation and seed offset stable across releases.
+
+`#daily` opens today’s record. **Copy link** uses a fixed date such as `#daily=2026-12-13`. The player rejects impossible and future dates. The [stamp card](../src/player/collection/stamp-card.ts) checks the Tokyo date again when the listener stamps. Midnight updates eligibility and the chalkboard without changing the open record or interrupting playback. The timer stops in hidden tabs and resynchronizes when the page returns.
+
+`noodle-stamps-v1` stores the collected edition numbers separately from saved records. Removing a record leaves its stamp intact. As with the crate, storage failures keep pending stamps in memory, and other tabs receive updates through storage events. Each browser uses its own clock and collection.
+
 ## Mixtapes
 
 [tape.ts](../src/player/collection/tape.ts) uses the same representation for a shared URL fragment and each entry in `noodle-tapes-v1`. In `#tape=1.3n.4u.5c&name=After+Hours`, the first number is the format version. Each following token starts with a station ID and ends with a base-36 seed. For example, `3n` means Lo-fi, seed 23. The player validates the version, name, track count and seed bounds before opening a link. [cassette.ts](../src/player/collection/cassette.ts) uses those values to draw the same cassette everywhere.

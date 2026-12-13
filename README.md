@@ -63,6 +63,14 @@ The links open the public player. For an offline file or another host, append th
 
 For a quick listen, the [72-second comparison](Noodle-Radio.mp3) pairs two versions of the first three songs. Each pair plays 12 seconds from the previous engine followed by 12 seconds from the newer one.
 
+### Daily Special
+
+Open the [Daily Special](https://noodle.ntropic-labs.com/#daily) or tap the chalkboard beside the mascot. Everyone gets the same numbered record. The station rotates at midnight in Tokyo, even when your shop clock shows local time.
+
+Tap **Stamp card** to save the record and collect its stamp. You can earn one per Tokyo day. Each card holds six stamps. Tap any stamp to revisit its record, even if you’ve removed it from your saved records. Missing a day keeps your collection intact.
+
+**Copy link** shares that exact edition. Friends can play it later, but only today’s special earns a stamp. Your stamps stay in this browser at the address you used. If storage is unavailable, new stamps last until you close the tab.
+
 ### Mixtapes
 
 Open [Midnight in Shibuya](https://noodle.ntropic-labs.com/#tape=1.3n.4u.5c.0bp.17gp.26tw&name=Midnight+in+Shibuya) for all six records above. Press **Play tape** or pick a track to start there. **Save tape** adds a copy to your crate.
@@ -125,7 +133,7 @@ Run `npm run check` for both TypeScript targets, ESLint, Prettier and the standa
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Seeded scores, UTC boundaries, offline playback, mixtape sharing, band edits, ambience, station art and dance moves, Tokyo and local lighting, and cover export |
+| `npm test` | Seeded scores, UTC boundaries, offline playback, daily stamps, mixtape sharing, band edits, ambience, station art and dance moves, Tokyo and local lighting, and cover export |
 | `npm run test:playback` | Two listeners, sleep and recovery, rapid station changes and automatic song transitions |
 | `npm run test:scores` | Pitch, duration and variety across 400 songs per station |
 | `npm run test:audio` | Sample integrity, tuning, live joins and stereo reference renders for all six stations. Requires FFmpeg |
@@ -136,14 +144,15 @@ The [tests](tests) build a separate player under `.cache/test/`. The standalone 
 
 ### Now playing
 
+- [Daily Special](#daily-special) brings a new numbered record and a stamp to collect each Tokyo day.
 - [Mixtapes](#mixtapes) collect up to 24 songs from all six stations on a cassette you can share with one link.
 - [Play with the band](#play-with-the-band) on all six stations. Swap instruments, switch parts on or off and program an eight-step drum loop. [See how edits stay in time](docs/engine.md#band-controls).
 - [Sounds of Tokyo](docs/engine.md#sounds-of-tokyo) adds rain, ramen shop chatter, passing trains and vinyl crackle. Each sound starts off and works offline.
 - Optional [station looks](#listening-guide) give each station its own skyline details, outfit and [dance moves](docs/engine.md#dancing-to-the-music). Watch for an extra move every other bar.
 
-### Next up · Daily special
+### Next up · Share your mix
 
-Issue a collectible record each Tokyo day for everyone to discover.
+Send a link that plays your instrument choices and drum pattern with the record.
 
 Keep the radio playable offline as a single file. Test longer sessions on physical phones for battery use, heat and background playback.
 
