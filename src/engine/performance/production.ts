@@ -1,5 +1,6 @@
+import type { BandMix } from '../../shared/band.js'
 import type { Voice, ProducedBar, ProducedScore, Quality, Play, Stereo } from '../score.js'
-import { SR } from '../../shared/stations.js'
+import { attackOffset, SR } from '../../shared/stations.js'
 import { dice } from '../../shared/song.js'
 import { answer, bandClock } from './ensemble.js'
 import { room } from '../mixing/room.js'
@@ -12,7 +13,7 @@ const cycle = 32768,
 const sine = Float32Array.from({ length: cycle }, (_, i) => Math.sin((i * 2 * Math.PI) / cycle))
 const wave = (x: number) => sine[(x | 0) & mask]
 function strike(pair: Stereo, at: number, length: number, draw: (t: number, i: number) => void) {
-  const start = Math.max(0, Math.round((at + 0.071) * SR)),
+  const start = Math.max(0, Math.round((at + attackOffset) * SR)),
     n = Math.min(pair[0].length - start, Math.ceil(length * SR))
   for (let i = 0; i < n; i++) draw(i / SR, start + i)
 }
@@ -169,7 +170,8 @@ export function produce(
   quality: Quality,
   play: Play<Stereo>,
   first: number,
-  beginBar: (index: number) => void,
+  beginBar: (index: number, mix: BandMix, kit: Stereo, time: (s: number) => number) => void,
+  part: (next: keyof BandMix) => void,
 ) {
   const { meta, side, bars, drums, main, swing, offset } = song
   const { tempo, groove } = meta
@@ -187,14 +189,14 @@ export function produce(
     new Float32Array(9 * SR),
     new Float32Array(9 * SR),
   ])
-  function arrange(t: number) {
-    beginBar(bar)
+  function arrange(t: number, mix: BandMix = {}) {
     const b = bars[bar],
       { index, name, root, chord, final } = b
     const [kit, bottom, music] = buses
     const audible = bar >= first
+    const originalKit = audible && !mix.drums
     const snareClap = (at: number, level: number, gate: boolean) => {
-      if (audible) clap(kit, at, level, random, gate)
+      if (originalKit) clap(kit, at, level, random, gate)
       else advance(Math.ceil((gate ? 0.48 : 0.23) * SR))
     }
     const performance = drums[(bar + offset) % drums.length]
@@ -210,14 +212,15 @@ export function produce(
     const dropOut = (stripped && (index < 4 || (name === 'outro' && !club && index >= 6))) || final
     const tOf = (s: number) =>
       t + step * (s + (s % 2 === 1 ? (lofi ? 0.11 + 0.12 * swing : club ? 0.032 + 0.055 * swing : 0.038) : 0))
+    beginBar(bar, mix, kit, tOf)
     const drift = lofi ? 0.018 + 0.012 * swing : vapor ? 0.012 : 0.003
     const hit = (name: Voice, at: number, v: number, pan = 0, detune = 0, len = 1.6, layer = 0) =>
       play(kit, name, at, 0, len, v, pan, layer, 0.06, 0, detune)
     if (club && final) {
       // Two beats of the outgoing kit, then hand the downbeat to the new song.
-      if (audible) bassDrum(kit, t, 0.326, true)
+      if (originalKit) bassDrum(kit, t, 0.326, true)
       hit('open', tOf(2), 0.061, 0.25, 1.3, 0.092)
-      if (audible) bassDrum(kit, tOf(4), 0.28, true)
+      if (originalKit) bassDrum(kit, tOf(4), 0.28, true)
       snareClap(tOf(4), 0.39, false)
       hit('ride', tOf(6), 0.061, 0.21, -0.5, 1.1)
     }
@@ -225,7 +228,7 @@ export function produce(
       for (let q = 0; q < 16; q += 4) {
         if (cut && q >= 12) continue
         if (!build || index < 6 || q === 0) {
-          if (audible) bassDrum(kit, tOf(q), 0.406, true)
+          if (originalKit) bassDrum(kit, tOf(q), 0.406, true)
           hit('kick', tOf(q), 0.36, 0, 1, 0.15, 1)
         }
         if (!early || q % 8 === 4) hit('open', tOf(q + 2), peak ? 0.091 : 0.067, 0.29, 1.3, 0.092)
@@ -249,7 +252,7 @@ export function produce(
         if (club || velocity < 19 || (vapor && grid % 2 !== 0)) continue
         const v = (0.44 + 0.56 * force) * intensity
         hit('kick', at, v * (vapor ? 0.53 : 0.63), 0, vapor ? -5 : -3, 0.32, 1)
-        if (audible) bassDrum(kit, at, v * (lofi ? 0.31 : 0.27), false)
+        if (originalKit) bassDrum(kit, at, v * (lofi ? 0.31 : 0.27), false)
       } else if (snare) {
         if (vapor && velocity < 48) continue
         const delay = lofi ? 0.025 : vapor ? 0.018 : 0.003
@@ -287,6 +290,7 @@ export function produce(
       for (const s of [3, 6, 9, 15]) hit('conga', tOf(s), s === 6 ? 0.101 : 0.062, -0.36, s % 2 ? -1 : 2, 0.2)
     // The electric bass returns to the same riff. Only the pickup at the end of
     // a phrase walks into the next root. Keep the low octave clear of the kick.
+    part('bass')
     if (!dropOut || final) {
       let hits = club
         ? funkLines[groove]
@@ -363,10 +367,11 @@ export function produce(
           0,
           vapor ? 3 : 0,
         )
-        if (audible)
+        if (audible && !mix.bass)
           tone(bottom, at, pitch, len, amp * (club ? 0.128 : vapor ? 0.113 : 0.078), club ? 'pluck' : 'sub')
       }
     }
+    part('chords')
     const endChord = final || (early && vapor)
     const chords = endChord
       ? [[0, 12]]
@@ -437,7 +442,7 @@ export function produce(
           0,
           vapor ? 5 : lofi ? 2 : 0,
         )
-        if (audible && vapor && s === 0 && (!quality.light || j === 0 || j === 3))
+        if (audible && !mix.chords && vapor && s === 0 && (!quality.light || j === 0 || j === 3))
           tone(music, t + j * 0.013, key, step * 13.9, quality.light ? 0.046 : 0.038, 'pad', (j - 1.5) * 0.24)
         if (peak && lofi && s === 0)
           play(music, 'guitar', time + 0.01 + j * 0.015, key, step * (n + 0.7), 0.079, 0.41, 0, 0.2)
@@ -483,6 +488,7 @@ export function produce(
         else play(music, 'muted', tOf(s), 0, 0.05, 0.083, 0.46, 0, 0.023)
       }
     }
+    part('lead')
     if (!cut && !early && !build) answer(song, bar, voice, music, tOf, step, play)
     for (const [k, [s, key, n]] of b.phrase.entries()) {
       if (cut && s >= 11) continue
@@ -545,9 +551,9 @@ export function produce(
     }
   }
   for (; bar < first; bar++) arrange(0)
-  return function nextBar() {
+  return function nextBar(settings?: BandMix) {
     const b = bars[bar]
-    arrange(0)
+    arrange(0, settings)
     const audio = mix(buses, b.frames, b)
     for (const pair of buses) for (const bus of pair) carry(bus, b.frames)
     bar++
@@ -604,7 +610,7 @@ function consoleMix(song: ProducedScore, quality: Quality, cursor: number) {
     const target = filter * (half ? 0.41 : b.name === 'intro' && b.index < 4 ? 0.81 : 1)
     for (let i = 0; i < frames; i++, cursor++) {
       const k = cursor / SR
-      const age = cursor - SR * 0.071
+      const age = cursor - SR * attackOffset
       const phase = age / beat - Math.floor(age / beat)
       // Ease the gain toward the kick over a few milliseconds. A step
       // discontinuity here would click even if the beat had no transient.

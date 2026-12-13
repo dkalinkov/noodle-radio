@@ -1,4 +1,6 @@
 export const SR = 32000
+// Leave room for notes played ahead of the downbeat, including grace notes.
+export const attackOffset = 0.071
 export const channels = [
   { name: 'Sunset Express', style: 'City pop', bpm: [87, 108] },
   { name: 'Night Market', style: 'Pocket funk', bpm: [92, 114] },

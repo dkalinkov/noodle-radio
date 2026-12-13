@@ -1,5 +1,7 @@
+import type { BandMix } from '../../shared/band.js'
+import { playBeat } from './beat.js'
 import type { Voice, Instruments, Quality, Song, Stereo } from '../score.js'
-import { SR } from '../../shared/stations.js'
+import { attackOffset, SR } from '../../shared/stations.js'
 import { dice } from '../../shared/song.js'
 import { answer, bandClock } from './ensemble.js'
 import { produce } from './production.js'
@@ -28,11 +30,15 @@ const levels: Partial<Record<Voice, number>> = {
   crash: 1.15,
 }
 // One renderer per song. The recorder and the browser use the same path.
-export function perform(song: Song, bank: Instruments, quality: Quality, first = 0): () => Stereo {
+export function perform(
+  song: Song,
+  bank: Instruments,
+  quality: Quality,
+  first = 0,
+): (mix?: BandMix) => Stereo {
   // On a live join, advance the band's choices (including alternate takes
   // and touch) without mixing audio that predates the warm-up bar.
   let silent = first > 0
-  const model = instruments(song.meta.seed, quality)
   const { meta } = song
   const { channel, groove } = meta
   const rng = dice(meta.seed ^ 0x6a09e667).random
@@ -58,12 +64,21 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
   const takeOffset = sync(bank.touch)
   const mainOffset = sync(bank.notes),
     keysOffset = bank.keys ? sync(bank.keys) : 0
-  const history: Record<string, number[]> = {}
+  // A substituted voice has its own takes, tuning and resonator noise. The
+  // original player still advances silently, just as on a late live join.
+  function player(seed: number, random: () => number) {
+    const vary = (low: number, high: number) => low + (high - low) * random()
+    return { random, vary, model: instruments(seed, quality), history: {} as Record<string, number[]> }
+  }
+  const original = player(meta.seed, rng)
+  let custom: ReturnType<typeof player> | undefined
+  let mix: BandMix = {}
+  let part: keyof BandMix = 'drums'
   let left: Float32Array<ArrayBuffer>,
     right: Float32Array<ArrayBuffer>,
     bar = 0
   // Retrieve an actual take, choosing a neighbouring key and a softer or firmer touch.
-  function take(name: keyof typeof cues, note: number, layer: number) {
+  function take({ random, history }: typeof original, name: keyof typeof cues, note: number, layer: number) {
     const options = cues[name]
     let best = Infinity,
       result = options[0]
@@ -72,7 +87,7 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
         Math.abs(note - sample[2]) +
         1.6 * Math.abs(sample[3] - layer) +
         (history[name] === sample ? 0.25 : 0) +
-        rng() * 0.12
+        random() * 0.12
       if (cost < best) {
         best = cost
         result = sample
@@ -104,18 +119,68 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
       play('damper', at + length + 0.016, pitch, 0.31, level * 0.062, pan, 0, 0.13)
     else if (name === 'guitar' && (bar > 0 || at > 0.09) && length > 0.14 && embellish() < 0.17)
       play('shift', at - 0.064, 0, 0.109, 0.019, pan, 0, 0.027, 0, -1.7)
-    const start = Math.max(0, Math.round((at + 0.071) * SR))
-    if (pitch) model(left, right, name, start, pitch, length, release, level, pan, layer, detune, silent)
+    const choice = mix[part]
+    sample(
+      original,
+      silent || !!choice,
+      name,
+      at,
+      pitch,
+      length,
+      level,
+      pan,
+      layer,
+      release,
+      bend,
+      detune,
+      shift,
+    )
+    if (!silent && choice && typeof choice === 'string' && choice !== 'off' && pitch && name !== 'damper') {
+      const voice =
+        choice === 'tenor' && name === 'reed'
+          ? 'reed'
+          : choice === 'upright' && name === 'plucked'
+            ? 'plucked'
+            : choice
+      const gain =
+        voice === name ? 1 : choice === 'clav' ? 0.52 : choice === 'tenor' ? 0.79 : name === 'clav' ? 1.65 : 1
+      const note = choice === 'tenor' && pitch > 76 ? pitch - 12 : pitch
+      sample(custom!, false, voice, at, note, length, level * gain, pan, layer, release, bend)
+    }
+  }
+
+  function sample(
+    source: typeof original,
+    muted: boolean,
+    name: Voice,
+    at: number,
+    pitch: number,
+    length: number,
+    level: number,
+    pan: number,
+    layer: number,
+    release: number,
+    bend = 0,
+    detune = 0,
+    shift = 0,
+  ) {
+    const start = Math.max(0, Math.round((at + attackOffset) * SR))
+    if (pitch)
+      source.model(left, right, name, start, pitch, length, release, level, pan, layer, detune, muted)
     if (name === 'clav') return
     const electric = name === 'wurli' || name === 'pianet'
     const extra = extraTakes.includes(name)
     const samples = extra ? bank.touch : electric ? bank.keys : bank.notes,
       align = extra ? takeOffset : electric ? keysOffset : mainOffset
     const note = pitch
-    const [offset, size, root, , cents, gain] = take(name, note + shift, layer)
-    const speed = 2 ** ((note - root - cents + detune + r(-0.013, 0.013)) / 12)
+    const [offset, size, root, , cents, gain] = take(source, name, note + shift, layer)
+    const { vary } = source
+    const speed = 2 ** ((note - root - cents + detune + vary(-0.013, 0.013)) / 12)
     const amp =
-      (samples instanceof Int16Array ? level / 32768 : level) * gain * r(0.937, 1.052) * (levels[name] || 1)
+      (samples instanceof Int16Array ? level / 32768 : level) *
+      gain *
+      vary(0.937, 1.052) *
+      (levels[name] || 1)
     const L = amp * Math.sqrt(1 - pan),
       R = amp * Math.sqrt(1 + pan)
     const tail = length * SR
@@ -138,8 +203,8 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
               ? 0.54
               : 0.91
     const fall = 1 / Math.max(1, release * SR),
-      vibrato = (r(4.7, 5.55) * Math.PI * 2) / SR
-    if (silent) return
+      vibrato = (vary(4.7, 5.55) * Math.PI * 2) / SR
+    if (muted) return
     let src = offset + align,
       low = 0
     for (let i = 0; i < stop && src < end; i++) {
@@ -167,6 +232,24 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
       src += step
     }
   }
+  function startBar(index: number, settings: BandMix, kit: Stereo, time: (s: number) => number) {
+    bar = index
+    silent = index < first
+    part = 'drums'
+    mix = settings
+    if (silent || !(mix.lead || mix.chords || mix.bass || mix.drums)) return
+    const seed = meta.seed ^ Math.imul(index + 1, 0x7d07c9)
+    custom = player(seed, dice(seed).random)
+    if (mix.drums && mix.drums !== 'off') {
+      ;[left, right] = kit
+      const current = song.bars[index]
+      const end = current.final ? (current.frames - song.fade) / SR : Infinity
+      playBeat(mix.drums, channel, seed, time, (name, at, level, pan, tuning) => {
+        if (at + attackOffset >= end) return
+        sample(custom!, false, name, at, 0, name === 'hat' ? 0.25 : 0.42, level, pan, 1, 0.06, 0, tuning)
+      })
+    }
+  }
   if ('side' in song) {
     return produce(
       song,
@@ -176,11 +259,9 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
         play(...args)
       },
       first,
-      (index) => {
-        // The producer owns the counter, including silent bars on live joins.
-        // Only the very first downbeat needs to suppress fret shifts.
-        bar = index
-        silent = index < first
+      startBar,
+      (next) => {
+        part = next
       },
     )
   }
@@ -212,7 +293,7 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
           [0, 4, 7, 11, 14],
         ]
   )[groove]
-  function arrange(t: number, duration: number) {
+  function arrange(t: number, duration: number, settings: BandMix = {}) {
     const current = bars[bar]
     const feelBar = clock(bar)
     const { root, chord, down, bridge, solo, final, strength, refrain, lead, index: b } = current
@@ -225,6 +306,7 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
         frac = s - whole
       return t + step * (s + feel * ((1 - frac) * swing[whole % 4] + frac * swing[(whole + 1) % 4]))
     }
+    startBar(bar, settings, [left, right], time)
     const span = (s: number, len: number) => time(s + len) - time(s)
     const push = r(-0.006, 0.005),
       delay = r(0.008, 0.025),
@@ -245,11 +327,14 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
     }
     // A held tonic, pedal and a last cymbal leave a clean space for the next band.
     if (final) {
+      part = 'bass'
       play(jazz ? 'upright' : 'bass', t, root, 1.34, 0.465, 0, 0, 0.33)
+      part = 'chords'
       chord.forEach((key, i) =>
         play('piano', t + 0.013 * i, key, duration * 0.87, 0.218, -0.12 + i * 0.07, 0, 0.37),
       )
       play('piano', t + 0.064, root < 35 ? root + 36 : root + 24, duration * 0.77, 0.283, 0.13, 0, 0.44)
+      part = 'drums'
       hit(jazz ? 'ride' : 'crash', 0, jazz ? 0.087 : 0.1, 0.34, 0, -0.8)
       hit('kick', 0, jazz ? 0.2 : 0.48)
       return
@@ -363,6 +448,7 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
     if (!jazz && !b && !down && !opening) hit('crash', 0, 0.082, 0.37, 0, -0.45)
 
     // Monophonic bass line with passing notes into the next harmony.
+    part = 'bass'
     const fit = (n: number) => (n > 46 ? n - 12 : n < 28 ? n + 12 : n)
     const fifth = fit(root + current.fifth),
       oct = root > 34 ? root - 12 : root + 12,
@@ -438,6 +524,7 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
       }
     }
     // Piano voicings spread slightly under the hands. Alternate pick direction on guitar.
+    part = 'chords'
     const piano = (s: number, len: number, gain: number, keys = chord, roll = 0.008) => {
       const at = time(s) + delay + r(-0.005, 0.007) + feelBar.shift(s, 1)
       const hand = feelBar.hand(s)
@@ -501,6 +588,7 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
         if (rng() < 0.64) scratch(13)
       }
     }
+    part = 'lead'
     answer(song, bar, lead, null, time, step, (_, ...args) => play(...args))
     const line = current.phrase
     const isSax = lead === 'tenor',
@@ -557,9 +645,9 @@ export function perform(song: Song, bank: Instruments, quality: Quality, first =
   right = buffer()
   for (; bar < first; bar++) arrange(0, bars[bar].frames / SR)
   silent = false
-  return function nextBar() {
+  return function nextBar(settings?: BandMix) {
     const frames = bars[bar].frames
-    arrange(0, frames / SR)
+    arrange(0, frames / SR, settings)
     bar++
     air(left, right, frames, [1.21, 1.19, 1.57][channel])
     const result: Stereo = [left.slice(0, frames), right.slice(0, frames)]

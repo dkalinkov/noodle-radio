@@ -1,3 +1,4 @@
+import type { BandMix, EditPoint } from '../shared/band.js'
 import type { Instruments, Song, Stereo } from '../engine/score.js'
 import type { BroadcastSlot, StationId } from '../shared/music.js'
 import type { AudioBlock } from '../shared/messages.js'
@@ -36,15 +37,22 @@ export function station(
   samples: Instruments,
   quality = { light: false },
   liveFrame?: number,
+  mix?: BandMix,
+  after?: EditPoint,
 ) {
   let song: Song | null = null,
-    render: () => Stereo,
+    render: (settings?: BandMix) => Stereo,
     index: number,
     offset: number,
     tail: Stereo | null = null
   const live = liveFrame !== undefined
-  // Joining during a crossfade also needs the previous band's last chord.
-  if (liveFrame !== undefined) {
+  // Rebuild the anchor bar with its original instruments so sustained notes
+  // and the outgoing record's tail can ring across the edit.
+  if (after) {
+    next(after.mix)
+    after = undefined
+  } else if (liveFrame !== undefined) {
+    // Joining during a crossfade also needs the previous band's last chord.
     const slot = broadcastAt(channel, liveFrame)
     const elapsed = liveFrame - slot.start
     // The longest fade outlasts an entire Techno Funk bar. Use the actual
@@ -54,28 +62,30 @@ export function station(
       next()
     }
   }
-  return next
+  return () => next(mix)
 
-  function next(): AudioBlock {
+  function next(settings = mix): AudioBlock {
     const first = !song
     if (!song) {
       const slot = liveFrame !== undefined && broadcastAt(channel, liveFrame)
       song = slot ? broadcastSong(slot) : makeSong(channel, seed)
       index = offset = 0
-      if (slot && liveFrame !== undefined) {
+      if (after) {
+        while (index < after.index) offset += song.bars[index++].frames
+      } else if (slot && liveFrame !== undefined) {
         while (slot.start + offset + song.bars[index].frames <= liveFrame) {
           offset += song.bars[index++].frames
         }
-        liveFrame = slot.end
       }
-      render = perform(song, samples, quality, Math.max(0, index - 1))
-      if (index) render() // Warm up the room and let sustained notes cross the join.
+      if (slot) liveFrame = slot.end
+      render = perform(song, samples, quality, after ? index : Math.max(0, index - 1))
+      if (index && !after) render(settings) // Warm up the room and let sustained notes cross the join.
     }
     const track = first ? song.meta : null
     // Keep the original beat length when a final bar overlaps the next intro.
     const { frames, name } = song.bars[index]
     const bar = { index, frames, name, offset }
-    let pair = render()
+    let pair = render(settings)
     if (tail) {
       const n = tail[0].length
       for (let i = 0; i < n; i++) {

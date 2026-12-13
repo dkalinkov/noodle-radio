@@ -3,7 +3,13 @@ const { createHash } = require('node:crypto')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const { station, createRenderer, broadcastHour, makeSong } = require('../../.cache/test/engine.cjs')
+const {
+  station,
+  createRenderer,
+  broadcastHour,
+  makeSong,
+  successor,
+} = require('../../.cache/test/engine.cjs')
 const references = require('./reference.json')
 
 // Only decoder differences on the original recordings can skip PCM parity.
@@ -73,3 +79,73 @@ for (const { ch, seed, full, light, live, handoff } of references) {
     assert.equal(digest(join(slot.end - 1000), 3), handoff)
   })
 }
+
+test('Each part can play alone and drum pads land in the selected eighth on all stations', () => {
+  const muted = { lead: 'off', chords: 'off', bass: 'off', drums: 'off' }
+  for (const { ch, seed } of references) {
+    const listen = (mix) => station(ch, seed, renderer.bank, { light: false }, undefined, mix)()
+    const quiet = listen(muted)
+    // The tape stations still have surface noise with all four parts muted.
+    const delta = ({ left }) => left.map((sample, i) => sample - quiet.left[i])
+    for (const [part, choice] of Object.entries({ lead: 'tenor', chords: 'guitar', bass: 'upright' })) {
+      const solo = listen({ ...muted, [part]: choice })
+      assert.deepEqual(solo.bar, quiet.bar)
+      assert.deepEqual(solo.track, quiet.track)
+      assert(
+        delta(solo).some((x) => Math.abs(x) > 0.01),
+        ch + ' silent ' + part,
+      )
+      assert(solo.left.every((x) => Number.isFinite(x) && Math.abs(x) < 1))
+      assert.notDeepEqual(solo.left, listen({ ...muted, [part]: part === 'bass' ? 'bass' : 'piano' }).left)
+    }
+    const drums = delta(listen({ ...muted, drums: { kick: 16, hat: 0, snare: 0 } }))
+    const halfway = Math.floor(drums.length / 2)
+    assert(drums.subarray(0, halfway).every((x) => x === 0))
+    assert(drums.subarray(halfway, halfway + 6400).some((x) => Math.abs(x) > 0.03))
+    assert.deepEqual(quiet.left, listen({ ...muted, drums: { kick: 0, hat: 0, snare: 0 } }).left)
+  }
+})
+
+test('Rebuilding a bar for an edit retains the score and the next record', () => {
+  for (const { ch, seed } of references) {
+    const song = makeSong(ch, seed)
+    const mix = { lead: 'vibes', chords: 'wurli', bass: 'off', drums: { kick: 17, snare: 68, hat: 170 } }
+    const edit = (index) =>
+      station(ch, seed, renderer.bank, { light: true }, undefined, mix, { index, mix: {} })()
+    const middle = edit(9)
+    assert.equal(middle.track, null)
+    assert.equal(middle.bar.index, 10)
+    assert.equal(
+      middle.bar.offset,
+      song.bars.slice(0, 10).reduce((sum, b) => sum + b.frames, 0),
+    )
+    assert.equal(middle.left.length, song.bars[10].frames)
+    const first = edit(song.bars.length - 1)
+    assert.equal(first.bar.index, 0)
+    assert.equal(first.bar.offset, 0)
+    assert.equal(first.track.seed, successor(song.meta))
+  }
+})
+
+test('Selecting the current lead voice keeps its level instead of double-attenuating', () => {
+  const rms = (samples) => Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length)
+  const solo = { chords: 'off', bass: 'off', drums: 'off' }
+  const cases = [
+    [5, 'clav', (b) => b.name === 'build' && b.phrase.length > 0],
+    [2, 'tenor', (b) => b.lead === 'tenor' && b.phrase.length > 0],
+  ]
+  for (const [ch, voice, match] of cases) {
+    const { seed } = references.find((ref) => ref.ch === ch)
+    const index = makeSong(ch, seed).bars.findIndex(match)
+    assert(index > 0)
+    const render = (mix) =>
+      station(ch, seed, renderer.bank, { light: false }, undefined, mix, {
+        index: index - 1,
+        mix: { ...solo, lead: 'off' },
+      })().left
+    const quiet = render({ ...solo, lead: 'off' })
+    const level = (mix) => rms(render(mix).map((x, i) => x - quiet[i]))
+    const ratio = level({ ...solo, lead: voice }) / level(solo)
+    assert(ratio > 0.85 && ratio < 1.15, `${voice} ratio ${ratio.toFixed(2)}`)
+  }
+})
