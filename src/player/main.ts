@@ -6,6 +6,7 @@ import { Transport } from '../audio/transport.js'
 import { stationButtons } from './controls/stations.js'
 import { channels } from '../shared/stations.js'
 import { recordCrate } from './collection/crate.js'
+import { bandControls } from './band/band.js'
 import { animation } from './mascot/animation.js'
 import { selected, seed, live, updateListeningLink } from './controls/links.js'
 import { low, lowPower, status } from './controls/power.js'
@@ -42,7 +43,8 @@ export const player = new Transport(selected, seed, live, {
     progress.style.transform = 'scaleX(' + elapsed / duration + ')'
   },
 })
-export const display = animation(player)
+const band = bandControls(player)
+export const display = animation(player, band.tick)
 const updateRecord = recordCrate({
   get personalTrack() {
     return player.live ? null : (player.audio?.now ?? null)
@@ -63,6 +65,7 @@ function show() {
   }
   const { record } = player
   status(active, player.adaptive)
+  band.update()
   display.requestDraw()
   const c = channels[selected]
   controls.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.id) === selected)))
@@ -137,6 +140,7 @@ function refreshPlayer() {
   if (document.hidden) {
     clearTimeout(previewTimer)
     display.stop()
+    player.hide()
   } else player.refresh()
 }
 document.addEventListener('visibilitychange', refreshPlayer)

@@ -5,7 +5,7 @@ import { lowPower } from '../controls/power.js'
 import { $ } from '../../shared/dom.js'
 import { dancer } from './dance.js'
 
-export function animation(player: Transport) {
+export function animation(player: Transport, beat: (time: number | undefined, moving: boolean) => void) {
   const field = $('.wave'),
     values = new Uint8Array(512)
   const star = $('.star'),
@@ -32,6 +32,7 @@ export function animation(player: Transport) {
     const reduced = lowPower() || adaptive
     const playing = active && loaded && audio?.ctx.state === 'running'
     const moving = playing && !still.matches
+    beat(clock, moving && !reduced)
     // Use each scheduled bar, including rubato, rather than accumulating
     // nominal BPM. All motion shares this one visible-tab draw loop.
     if (moving && !reduced && clock !== undefined && bar && now && clock < bar.end) {
