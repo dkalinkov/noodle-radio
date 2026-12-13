@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="510" viewBox="0 0 800 510" role="img" aria-labelledby="title desc">
+  <title id="title">One file, six stations</title>
+  <desc id="desc">The standalone HTML holds the player and a music worker. The player supplies samples and requests a bar. The worker composes and mixes it, then sends stereo audio and timing back. The player schedules the sound through Web Audio.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 19px; fill: #26162c }
+    .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
+    .head { font-size: 23px; font-weight: bold }
+    .tag { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .line { fill: none; stroke: #26162c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+    .box { stroke: #26162c; stroke-width: 2.5 }
+  </style>
+  <rect width="800" height="510" rx="22" fill="#fff8ec"/>
+  <rect x="26" y="24" width="54" height="34" rx="17" fill="#26162c"/>
+  <text x="53" y="47" text-anchor="middle" class="tag" style="fill:#fff8ec">01</text>
+  <text x="96" y="52" class="title">One file, six stations</text>
+  <!-- A pocket radio -->
+  <g transform="translate(689 22)" class="line">
+    <path d="M12 9 58 -12"/>
+    <rect width="78" height="40" rx="8" fill="#ffa8c6"/>
+    <circle cx="23" cy="20" r="13" fill="#fff8ec"/>
+    <circle cx="23" cy="20" r="5" fill="#26162c"/>
+    <path d="M45 12h24M55 8v8M46 26h3m8 0h3m7 0h1"/>
+  </g>
+  <!-- Both programs ship inside the same document. -->
+  <rect x="30" y="88" width="744" height="85" rx="15" fill="#26162c"/>
+  <rect x="26" y="84" width="744" height="85" rx="15" class="box" fill="#ffdf71"/>
+  <g class="line" transform="translate(48 101)">
+    <path d="M0 0h28l14 14v37H0Z" fill="#fff8ec"/>
+    <path d="M28 0v14h14M9 33l7-7m-7 7 7 7m17-7-7-7m7 7-7 7"/>
+  </g>
+  <text x="112" y="119" class="head">Noodle-Radio.html</text>
+  <text x="112" y="148">Code, trained weights, sample banks, cue sheets, art and fonts</text>
+  <g class="line">
+    <path d="M165 173v29m-7-7 7 7 7-7M633 173v29m-7-7 7 7 7-7"/>
+    <path d="M165 372v33m-7-7 7 7 7-7"/>
+  </g>
+  <rect x="26" y="210" width="280" height="164" rx="16" class="box" fill="#ffa8c6"/>
+  <rect x="490" y="210" width="280" height="164" rx="16" class="box" fill="#a1e5d5"/>
+  <g text-anchor="middle">
+    <text x="166" y="242" class="tag">MAIN THREAD</text>
+    <text x="166" y="281" class="head">Player</text>
+    <text x="166" y="313">Read the station and seed</text>
+    <text x="166" y="341">Decode and queue audio</text>
+    <text x="630" y="242" class="tag">WEB WORKER</text>
+    <text x="630" y="281" class="head">Music engine</text>
+    <text x="630" y="313">Write the score</text>
+    <text x="630" y="341">Play and mix one bar</text>
+    <text x="398" y="257">Request a bar</text>
+    <text x="398" y="331">Audio + timing</text>
+  </g>
+  <path class="line" d="M322 272h152m-9-8 9 8-9 8M474 302H322m9-8-9 8 9 8"/>
+  <!-- Signal path in Scheduler. The analyser sits before the volume control. -->
+  <rect x="26" y="413" width="744" height="70" rx="15" fill="#26162c"/>
+  <g fill="#fff8ec" font-family="Arial, sans-serif">
+    <text x="49" y="455" class="head" style="fill:#ffdf71">Web Audio</text>
+    <text x="204" y="455" style="fill:#fff8ec">Bar</text>
+    <text x="297" y="455" style="fill:#fff8ec">Fade</text>
+    <text x="411" y="455" style="fill:#fff8ec">Analyser</text>
+    <text x="553" y="455" style="fill:#fff8ec">Volume</text>
+    <path class="line" style="stroke:#fff8ec" d="M251 448h27m-6-5 6 5-6 5M363 448h27m-6-5 6 5-6 5M505 448h27m-6-5 6 5-6 5M637 448h27m-6-5 6 5-6 5"/>
+    <path d="M690 440h10l13-10v36l-13-10h-10Z" fill="#ffa8c6"/>
+    <path class="line" style="stroke:#ffa8c6" d="M721 439q9 9 0 18M729 433q14 15 0 30"/>
+  </g>
+</svg>

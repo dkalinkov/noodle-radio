@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="552" viewBox="0 0 800 552" role="img" aria-labelledby="title desc">
+  <title id="title">Rain Notes, the first four bars of the verse</title>
+  <desc id="desc">The guitar melody in bars 9 through 12 on Lo-fi seed 23. The draft and selected phrase each have nine notes. Bar 9 ends one semitone lower. Both late attacks in bar 11 move one sixteenth earlier. Each horizontal block spans a note’s duration.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 18px; fill: #26162c }
+    .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
+    .head { font-size: 21px; font-weight: bold }
+    .tag { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .notes { stroke: #26162c; stroke-width: 1.5; stroke-linejoin: round }
+  </style>
+  <!-- From sketch(3, 23) and makeSong(3, 23), bars.slice(8, 12).
+       x = 176 * localBar + 11 * step, y = 10 * (81 - MIDI), width = 11 * length. -->
+  <defs>
+    <pattern id="beat" width="44" height="140" patternUnits="userSpaceOnUse">
+      <path d="M11 0v140M22 0v140M33 0v140" stroke="#eee5e0"/>
+      <path d="M0 0v140" stroke="#c4b5b3" stroke-width="2"/>
+    </pattern>
+    <g id="score">
+      <path d="M0 0h704v140H0Z" fill="#fffefd"/>
+      <rect width="704" height="140" fill="url(#beat)"/>
+      <path d="M0 50h704M0 100h704" stroke="#d7ccca" stroke-dasharray="3 4"/>
+      <path d="M0 0h704v140H0ZM176 0v140M352 0v140M528 0v140" fill="none" stroke="#26162c" stroke-width="2"/>
+      <g text-anchor="end">
+        <text x="-10" y="12">A5</text><text x="-10" y="62">E5</text>
+        <text x="-10" y="112">B4</text><text x="-10" y="141">G♯4</text>
+      </g>
+    </g>
+  </defs>
+  <rect width="800" height="552" rx="22" fill="#fff8ec"/>
+  <rect x="26" y="24" width="54" height="34" rx="17" fill="#26162c"/>
+  <text x="53" y="47" text-anchor="middle" class="tag" style="fill:#fff8ec">03</text>
+  <text x="96" y="52" class="title">Rain Notes</text>
+  <text x="774" y="47" text-anchor="end" class="tag">LO-FI  /  SEED 23  /  75 BPM</text>
+  <circle cx="36" cy="85" r="9" fill="#cfbeff" stroke="#26162c" stroke-width="2"/>
+  <text x="55" y="92" class="head">Draft guitar melody</text>
+  <g text-anchor="middle">
+    <text x="160" y="122">9  ·  Amaj9</text><text x="336" y="122">10  ·  F♯7♭9</text>
+    <text x="512" y="122">11  ·  Bm9</text><text x="688" y="122">12  ·  E13</text>
+  </g>
+  <g transform="translate(72 136)">
+    <use xlink:href="#score"/>
+    <g class="notes" fill="#cfbeff">
+      <rect x="33" y="80" width="22" height="10"/><rect x="66" y="50" width="22" height="10"/>
+      <rect x="110" y="0" width="66" height="10"/><rect x="231" y="50" width="44" height="10"/>
+      <rect x="385" y="70" width="44" height="10"/><rect x="451" y="80" width="22" height="10"/>
+      <rect x="517" y="100" width="11" height="10"/>
+      <rect x="616" y="130" width="11" height="10"/><rect x="627" y="80" width="44" height="10"/>
+    </g>
+  </g>
+  <circle cx="36" cy="310" r="9" fill="#ff86ac" stroke="#26162c" stroke-width="2"/>
+  <text x="55" y="317" class="head">Selected phrase</text>
+  <text x="775" y="316" text-anchor="end">Earlier attacks in bar 11</text>
+  <path d="M577 308H543v45" stroke="#26162c" stroke-width="2" fill="none"/>
+  <g transform="translate(72 339)">
+    <use xlink:href="#score"/>
+    <rect x="358" y="6" width="164" height="128" rx="5" fill="#ffdf71" opacity=".34"/>
+    <g class="notes" fill="#ff86ac">
+      <rect x="33" y="80" width="22" height="10"/><rect x="66" y="50" width="22" height="10"/>
+      <rect x="110" y="10" width="66" height="10"/><rect x="231" y="30" width="44" height="10"/>
+      <rect x="385" y="70" width="44" height="10"/><rect x="440" y="80" width="22" height="10"/>
+      <rect x="506" y="100" width="11" height="10"/>
+      <rect x="616" y="130" width="11" height="10"/><rect x="627" y="100" width="44" height="10"/>
+    </g>
+  </g>
+  <text x="27" y="523">Time runs right. Each narrow column is a sixteenth note. Higher blocks sound higher.</text>
+</svg>

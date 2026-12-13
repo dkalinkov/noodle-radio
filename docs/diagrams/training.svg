@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="542" viewBox="0 0 800 542" role="img" aria-labelledby="title desc">
+  <title id="title">How a station learns a melody</title>
+  <desc id="desc">Piano MIDI and beat annotations train a shared network. Station studies and reweighted examples fine-tune six copies. In the browser the active network uses four previous intervals and spacings plus the position in the bar. It scores timing first, then pitch given that timing.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 19px; fill: #26162c }
+    .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
+    .head { font-size: 21px; font-weight: bold }
+    .tag { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .line { fill: none; stroke: #26162c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+    .box { stroke: #26162c; stroke-width: 2.5 }
+  </style>
+  <rect width="800" height="542" rx="22" fill="#fff8ec"/>
+  <rect x="26" y="24" width="54" height="34" rx="17" fill="#26162c"/>
+  <text x="53" y="47" text-anchor="middle" class="tag" style="fill:#fff8ec">02</text>
+  <text x="96" y="52" class="title">How a station learns a melody</text>
+  <g transform="translate(689 22)" class="box">
+    <rect width="82" height="40" rx="6" fill="white"/>
+    <path d="M16 0v40M32 0v40M49 0v40M66 0v40" stroke-width="1.5"/>
+    <path d="M16 0v24M32 0v24M66 0v24" stroke-width="9"/>
+  </g>
+  <text x="28" y="103" class="tag">TRAINING  /  PYTHON</text>
+  <path d="M242 97H772" stroke="#bba9a5" stroke-dasharray="4 5" stroke-width="2"/>
+  <g class="box">
+    <rect x="27" y="123" width="210" height="100" rx="14" fill="#fff"/>
+    <rect x="290" y="123" width="210" height="100" rx="14" fill="#cfbeff"/>
+    <rect x="553" y="123" width="220" height="100" rx="14" fill="#ffa8c6"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="head" x="132" y="154">Jazz trio data</text>
+    <text x="132" y="181">Piano notes and</text>
+    <text x="132" y="205">beat positions</text>
+    <text class="head" x="395" y="154">Shared network</text>
+    <text x="395" y="181">Learn the gaps</text>
+    <text x="395" y="205">and pitch changes</text>
+    <text class="head" x="663" y="154">Six station models</text>
+    <text x="663" y="181">Mix in each station’s</text>
+    <text x="663" y="205">written studies</text>
+  </g>
+  <path class="line" d="M245 173h36m-7-7 7 7-7 7M508 173h36m-7-7 7 7-7 7M664 223v26m-7-7 7 7 7-7"/>
+  <rect x="27" y="256" width="746" height="58" rx="13" fill="#26162c"/>
+  <text x="47" y="293" class="head" style="fill:#ffdf71">models.json</text>
+  <text x="199" y="292" style="fill:#fff8ec">8-bit weights for all six stations</text>
+  <g class="box" fill="#cfbeff">
+    <circle cx="567" cy="285" r="13"/><circle cx="602" cy="285" r="13"/><circle cx="637" cy="285" r="13"/>
+    <circle cx="672" cy="285" r="13" fill="#ffdf71"/><circle cx="707" cy="285" r="13"/><circle cx="742" cy="285" r="13"/>
+    <circle cx="672" cy="285" r="4" fill="#26162c"/>
+  </g>
+  <text x="28" y="356" class="tag">PLAYBACK  /  ACTIVE STATION ONLY</text>
+  <path d="M382 350H772" stroke="#bba9a5" stroke-dasharray="4 5" stroke-width="2"/>
+  <g class="box">
+    <rect x="27" y="376" width="200" height="138" rx="14" fill="#fff"/>
+    <rect x="275" y="376" width="126" height="138" rx="14" fill="#cfbeff"/>
+    <rect x="449" y="376" width="132" height="138" rx="14" fill="#a1e5d5"/>
+    <rect x="629" y="376" width="144" height="138" rx="14" fill="#ffdf71"/>
+  </g>
+  <path class="line" d="M234 445h33m-7-7 7 7-7 7M408 445h33m-7-7 7 7-7 7M588 445h33m-7-7 7 7-7 7"/>
+  <g text-anchor="middle">
+    <text x="127" y="408" class="head">Context</text>
+    <text x="127" y="438">Four intervals,</text>
+    <text x="127" y="462">four gaps and the</text>
+    <text x="127" y="486">step in the bar</text>
+    <text x="338" y="425" class="title">40</text>
+    <text x="338" y="455">hidden</text><text x="338" y="479">units</text>
+    <text x="515" y="408" class="head">Timing</text>
+    <text x="515" y="438">Score 12</text><text x="515" y="462">possible</text><text x="515" y="486">gaps</text>
+    <text x="701" y="408" class="head">Pitch</text>
+    <text x="701" y="438">Score 19</text><text x="701" y="462">intervals for</text><text x="701" y="486">that gap</text>
+  </g>
+</svg>
