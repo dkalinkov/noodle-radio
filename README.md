@@ -46,7 +46,7 @@ Open [localhost:8787](http://localhost:8787/) or the Wi-Fi address printed in th
 
 Press **Play** for a fresh song on Lo-fi, or pick a record below. Each link pairs a station with a **seed**, a number that brings back the same song and cover.
 
-The original bowl and Tokyo skyline are the default. To see the outfits, scenery and extra moves in the **Watch for** column, tap the **ⓘ** button beside the clock and turn on **Station looks**. The radio remembers your choice in this browser when storage is available.
+The original bowl and Tokyo skyline are the default. To see the outfits, scenery and extra moves in the **Watch for** column, tap the gear beside the clock and turn on **Station looks** in **Settings**. The radio remembers your choice in this browser when storage is available.
 
 The links open the public player. For an offline file or another host, append the query to the player’s address. For example, `?station=lofi&seed=23` plays **Rain Notes**.
 
@@ -87,9 +87,9 @@ Press **Go live** to join at any time. Tap the yellow **Live** button to keep th
 ### Around the shop
 
 - **Record crate.** Tap the cover to save a song, replay a favorite or download a 1440 × 1440 PNG. Your collection lives in this browser at the address you used. If storage is blocked or full, unsaved changes last only in this tab.
-- **Clock and sky.** The shop opens on Tokyo time by default. Tap the clock and choose **Follow local time** to match the clock and sky to your device for this visit. You can also preview a time of day, then choose **Follow Tokyo time** or **Follow local time** to resume the daily cycle.
+- **Clock and sky.** The shop opens on Tokyo time by default. Tap the clock or open **Settings → Clock & lighting**. Choose **Follow local time** to match the clock and sky to your device for this visit. You can also preview a time of day, then choose **Follow Tokyo time** or **Follow local time** to resume the daily cycle.
 - **Sounds of Tokyo.** Tap the cloud with a music note beside the clock. Try **Tokyo rain** with **Rain Notes**, then bring up **Passing trains**. Tap an icon to toggle that sound, drag its slider to set the level or choose **All off**. Your mix stays with you across stations and resets when you reload.
-- **Motion and power.** The bowl nods to Lo-fi, sways to Vaporwave and bounces to Techno Funk. Reduced motion keeps the animation still. Open the info button beside the clock and select **Low power** for fewer instrument layers and less movement.
+- **Motion and power.** The bowl nods to Lo-fi, sways to Vaporwave and bounces to Techno Funk. Reduced motion keeps the animation still. Open **Settings** with the gear beside the clock and select **Low power** for fewer instrument layers and less movement.
 
 ## How it works
 
@@ -139,4 +139,4 @@ Keep the radio playable offline as a single file. Test longer sessions on physic
 
 ## Credits
 
-The player includes the [instrument credits](assets/samples/credits.txt), [drum performances](assets/samples/takes.txt), [Jazz Trio Database and Tonal licenses](assets/licenses) and [font licenses](assets/fonts). Open the info button in the shop to see the musicians and recording sources.
+The player includes the [instrument credits](assets/samples/credits.txt), [drum performances](assets/samples/takes.txt), [Jazz Trio Database and Tonal licenses](assets/licenses) and [font licenses](assets/fonts). Tap the gear beside the clock, then **Credits** to explore the musicians, recordings and research. **Session notes & licenses** includes the original notices, even when you’re offline.

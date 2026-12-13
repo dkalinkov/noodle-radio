@@ -6,7 +6,7 @@ The playable demo lives in `dist/` and at the project root. A refresh loads the 
 
 ## Sound and power
 
-Open the info button next to the clock and select **Low power** to reduce instrument layers, chorus modulation and movement. The setting is saved in this browser when local storage is available. Use `?power=low` or `?power=auto` for a single visit. A change to the sound takes effect as the next bars are generated. Existing audio can play for up to about ten seconds first.
+Tap the gear beside the clock and turn on **Low power** in **Settings** to reduce instrument layers, chorus modulation and movement. The setting is saved in this browser when local storage is available. Use `?power=low` or `?power=auto` for a single visit. A change to the sound takes effect as the next bars are generated. Existing audio can play for up to about ten seconds first.
 
 The default mode watches the time taken to make each bar. It skips the first block of each song because that block also includes composition and any warm-up for a live join. Two measured bars in a row above 5.5% of their playing time or one above 16% enable the lighter mix. Automatic recovery requires 16 consecutive measured bars below 2.2%. Devices reporting two or fewer logical processors or at most 2 GiB of RAM start and remain in the lighter mode. These thresholds guide the renderer. They do not cap CPU or measure battery use.
 
@@ -70,7 +70,7 @@ The player defaults to personal playback. Press **Go live** or open `?station=lo
 
 Install the build and test dependencies with `npm ci` at the project root. Edit the player in `src/player/` and the engine in `src/engine/`. Imports in TypeScript use `.js` suffixes. TypeScript and esbuild resolve them to the corresponding `.ts` sources. See [music.ts](../src/shared/music.ts) for the score and transport types and [messages.ts](../src/shared/messages.ts) for messages between the page and the audio worker.
 
-The repository includes both the trained data in `assets/models/` and the prepared instruments in `assets/samples/`. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Open the info button next to the clock for the musicians, sources and licenses.
+The repository includes both the trained data in `assets/models/` and the prepared instruments in `assets/samples/`. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Tap the gear beside the clock and choose **Credits** for the musicians, sources and licenses.
 
 - [stations.ts](../src/shared/stations.ts) defines the station names and tempo ranges.
 - [composer.ts](../src/engine/composition/composer.ts) builds one score per seed using Tonal. See [the library comparison](libraries.md).
