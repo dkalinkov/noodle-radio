@@ -1,5 +1,7 @@
 # Noodle Radio
 
+For an illustrated tour, follow [Rain Notes from seed to speakers](how-it-works.md). This guide covers how to edit, train, profile and test the engine.
+
 The playable demo lives in `dist/` and at the project root. A refresh loads the current HTML. The static launcher serves only the player and its listening sample. The page embeds all instruments and artwork. The controls, clock and Tokyo sky initialize before the three MP3 banks arrive. Pressing Play during loading opens the audio device immediately and starts decoding once the page has finished parsing.
 
 ## Sound and power

@@ -6,7 +6,7 @@ Imagine a Tokyo ramen shop with its own 24/7 radio station. The same bowl of noo
 
 Noodle Radio makes continuous music in the browser. Press Play for Lo-fi, or tune in to Vaporwave, Techno Funk, Sunset Express, Night Market or Last Train. The player runs offline once loaded. A song’s seed determines the score, so you can replay it or share the same composition.
 
-See the [roadmap](#roadmap) for the next priority and the ideas that follow.
+See [how Noodle Radio works](docs/how-it-works.md) in seven diagrams, from the first notes of a song to a synchronized live broadcast. The [roadmap](#roadmap) covers what’s next.
 
 ## Start here
 
