@@ -63,13 +63,23 @@ The links open the public player. For an offline file or another host, append th
 
 For a quick listen, the [72-second comparison](Noodle-Radio.mp3) pairs two versions of the first three songs. Each pair plays 12 seconds from the previous engine followed by 12 seconds from the newer one.
 
+### Mixtapes
+
+Open [Midnight in Shibuya](https://noodle.ntropic-labs.com/#tape=1.3n.4u.5c.0bp.17gp.26tw&name=Midnight+in+Shibuya) for all six records above. Press **Play tape** or pick a track to start there. **Save tape** adds a copy to your crate.
+
+1. Tap a record cover and choose **Mixtapes**. The first tape starts with that record. If you already have tapes, choose **New tape**.
+2. Name it, then choose **Add records**. Pick from your saved records, up to 24 tracks in all. Tap **Done** and use the arrows to change the order.
+3. Choose **Save tape** and **Copy link**. The link holds the name and track list. Anyone with the link can play that version, even if you edit your copy later.
+
+Tapes loop. **Next** skips to the next track and **Replay** restarts the current one. Choose a station or **Go live** to leave the tape. To open a shared tape offline, append everything from `#tape=` onward to your local player’s address.
+
 ### Play with the band
 
 Open **Band** beside the waveform. Try **Rain Notes** with an upright bass and a vibraphone lead. Flip the switches to hear the lead, chords, bass or drums on their own. Choose **Original** to let the band pick the instrument again.
 
 Tap a pad to start your own one-bar drum loop. Each pair of columns is one beat. Try **Clear pads**, then put the kick on 1 and 3, the snare on 2 and 4 and the hi-hat on each **&**. You can also move between pads with the arrow keys and press Space to toggle a hit.
 
-Changes come in on the next bar. **Reset all** restores the original arrangement. Your mix carries over to the next song on this station and clears when you switch stations or reload. Only you hear the edits, even in live mode. Saved records and shared links keep the original song.
+Changes come in on the next bar. **Reset all** restores the original arrangement. Your mix carries over within a station or across a mixtape. It clears when you switch to a different station manually or reload. Only you hear the edits, even in live mode. Saved records and shared links keep the original song.
 
 ### Listen together
 
@@ -115,7 +125,7 @@ Run `npm run check` for both TypeScript targets, ESLint, Prettier and the standa
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Seeded scores, UTC boundaries, offline playback, band edits, ambience, station art and dance moves, Tokyo and local lighting, and cover export |
+| `npm test` | Seeded scores, UTC boundaries, offline playback, mixtape sharing, band edits, ambience, station art and dance moves, Tokyo and local lighting, and cover export |
 | `npm run test:playback` | Two listeners, sleep and recovery, rapid station changes and automatic song transitions |
 | `npm run test:scores` | Pitch, duration and variety across 400 songs per station |
 | `npm run test:audio` | Sample integrity, tuning, live joins and stereo reference renders for all six stations. Requires FFmpeg |
@@ -126,17 +136,14 @@ The [tests](tests) build a separate player under `.cache/test/`. The standalone 
 
 ### Now playing
 
+- [Mixtapes](#mixtapes) collect up to 24 songs from all six stations on a cassette you can share with one link.
 - [Play with the band](#play-with-the-band) on all six stations. Swap instruments, switch parts on or off and program an eight-step drum loop. [See how edits stay in time](docs/engine.md#band-controls).
 - [Sounds of Tokyo](docs/engine.md#sounds-of-tokyo) adds rain, ramen shop chatter, passing trains and vinyl crackle. Each sound starts off and works offline.
 - Optional [station looks](#listening-guide) give each station its own skyline details, outfit and [dance moves](docs/engine.md#dancing-to-the-music). Watch for an extra move every other bar.
 
-### Next up · Mixtapes
+### Next up · Daily special
 
-Share an ordered mixtape in a single link.
-
-### Later ideas
-
-- Issue a collectible record each Tokyo day for everyone to discover.
+Issue a collectible record each Tokyo day for everyone to discover.
 
 Keep the radio playable offline as a single file. Test longer sessions on physical phones for battery use, heat and background playback.
 

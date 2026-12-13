@@ -56,6 +56,12 @@ The [clock](../src/player/tokyo/clock.html) and [skyline](../src/player/tokyo/to
 
 [crate.ts](../src/player/collection/crate.ts) stores station names and unsigned 32-bit seeds in a versioned list under `noodle-records-v1`. The version identifies the song and cover generators. Preserve the old mappings or provide a migration if those generators change. Each page of the crate draws at most five saved thumbnails. PNG downloads embed the bundled fonts and rasterize the selected jacket only on request.
 
+## Mixtapes
+
+[tape.ts](../src/player/collection/tape.ts) uses the same representation for a shared URL fragment and each entry in `noodle-tapes-v1`. In `#tape=1.3n.4u.5c&name=After+Hours`, the first number is the format version. Each following token starts with a station ID and ends with a base-36 seed. For example, `3n` means Lo-fi, seed 23. The player validates the version, name, track count and seed bounds before opening a link. [cassette.ts](../src/player/collection/cassette.ts) uses those values to draw the same cassette everywhere.
+
+[Transport](../src/audio/transport.ts) sends the track list and starting index to the worker on selection or a band edit. [The playlist](../src/radio/playlist.ts) renders one score at a time and wraps the index after the last song. A slow outro can ring across two bars of a faster intro. The worker keeps the unused part of the tail for the second bar. Each new track carries its tape index to the scheduler so repeated records, the station artwork and **Next** all follow the audible position.
+
 ## Live radio
 
 The player defaults to personal playback. Press **Go live** or open `?station=lofi&live=1` and press Play. A valid station and seed take precedence over the live flag. The HTTP demo updates seeded and live links once the new song reaches the speakers. An unseeded personal session keeps its random start on reload. Opening the standalone file directly also supports live playback.
