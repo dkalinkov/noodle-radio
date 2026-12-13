@@ -80,6 +80,7 @@ const data = dataScripts({
   'tonal-license': read('assets/licenses/tonal.LICENSE'),
   'font-licenses': fontLicenses.join('\n'),
   synthesis: bundle('src/audio/worker.ts'),
+  ambience: bundle('src/audio/ambience/worker.ts'),
 })
 const samples = dataScripts({
   takes: fs.readFileSync('assets/samples/notes.mp3').toString('base64'),
