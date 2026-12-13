@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="576" viewBox="0 0 800 576" role="img" aria-labelledby="title desc">
+  <title id="title">Finding the live beat</title>
+  <desc id="desc">At 00:30:00 UTC on 1 January 2027, Lo-fi is playing song eight of fifteen. Sketch Radio started at 00:26:21.371. The target falls 41,155 frames into bar 68 of the song. Two listeners calculate the same position locally.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 19px; fill: #26162c }
+    .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
+    .head { font-size: 22px; font-weight: bold }
+    .tag { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .box { stroke: #26162c; stroke-width: 2.5 }
+    .zoom { fill: #f9e2dd; stroke: #906477; stroke-width: 1.5; stroke-dasharray: 6 5 }
+  </style>
+  <rect width="800" height="576" rx="22" fill="#fff8ec"/>
+  <rect x="26" y="24" width="54" height="34" rx="17" fill="#26162c"/>
+  <text x="53" y="47" text-anchor="middle" class="tag" style="fill:#fff8ec">06</text>
+  <text x="96" y="52" class="title">Finding the live beat</text>
+  <circle cx="535" cy="41" r="8" fill="#ff86ac" stroke="#26162c" stroke-width="2"/>
+  <text x="773" y="47" text-anchor="end" class="tag">LO-FI  /  1 JAN 2027 UTC</text>
+  <!-- Lo-fi hour from broadcastHour(3, Date.UTC(2027, 0, 1) / 3600000). -->
+  <text x="34" y="99" class="head">15 songs in one hour</text>
+  <text x="766" y="98" text-anchor="end">Midnight to 01:00</text>
+  <path class="zoom" d="M356 164 34 214H766L413 164Z"/>
+  <rect x="34" y="115" width="732" height="49" rx="10" class="box" fill="#cfbeff"/>
+  <rect x="356" y="115" width="57" height="49" fill="#ffdf71" class="box"/>
+  <path d="M81 115v49M128 115v49M173 115v49M226 115v49M265 115v49M307 115v49M473 115v49M511 115v49M569 115v49M625 115v49M668 115v49M713 115v49" stroke="#26162c" stroke-width="2"/>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="58" y="146">1</text><text x="105" y="146">2</text><text x="151" y="146">3</text>
+    <text x="200" y="146">4</text><text x="245" y="146">5</text><text x="286" y="146">6</text>
+    <text x="332" y="146">7</text><text x="384" y="146">8</text><text x="443" y="146">9</text>
+    <text x="492" y="146">10</text><text x="540" y="146">11</text><text x="597" y="146">12</text>
+    <text x="647" y="146">13</text><text x="691" y="146">14</text><text x="739" y="146">15</text>
+  </g>
+  <!-- Zoom into the eighth slot, then into its 68th bar. -->
+  <path class="zoom" d="M595 296 34 365H766L604 296Z"/>
+  <rect x="34" y="214" width="732" height="82" rx="12" class="box" fill="#ffdf71"/>
+  <text x="52" y="247" class="head">8  ·  Sketch Radio</text>
+  <text x="748" y="246" text-anchor="end">Seed 2362103948</text>
+  <text x="52" y="279">00:26:21.371</text>
+  <text x="748" y="279" text-anchor="end">00:31:04.809</text>
+  <path d="M595 295v-25h9v25Z" class="box" fill="#ffa8c6"/>
+  <rect x="34" y="365" width="732" height="75" rx="12" class="box" fill="#a1e5d5"/>
+  <path d="M324 366H46a11 11 0 0 0-11 11v51a11 11 0 0 0 11 11h278Z" fill="#ffa8c6"/>
+  <path d="M217 365v75M400 365v75M583 365v75" stroke="#26162c" stroke-dasharray="4 5" stroke-width="2"/>
+  <text x="54" y="410" class="head">Bar 68</text>
+  <text x="746" y="410" text-anchor="end" class="head">103,805 frames</text>
+  <path d="M324 350v91" stroke="#26162c" stroke-width="4"/>
+  <rect x="251" y="318" width="146" height="39" rx="19" fill="#26162c"/>
+  <text x="324" y="344" text-anchor="middle" font-weight="bold" style="fill:white">00:30:00</text>
+  <text x="34" y="468">00:29:58.714</text>
+  <text x="766" y="468" text-anchor="end">00:30:01.958</text>
+  <text x="400" y="514" class="head" text-anchor="middle">Both listeners target frame 41,155 of this bar.</text>
+  <text x="400" y="545" text-anchor="middle">Each device updates the offset again when its audio is ready.</text>
+</svg>

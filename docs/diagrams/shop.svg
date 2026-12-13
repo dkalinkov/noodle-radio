@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="542" viewBox="0 0 800 542" role="img" aria-labelledby="title desc">
+  <title id="title">What moves the shop?</title>
+  <desc id="desc">The audible bar drives the bowl’s dance. The station and seed recreate a record sleeve and its catalogue number. Tokyo time independently controls the sky, including while music is paused.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 19px; fill: #26162c }
+    .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
+    .head { font-size: 22px; font-weight: bold }
+    .tag { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .ink { stroke: #26162c; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round }
+    .arrow { fill: none; stroke: #26162c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+  </style>
+  <defs>
+    <g id="bowl" class="ink" fill="#fff8ec">
+      <path d="M-27 4C-32-37 32-37 27 4" fill="none" stroke-width="5"/>
+      <path d="M-20 1q-2-12 8-11 5-11 13-3 10-7 12 4 9-1 7 11Z" fill="#ffdf71"/>
+      <path d="M6 1 17-28M10 1l16-25" fill="none"/>
+      <path d="M-24 0Q-23 23 0 23T24 0Z"/>
+      <path d="M-9 7v3M9 7v3M-4 13q4 6 8 0" fill="none"/>
+      <rect x="-32" y="-6" width="9" height="19" rx="4" fill="#a1e5d5"/>
+      <rect x="23" y="-6" width="9" height="19" rx="4" fill="#a1e5d5"/>
+      <path d="M-7 23v4H7v-4" fill="#26162c"/>
+    </g>
+    <!-- The four lighting previews use the top color of each palette. -->
+    <linearGradient id="sky">
+      <stop stop-color="#dbcafa"/><stop offset=".35" stop-color="#fda9c5"/>
+      <stop offset=".64" stop-color="#ff9399"/><stop offset=".8" stop-color="#79599d"/>
+      <stop offset="1" stop-color="#241640"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="542" rx="22" fill="#fff8ec"/>
+  <rect x="26" y="24" width="54" height="34" rx="17" fill="#26162c"/>
+  <text x="53" y="47" text-anchor="middle" class="tag" style="fill:#fff8ec">07</text>
+  <text x="96" y="52" class="title">What moves the shop?</text>
+  <text x="29" y="119" class="head">Audible beat</text>
+  <text x="29" y="151">The bowl follows the bar</text>
+  <text x="29" y="177">reaching the speakers.</text>
+  <path class="arrow" d="M278 144h46m-9-8 9 8-9 8"/>
+  <rect x="343" y="85" width="430" height="120" rx="16" class="ink" fill="#ffa8c6"/>
+  <path d="M391 152Q479 152 491 132T558 112Q613 112 625 132T720 152" fill="none" stroke="#754058" stroke-dasharray="4 5" stroke-width="2"/>
+  <use xlink:href="#bowl" transform="translate(417 142) rotate(7)"/>
+  <use xlink:href="#bowl" transform="translate(558 121) rotate(-6)"/>
+  <use xlink:href="#bowl" transform="translate(699 142) rotate(5)"/>
+  <g text-anchor="middle" class="tag">
+    <text x="417" y="193">Beat 1</text><text x="558" y="193">Offbeat</text><text x="699" y="193">Beat 2</text>
+  </g>
+  <path d="M28 222H773M28 380H773" stroke="#bca8a3" stroke-width="2" stroke-dasharray="4 5"/>
+  <text x="29" y="276" class="head">Station + seed</text>
+  <text x="29" y="308">The crate saves two fields</text>
+  <text x="29" y="334">to recreate a record.</text>
+  <path class="arrow" d="M278 301h46m-9-8 9 8-9 8"/>
+  <rect x="343" y="241" width="430" height="120" rx="16" class="ink" fill="#a1e5d5"/>
+  <g transform="translate(366 258)" class="ink">
+    <circle cx="92" cy="43" r="41" fill="#26162c"/>
+    <circle cx="92" cy="43" r="31" style="stroke:#845976" fill="none"/>
+    <circle cx="92" cy="43" r="14" fill="#ffa8c6"/>
+    <circle cx="92" cy="43" r="2" fill="#26162c"/>
+    <rect width="82" height="86" fill="#cfbeff"/>
+    <circle cx="54" cy="30" r="16" fill="#ffdf71"/>
+    <path d="M0 46H82M23 0v46M0 72H82"/>
+    <path d="M9 71Q7 60 17 58L14 33 26 41H37L47 33V53Q50 60 43 71Z" fill="#26162c"/>
+    <path d="M21 51h4m10 0h4m-12 9h6" stroke="#fff8ec"/>
+    <path d="M56 54h16v16H56ZM62 48q-7-6 0-12" fill="#ffa8c6"/>
+  </g>
+  <text x="525" y="284" class="tag">LO-FI  /  SEED 23</text>
+  <text x="525" y="314" class="head">Rain Notes</text>
+  <text x="525" y="340">NR4–000000N</text>
+  <text x="29" y="434" class="head">Tokyo time</text>
+  <text x="29" y="466">The sky keeps changing</text>
+  <text x="29" y="492">when the music pauses.</text>
+  <path class="arrow" d="M278 459h46m-9-8 9 8-9 8"/>
+  <rect x="343" y="399" width="430" height="120" rx="16" class="ink" fill="url(#sky)"/>
+  <circle cx="605" cy="473" r="35" fill="#ffdf71"/>
+  <path d="M714 417a15 15 0 1 0 19 18 17 17 0 0 1-19-18M675 423l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#fff8ec"/>
+  <g fill="#26162c">
+    <path d="M344 504v-23h26v-21h32v29h45v-14h44v26h34v-34h32v25h39v-7h34v-24h30v28h22v-33h24v34h25v-15h41v29q0 14-14 14H358q-14 0-14-14"/>
+    <path d="M416 499q23-34 25-71 2 37 25 71h-9l-16-26-16 26Z"/>
+    <path d="M440 420h2v27h-2ZM431 454h20v5h-20Z"/>
+  </g>
+  <path d="M641 471v6m8-6v6m41-10v6m8-6v6m-8 7v6m51-1v6m9-6v6m10-6v6" stroke="#ffdf71" stroke-width="4"/>
+</svg>
