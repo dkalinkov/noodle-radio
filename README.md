@@ -8,7 +8,7 @@ Press **Play** and your browser writes, performs and mixes a song. As the last c
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/player-night.webp">
-  <img src="docs/images/player-day.webp" alt="Noodle Radio playing Rain Notes on Lo-fi, with a headphone-wearing bowl of ramen dancing above the Tokyo skyline." width="100%">
+  <img src="docs/images/player-day.webp" alt="Noodle Radio, with a headphone-wearing bowl of ramen dancing above the Tokyo skyline and six stations to choose from." width="100%">
 </picture>
 
 ## Documentation
@@ -48,14 +48,14 @@ Press **Play** for a fresh song on Lo-fi, or pick a record below. Each link pair
 
 The links open the public player. For an offline file or another host, append the query to the player’s address. For example, `?station=lofi&seed=23` plays **Rain Notes**.
 
-| Station | Record | BPM | Listen for |
-| --- | --- | ---: | --- |
-| Lo-fi | [Rain Notes](https://dkalinkov.github.io/noodle-radio/?station=lofi&seed=23&light=morning) | 75 | 0:26 · Guitar opens the first verse |
-| Vaporwave | [Crystal Suite](https://dkalinkov.github.io/noodle-radio/?station=vaporwave&seed=30&light=sunset) | 64 | 1:45 · Vibraphone takes over from tenor sax |
-| Techno Funk | [Turbo Hook](https://dkalinkov.github.io/noodle-radio/?station=techno&seed=12&light=night) | 144 | 0:53 · The clavinet riff returns at the drop |
-| Sunset Express | [Cherry Lane](https://dkalinkov.github.io/noodle-radio/?station=sunset&seed=421) | 95 | 0:18 · Tenor sax answers the piano |
-| Night Market | [Sweet Bounce](https://dkalinkov.github.io/noodle-radio/?station=market&seed=9673) | 114 | 0:15 · Piano picks up the guitar line |
-| Last Train | [Pale Glass](https://dkalinkov.github.io/noodle-radio/?station=train&seed=8852) | 73 | 1:06 · Tenor sax leads the second verse |
+| Station | Record | BPM | Listen for | Watch for |
+| --- | --- | ---: | --- | --- |
+| Lo-fi | [Rain Notes](https://dkalinkov.github.io/noodle-radio/?station=lofi&seed=23&light=morning) | 75 | 0:26 · Guitar opens the first verse | A double nod in round glasses under the sparrows |
+| Vaporwave | [Crystal Suite](https://dkalinkov.github.io/noodle-radio/?station=vaporwave&seed=30&light=sunset) | 64 | 1:45 · Vibraphone takes over from tenor sax | Mirrored shades and a slow wave by the palms |
+| Techno Funk | [Turbo Hook](https://dkalinkov.github.io/noodle-radio/?station=techno&seed=12&light=night) | 144 | 0:53 · The clavinet riff returns at the drop | A lightning badge and a high kick above the equalizer |
+| Sunset Express | [Cherry Lane](https://dkalinkov.github.io/noodle-radio/?station=sunset&seed=421) | 95 | 0:18 · Tenor sax answers the piano | A golden scarf and a two-step by the bridge |
+| Night Market | [Sweet Bounce](https://dkalinkov.github.io/noodle-radio/?station=market&seed=9673) | 114 | 0:15 · Piano picks up the guitar line | A festival headband and a wrist flick under the lanterns |
+| Last Train | [Pale Glass](https://dkalinkov.github.io/noodle-radio/?station=train&seed=8852) | 73 | 1:06 · Tenor sax leads the second verse | A conductor’s cap and a shuffle above the tracks |
 
 For a quick listen, the [72-second comparison](Noodle-Radio.mp3) pairs two versions of the first three songs. Each pair plays 12 seconds from the previous engine followed by 12 seconds from the newer one.
 
@@ -110,7 +110,7 @@ Run `npm run check` for both TypeScript targets, ESLint, Prettier and the standa
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Seeded scores, UTC boundaries, offline playback, band edits, ambience, movement, Tokyo and local lighting, and cover export |
+| `npm test` | Seeded scores, UTC boundaries, offline playback, band edits, ambience, station art and dance moves, Tokyo and local lighting, and cover export |
 | `npm run test:playback` | Two listeners, sleep and recovery, rapid station changes and automatic song transitions |
 | `npm run test:scores` | Pitch, duration and variety across 400 songs per station |
 | `npm run test:audio` | Sample integrity, tuning, live joins and stereo reference renders for all six stations. Requires FFmpeg |
@@ -123,14 +123,14 @@ The [tests](tests) build a separate player under `.cache/test/`. The standalone 
 
 - [Play with the band](#play-with-the-band) on all six stations. Swap instruments, switch parts on or off and program an eight-step drum loop. [See how edits stay in time](docs/engine.md#band-controls).
 - [Sounds of Tokyo](docs/engine.md#sounds-of-tokyo) adds rain, ramen shop chatter, passing trains and vinyl crackle. Each sound starts off and works offline.
+- Each [station](#listening-guide) has its own skyline details, outfit and [dance moves](docs/engine.md#dancing-to-the-music). Watch for an extra move every other bar.
 
-### Next up · Station scenery
+### Next up · Mixtapes
 
-Give each station its own scenery, outfit and dance details.
+Share an ordered mixtape in a single link.
 
 ### Later ideas
 
-- Share an ordered mixtape in a single link.
 - Issue a collectible record each Tokyo day for everyone to discover.
 
 Keep the radio playable offline as a single file. Test longer sessions on physical phones for battery use, heat and background playback.
