@@ -4,6 +4,7 @@ import './controls/layout.js'
 import { $ } from '../shared/dom.js'
 import { Transport } from '../audio/transport.js'
 import { stationButtons } from './controls/stations.js'
+import { route } from '../shared/routes.js'
 import { channels } from '../shared/stations.js'
 import { recordCrate } from './collection/crate.js'
 import { bandControls } from './band/band.js'
@@ -66,6 +67,7 @@ function show() {
     previewTimer = setTimeout(show, player.preview())
   }
   const { record } = player
+  ui.dataset.station = route[selected]
   status(active, player.adaptive)
   band.update()
   updateSounds()

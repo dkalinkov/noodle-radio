@@ -87,6 +87,30 @@ nav svg.swash {
   inset: 0;
   transform-origin: 608px 835px;
 }
+/* The accessories ride on the same joint as the headphones. */
+.outfits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #120e09;
+  stroke-width: 12;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.outfits > g,
+.scenery > g {
+  display: none;
+}
+[data-station='lofi'] .lofi,
+[data-station='vaporwave'] .vaporwave,
+[data-station='techno'] .techno,
+[data-station='sunset'] .sunset,
+[data-station='market'] .market,
+[data-station='train'] .train {
+  display: inline;
+}
 /* Limit the compositor to the bounds of each moving part. */
 .piece {
   position: absolute;
