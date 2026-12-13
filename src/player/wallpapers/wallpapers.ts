@@ -1,3 +1,4 @@
+import { dailyLink } from '../collection/daily.js'
 import { $ } from '../../shared/dom.js'
 
 const scenes = [
@@ -85,8 +86,8 @@ function wallpapers() {
   link.hidden = false
   link.onclick = (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-    // Keep the entire mixtape in the address bar while browsing wallpapers.
-    if (location.hash.startsWith('#tape=')) {
+    // Keep the listening fragment in the address bar while browsing wallpapers.
+    if (location.hash.startsWith('#tape=') || dailyLink(location.hash)) {
       event.preventDefault()
       openGallery()
     } else returnTo = location.href

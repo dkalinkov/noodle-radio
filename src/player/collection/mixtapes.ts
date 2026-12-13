@@ -1,10 +1,11 @@
+import { shareLink } from '../controls/links.js'
 import type { Transport } from '../../audio/transport.js'
 import { $ } from '../../shared/dom.js'
 import type { Mixtape, RecordId } from '../../shared/music.js'
 import { channels } from '../../shared/stations.js'
 import { songInfo } from '../../shared/song.js'
 import { cassette } from './cassette.js'
-import { maxTracks, readTape, shareLink, tapeKey, tapeLibrary } from './tape.js'
+import { maxTracks, readTape, tapeKey, tapeLibrary } from './tape.js'
 
 const button = (id: string) => $<HTMLButtonElement>('#' + id)
 
@@ -231,7 +232,7 @@ export function mixtapes(player: Transport, records: () => RecordId[], openCrate
   }
   button('copy-tape').onclick = async () => {
     const tape = viewing!
-    const url = shareLink(tape)
+    const url = shareLink(tapeKey(tape))
     try {
       await navigator.clipboard.writeText(url)
       if (viewing === tape && !draft) status('Link copied.')

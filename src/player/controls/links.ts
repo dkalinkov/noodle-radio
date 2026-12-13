@@ -1,3 +1,4 @@
+import { dailyLink, special } from '../collection/daily.js'
 import { readTape, tapeKey } from '../collection/tape.js'
 import type { Mixtape, SongInfo } from '../../shared/music.js'
 import { route, routeId } from '../../shared/routes.js'
@@ -6,7 +7,8 @@ export const params = new URLSearchParams(location.search)
 const station = routeId(params.get('station'))
 const initial = params.get('seed')
 export const initialTape = readTape(location.hash.slice(1))
-const first = initialTape?.tracks[0]
+const daily = dailyLink(location.hash)
+const first = initialTape?.tracks[0] ?? (daily ? special(daily) : undefined)
 export const selected = first?.channel ?? station ?? 3
 export const seed =
   first?.seed ??
@@ -14,6 +16,13 @@ export const seed =
     ? Number(initial)
     : null)
 export const live = seed === null && params.get('live') === '1'
+
+export function shareLink(fragment: string) {
+  const base = /^https?:$/.test(location.protocol)
+    ? location.origin + location.pathname
+    : 'https://noodle.ntropic-labs.com/'
+  return base + '#' + fragment
+}
 
 // Keep listening links current, including worker-selected skips. Leave a
 // fresh unseeded session random on reload until the listener goes live.
@@ -27,7 +36,7 @@ export function updateListeningLink(now: SongInfo, live: boolean, tape?: Mixtape
     query.delete('live')
     link.hash = tapeKey(tape)
   } else {
-    if (link.hash.startsWith('#tape=') || link.hash === '#mixtapes') link.hash = ''
+    if (link.hash.startsWith('#tape=') || link.hash === '#mixtapes' || dailyLink(link.hash)) link.hash = ''
     else if (!live && !query.has('seed') && query.get('live') !== '1') return
     query.set('station', route[now.channel])
     if (live) {

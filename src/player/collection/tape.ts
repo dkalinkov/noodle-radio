@@ -26,13 +26,6 @@ export function readTape(key: unknown): Mixtape | undefined {
   return { name, tracks }
 }
 
-export function shareLink(tape: Mixtape) {
-  const base = /^https?:$/.test(location.protocol)
-    ? location.origin + location.pathname
-    : 'https://noodle.ntropic-labs.com/'
-  return base + '#' + tapeKey(tape)
-}
-
 // Re-read before each change so additions from another tab survive a save.
 // Keep failed writes in this tab and retry them together on the next change.
 export function tapeLibrary() {
