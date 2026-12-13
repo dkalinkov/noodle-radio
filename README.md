@@ -23,7 +23,9 @@ Jump straight to [what the models learned](docs/how-it-works.md#2-what-the-model
 
 ## Start here
 
-Open [Noodle Radio](https://dkalinkov.github.io/noodle-radio/) and press **Play**. The first page load includes the instruments, trained models, artwork and fonts. You can disconnect once it finishes loading.
+Open [Noodle Radio](https://noodle.ntropic-labs.com/) or [GitHub Pages](https://dkalinkov.github.io/noodle-radio/) and press **Play**. Both addresses play the same live broadcast. Your browser keeps a separate record collection and settings for each address.
+
+The first page load includes the instruments, trained models, artwork and fonts. You can disconnect once it finishes loading.
 
 To listen offline later, open a local copy of `Noodle-Radio.html` in your browser.
 
