@@ -1,0 +1,270 @@
+#crate [hidden] {
+  display: none;
+}
+#open-tapes,
+.tape-actions button,
+.tape-heading button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  padding: 0 15px;
+  border: 2px solid;
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#open-tapes {
+  background: var(--pink);
+  margin: 0 10px 0 auto;
+}
+#crate-title {
+  white-space: nowrap;
+}
+.tape-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: 26px;
+  padding: 22px 0 16px;
+}
+.cassette svg {
+  width: 100%;
+  height: auto;
+}
+#cassette {
+  max-width: min(100%, 36dvh);
+  margin: auto;
+}
+#tape-editor label,
+#tape-player h4 {
+  display: block;
+  font-weight: 800;
+  margin: 14px 0 6px;
+  font-size: 16px;
+}
+#tape-player h4 {
+  font-size: 25px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.08;
+}
+#tapes input {
+  width: 100%;
+  color: inherit;
+  font:
+    700 17px/1.2 Bric,
+    sans-serif;
+  background: #fffbef;
+  padding: 9px 11px;
+  border: 2px solid;
+  border-radius: 9px;
+  outline-offset: 2px;
+}
+#tape-link {
+  margin-top: 10px;
+}
+.tape-actions,
+.tape-tools {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.tape-actions {
+  margin-top: 14px;
+}
+.tape-actions button {
+  flex: 1;
+  background: var(--butter);
+}
+.tape-actions button:first-child {
+  background: var(--tomato);
+}
+#cancel-tape {
+  background: none;
+}
+.tape-tools button {
+  width: auto;
+  font-size: 15px;
+  padding: 0 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tape-tools #keep-tape {
+  font-weight: 850;
+}
+#tape-note,
+#tape-tracks,
+#tape-shelf {
+  font-size: 15px;
+  line-height: 1.25;
+}
+#tape-note:not(:empty) {
+  margin-top: 8px;
+}
+.tape-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 2px solid;
+  min-height: 46px;
+}
+.tape-heading button {
+  font-size: 15px;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--butter);
+}
+#tape-tracks {
+  counter-reset: track;
+  max-height: min(47dvh, 354px);
+  overflow: auto;
+  scrollbar-color: var(--ink) var(--paper);
+  padding-top: 4px;
+}
+.tape-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #cdb995;
+  min-height: 58px;
+  padding: 3px 0;
+  counter-increment: track;
+}
+.tape-row::before {
+  content: counter(track, decimal-leading-zero);
+  font: 800 14px Archivo;
+  color: #744439;
+  min-width: 31px;
+  text-align: center;
+}
+#tape-tracks.picking .tape-row::before {
+  display: none;
+}
+#tape-tracks.picking .tape-row button:only-child {
+  padding-left: 8px;
+}
+.tape-row span {
+  flex: 1;
+  padding: 4px;
+  font-size: 17px;
+  line-height: 1.1;
+  font-weight: 800;
+  text-align: left;
+}
+.tape-row small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.tape-row button {
+  width: 40px;
+  flex-shrink: 0;
+}
+.tape-row button:only-child {
+  display: flex;
+  width: auto;
+  flex: 1;
+  padding-right: 8px;
+  height: auto;
+  min-height: 48px;
+}
+.tape-row button:only-child b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--butter);
+}
+.tape-row button:focus-visible,
+#tape-shelf button:focus-visible {
+  outline-offset: -3px;
+}
+.tape-row.on-tape {
+  background: var(--pink);
+}
+@media (hover: hover) {
+  .tape-row:has(button:enabled:hover) {
+    background: var(--pink);
+  }
+}
+#tape-library {
+  border-top: 2px solid;
+  padding-top: 10px;
+}
+#tape-library .tape-heading {
+  border: none;
+}
+#tape-shelf {
+  display: flex;
+  gap: 14px;
+  overflow: auto;
+  padding-bottom: 5px;
+}
+#tape-shelf button {
+  display: block;
+  flex: none;
+  width: 110px;
+  height: auto;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#tape-shelf .cassette {
+  margin-bottom: 5px;
+}
+#tape-shelf [aria-current='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 720px) {
+  #open-tapes {
+    height: 40px;
+    font-size: 15px;
+    padding: 0 10px;
+    margin-right: 0;
+  }
+  .tape-deck {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    padding-top: 14px;
+  }
+  #cassette {
+    max-width: min(76%, 32dvh);
+  }
+  .tape-actions button {
+    padding: 0 8px;
+  }
+  .tape-row span {
+    font-size: 16px;
+  }
+  #tape-tracks {
+    max-height: 48dvh;
+  }
+}
+@media (max-width: 385px) {
+  #crate-title {
+    font-size: 21px;
+  }
+  #open-tapes {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  #open-tapes svg {
+    width: 18px;
+  }
+  #crate form button:last-child {
+    width: 32px;
+  }
+}
+@media (max-width: 350px) {
+  #open-tapes svg {
+    display: none;
+  }
+  #crate-title {
+    font-size: 19px;
+  }
+}

@@ -52,6 +52,7 @@ const styles = [
   'settings/settings',
   'tokyo/picker',
   'collection/crate',
+  'collection/tapes',
   'wallpapers/wallpapers',
   'band/band',
   'sounds/sounds',
