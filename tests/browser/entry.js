@@ -1,7 +1,7 @@
 // Expose live state for Playwright only in the instrumented build.
 import { player, display } from '../../src/player/main.js'
 import { $ } from '../../src/shared/dom.js'
-import { low } from '../../src/player/controls/power.js'
+import { low } from '../../src/player/controls/preferences.js'
 import { SR } from '../../src/shared/stations.js'
 import { broadcastAt } from '../../src/radio/broadcast.js'
 import { url, loadInstruments } from '../../src/audio/banks.js'

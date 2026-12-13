@@ -1,4 +1,4 @@
-/* global ahead, ctx, loaded, mixer, now, scope */
+/* global ahead, ctx, generation, loaded, mixer, now, scope */
 const { test } = require('node:test')
 const { launch, playerUrl, output } = require('./fixture.cjs')
 const assert = require('node:assert/strict')
@@ -38,9 +38,22 @@ test('Offline playback, controls and responsive layout', async () => {
       console.log(song.channel, song.title, song.tempo, song.duration)
       return song
     }
+    assert.equal(await p.locator('.outfits:visible, .scenery:visible').count(), 0)
     await p.click('.control')
+    await p.waitForFunction(() => loaded && now)
+    const playing = await p.evaluate(() => ({ generation, time: ctx.currentTime }))
+    await p.click('#info')
+    assert.equal(await p.isChecked('#station-looks'), false)
+    await p.check('#station-looks')
+    await p.keyboard.press('Escape')
     const first = await sound()
     assert.equal(first.channel, 3)
+    assert(
+      await p.evaluate(
+        (before) => generation === before.generation && ctx.currentTime > before.time,
+        playing,
+      ),
+    )
     await p.click('#info')
     assert((await p.textContent('dialog pre')).includes('Groove MIDI'))
     await p.keyboard.press('Escape')

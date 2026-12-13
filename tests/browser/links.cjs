@@ -136,6 +136,20 @@ test('Station artwork and two-bar dance gestures on a small phone', async (t) =>
   t.after(() => browser.close())
   const p = await browser.newPage({ viewport: { width: 320, height: 568 } })
   await p.context().setOffline(true)
+  await p.goto(playerUrl + '?station=vaporwave&seed=30&light=sunset')
+  const original = async () => {
+    assert.equal(await p.isChecked('#station-looks'), false)
+    assert.equal(await p.locator('.outfits:visible, .scenery:visible').count(), 0)
+    assert(await p.isVisible('.setting-sun'))
+    assert(await p.isVisible('.roofs'))
+  }
+  await original()
+  await p.click('#info')
+  await p.check('#station-looks')
+  assert.equal(await p.isVisible('.setting-sun'), false)
+  await p.uncheck('#station-looks')
+  await original()
+  await p.check('#station-looks')
   // Compare the same point in successive bars. The second has a little
   // extra movement, even when joining mid-song without playing earlier beats.
   for (const [station, seed, beat, part, axis, minimum] of [
@@ -161,6 +175,10 @@ test('Station artwork and two-bar dance gestures on a small phone', async (t) =>
     )
     assert(change > minimum, station + ' should vary its second bar')
   }
+  await p.click('#info')
+  await p.uncheck('#station-looks')
+  await p.goto(playerUrl + '?station=vaporwave&seed=30&light=sunset')
+  await original()
 })
 
 test('Listening links, beat sync, motion preferences and recovery', async () => {

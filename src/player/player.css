@@ -472,7 +472,7 @@ dialog pre {
     500 15px/1.45 Bric,
     sans-serif;
 }
-.power {
+.preference {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -481,15 +481,17 @@ dialog pre {
   border-bottom: 1px solid;
   cursor: pointer;
 }
-.power input {
+.preference input {
+  flex-shrink: 0;
   width: 20px;
   height: 20px;
   accent-color: var(--ink);
 }
-.power small {
+.preference small {
   display: block;
   font-weight: 500;
   margin-top: 3px;
+  text-wrap: balance;
 }
 
 .playing .timeline i {

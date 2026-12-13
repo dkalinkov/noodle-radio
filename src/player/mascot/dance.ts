@@ -1,8 +1,10 @@
 import type { StationName } from '../../shared/routes.js'
 import { $ } from '../../shared/dom.js'
+import { stationLooks } from '../controls/preferences.js'
 
 // Ease into and out of a gesture at the end of each two-bar phrase.
 function gesture(beat: number, peak: number, halfWidth: number) {
+  if (!stationLooks.checked) return 0
   const phase = ((beat % 8) - peak) / halfWidth
   return Math.abs(phase) < 1 ? (1 + Math.cos(Math.PI * phase)) / 2 : 0
 }

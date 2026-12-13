@@ -11,7 +11,8 @@ import { bandControls } from './band/band.js'
 import { soundControls } from './sounds/sounds.js'
 import { animation } from './mascot/animation.js'
 import { selected, seed, live, updateListeningLink } from './controls/links.js'
-import { low, lowPower, status } from './controls/power.js'
+import { lowPower, status } from './controls/power.js'
+import { low, stationLooks } from './controls/preferences.js'
 
 const ui = $('#panel'),
   controls = stationButtons((id) => player.play(id)),
@@ -59,6 +60,12 @@ const updateRecord = recordCrate({
   listen: (song) => player.play(song.channel, 'record', song.seed),
 })
 
+function updateLooks() {
+  if (stationLooks.checked) ui.dataset.station = route[player.selected]
+  else delete ui.dataset.station
+}
+stationLooks.addEventListener('change', updateLooks)
+
 function show() {
   const { selected, active, loaded, live, failed } = player
   const now = player.audio?.now
@@ -67,7 +74,7 @@ function show() {
     previewTimer = setTimeout(show, player.preview())
   }
   const { record } = player
-  ui.dataset.station = route[selected]
+  updateLooks()
   status(active, player.adaptive)
   band.update()
   updateSounds()

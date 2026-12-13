@@ -99,6 +99,7 @@ nav svg.swash {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+#panel:not([data-station]) :is(.outfits, .scenery),
 .outfits > g,
 .scenery > g {
   display: none;

@@ -175,6 +175,13 @@ async function checkPreviews(browser) {
     await page.evaluate((start) => ctx.currentTime > start.time && generation === start.generation, start),
   )
   await page.tap('#info')
+  await page.tap('label[for="station-looks"]')
+  assert(await page.isVisible('.outfits > .lofi'))
+  assert(await page.isVisible('.scenery > .lofi'))
+  assert(await page.isChecked('#low'))
+  await page.tap('label[for="station-looks"]')
+  assert.equal(await page.isVisible('.outfits'), false)
+  assert.equal(await page.isVisible('.scenery'), false)
   await page.tap('dialog button')
   await page.tap('.control')
   await page.close()

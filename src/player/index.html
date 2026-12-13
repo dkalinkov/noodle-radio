@@ -258,12 +258,19 @@
         </button>
       </footer>
     </main>
-    <dialog id="credits" aria-label="Music credits">
+    <dialog id="credits" aria-label="Settings and credits">
       <form method="dialog">
-        <strong>Session credits</strong>
-        <button aria-label="Close credits">×</button>
+        <strong>Settings &amp; credits</strong>
+        <button aria-label="Close settings and credits">×</button>
       </form>
-      <label class="power" for="low">
+      <label class="preference" for="station-looks">
+        <input id="station-looks" type="checkbox" autocomplete="off" />
+        <span>
+          Station looks
+          <small>Outfits, scenery and extra dance moves</small>
+        </span>
+      </label>
+      <label class="preference" for="low">
         <input id="low" type="checkbox" />
         <span>
           Low power
