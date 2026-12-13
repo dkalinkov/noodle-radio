@@ -25,8 +25,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      - name: Check startup and offline playback
-        run: CHROMIUM_PATH="$(command -v google-chrome)" node --test tests/browser/standalone.test.cjs
+      - name: Check startup, offline playback and wallpapers
+        run: CHROMIUM_PATH="$(command -v google-chrome)" node --test tests/browser/standalone.test.cjs tests/browser/wallpapers.cjs
       - name: Make the standalone player the site homepage
         run: mv dist/Noodle-Radio.html dist/index.html
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

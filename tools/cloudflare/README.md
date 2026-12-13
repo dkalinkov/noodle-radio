@@ -1,6 +1,6 @@
 # Noodle Radio on Cloudflare
 
-[noodle.ntropic-labs.com](https://noodle.ntropic-labs.com/) serves the standalone HTML from [GitHub Pages](https://dkalinkov.github.io/noodle-radio/). The Worker fetches one fixed URL. The player reads the station, seed and lighting from the listener’s address bar.
+[noodle.ntropic-labs.com](https://noodle.ntropic-labs.com/) serves the player and [desktop wallpapers](https://noodle.ntropic-labs.com/#wallpapers) from [GitHub Pages](https://dkalinkov.github.io/noodle-radio/). The Worker maps the homepage and wallpaper image paths to the Pages project directory. The player reads the station, seed and lighting from the listener’s address bar.
 
 Pushing the radio to `master` updates both addresses through the existing Pages workflow. Only changes to the Worker or its domain require a Cloudflare deploy.
 

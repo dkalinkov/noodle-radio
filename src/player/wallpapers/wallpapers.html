@@ -1,0 +1,39 @@
+<dialog id="wallpapers" class="mix-dialog" aria-labelledby="wallpapers-title">
+  <form method="dialog">
+    <h3 id="wallpapers-title">Wallpapers</h3>
+    <button aria-label="Close wallpapers">×</button>
+  </form>
+  <div class="wallpaper-options">
+    <strong id="wallpaper-name" aria-live="polite"></strong>
+    <div class="wallpaper-layout flex" role="group" aria-label="Wallpaper layout">
+      <label title="Just the bowl and skyline">
+        <input type="radio" name="layout" value="mascot" checked />
+        Mascot
+      </label>
+      <label title="With Noodle Radio lettering">
+        <input type="radio" name="layout" value="poster" />
+        Poster
+      </label>
+    </div>
+  </div>
+  <div class="wallpaper-view center">
+    <img id="wallpaper-preview" width="1024" height="640" alt="" />
+    <button id="wallpaper-retry" hidden>Preview unavailable. Try again</button>
+  </div>
+  <div id="wallpaper-scenes" role="group" aria-label="Wallpaper scene"></div>
+  <div class="wallpaper-downloads">
+    <strong>Download PNG</strong>
+    <a data-size="1920x1200" download>
+      <svg width="19" viewBox="0 0 24 24" aria-hidden="true">
+        <path id="download-wallpaper" d="M12 2V15M6 9L12 15 18 9M3 16V21H21V16" />
+      </svg>
+      1920 × 1200
+    </a>
+    <a data-size="2560x1600" download>
+      <svg width="19" viewBox="0 0 24 24" aria-hidden="true">
+        <use href="#download-wallpaper" />
+      </svg>
+      2560 × 1600
+    </a>
+  </div>
+</dialog>

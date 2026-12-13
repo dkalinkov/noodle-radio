@@ -54,10 +54,13 @@ function paintSky(minutes: number) {
   const neon = weight('night') + 0.4 * weight('dusk')
   root.style.setProperty('--neon', String(neon))
   root.style.setProperty('--sun', String(weight('sunset')))
-  // Station labels sit entirely on the top color. Use the higher contrast
-  // foreground, including during the short crossing through mid-tones.
-  const [r, g, blue] = colors[0].map((x) => ((x / 255 + 0.055) / 1.055) ** 2.4)
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * blue
+  // The station names sit on the sky, the wallpaper link on the nearest roofs.
+  const brightness = (color: number[]) => {
+    const [r, g, blue] = color.map((x) => ((x / 255 + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * blue
+  }
+  root.style.setProperty('--roof-ink', brightness(colors[4]) < 0.18 ? 'white' : 'black')
+  const luminance = brightness(colors[0])
   root.classList.toggle('dark', luminance < 0.18)
   root.classList.toggle('twilight', luminance >= 0.18 && luminance < 0.21)
   root.dataset.light = t < 0.5 ? a : b

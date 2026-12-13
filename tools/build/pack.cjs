@@ -52,6 +52,7 @@ const styles = [
   'settings/settings',
   'tokyo/picker',
   'collection/crate',
+  'wallpapers/wallpapers',
   'band/band',
   'sounds/sounds',
 ]
@@ -102,6 +103,7 @@ const parts = {
   picker: read('src/player/tokyo/picker.html'),
   settings: read('src/player/settings/settings.html'),
   crate: read('src/player/collection/crate.html'),
+  wallpapers: read('src/player/wallpapers/wallpapers.html'),
   band: read('src/player/band/band.html'),
   sounds: read('src/player/sounds/sounds.html'),
   data,
@@ -131,6 +133,7 @@ if (process.argv.includes('--test')) {
   write('.cache/test/Noodle-Radio.html', page('tests/browser/entry.js'))
 }
 fs.mkdirSync('dist', { recursive: true })
+fs.cpSync('assets/wallpapers', 'dist/wallpapers', { recursive: true })
 const standalone = page('src/player/main.ts')
 write('dist/Noodle-Radio.html', standalone)
 write('Noodle-Radio.html', standalone)

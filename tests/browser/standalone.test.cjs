@@ -56,6 +56,7 @@ test('The release HTML plays offline with no test hooks or external requests', a
     if (!req.url().startsWith(standaloneUrl) && !/^(data|blob):/.test(req.url())) errors.push(req.url())
   })
   await page.goto(standaloneUrl + '?station=lofi&seed=23&light=night')
+  assert(await page.isHidden('#wallpapers-open'))
   assert.equal(await page.textContent('h2'), 'Rain Notes')
   assert.equal(await page.evaluate(() => 'syncTrack' in window || 'loadInstruments' in window), false)
   await page.tap('.control')

@@ -1,4 +1,4 @@
-// Expose only the player and comparison, even though sources and archives live here too.
+// Expose only the player, comparison and published artwork.
 const fs = require('node:fs')
 const http = require('node:http')
 const os = require('node:os')
@@ -11,6 +11,18 @@ const files = new Map([
   ['/Noodle-Radio.html', 'Noodle-Radio.html'],
   ['/Noodle-Radio.mp3', 'Noodle-Radio.mp3'],
 ])
+const wallpapers = path.join(__dirname, 'dist/wallpapers')
+if (fs.existsSync(wallpapers)) {
+  for (const file of fs.readdirSync(wallpapers, { recursive: true })) {
+    if (/\.(png|webp)$/.test(file)) files.set('/wallpapers/' + file, 'dist/wallpapers/' + file)
+  }
+}
+const types = {
+  '.mp3': 'audio/mpeg',
+  '.html': 'text/html; charset=utf-8',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+}
 async function serve(req, res) {
   const name = files.get(req.url.split('?')[0])
   if (!name) {
@@ -29,7 +41,7 @@ async function serve(req, res) {
     const { size } = await file.stat()
     const audio = name.endsWith('.mp3')
     const headers = {
-      'Content-Type': audio ? 'audio/mpeg' : 'text/html; charset=utf-8',
+      'Content-Type': types[path.extname(name)],
       'Cache-Control': 'no-cache',
     }
     if (audio) headers['Accept-Ranges'] = 'bytes'
@@ -86,7 +98,10 @@ async function start() {
     }
   }
 }
-start().catch((err) => {
-  console.error(err.message)
-  process.exitCode = 1
-})
+module.exports = serve
+if (require.main === module) {
+  start().catch((err) => {
+    console.error(err.message)
+    process.exitCode = 1
+  })
+}

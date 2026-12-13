@@ -36,7 +36,7 @@ npm ci
 npm run build
 ```
 
-Open `dist/Noodle-Radio.html` directly or put that single file on a static host. The build also writes a copy at the project root for the local demo.
+Open `dist/Noodle-Radio.html` directly to play offline. To host the website, publish the contents of `dist/` with the HTML file renamed to `index.html`. Keep `wallpapers/` beside it for the gallery. The build also writes a copy of the player at the project root for the local demo.
 
 ### Local demo
 
@@ -88,6 +88,7 @@ Press **Go live** to join at any time. Tap the yellow **Live** button to keep th
 
 ### Around the shop
 
+- **[Desktop wallpapers](https://noodle.ntropic-labs.com/#wallpapers).** Tap **Wallpapers** below the player to preview eight Tokyo scenes while you listen. Choose **Mascot** for the bowl and skyline or **Poster** to add the Noodle Radio lettering. Download a 1920 × 1200 or 2560 × 1600 PNG. The gallery loads only when you open it on the website.
 - **Record crate.** Tap the cover to save a song, replay a favorite or download a 1440 × 1440 PNG. Your collection lives in this browser at the address you used. If storage is blocked or full, unsaved changes last only in this tab.
 - **Clock and sky.** The shop opens on Tokyo time by default. Tap the clock or open **Settings → Clock & lighting**. Choose **Follow local time** to match the clock and sky to your device for this visit. You can also preview a time of day, then choose **Follow Tokyo time** or **Follow local time** to resume the daily cycle.
 - **Sounds of Tokyo.** Tap the cloud with a music note beside the clock. Try **Tokyo rain** with **Rain Notes**, then bring up **Passing trains**. Tap an icon to toggle that sound, drag its slider to set the level or choose **All off**. Your mix stays with you across stations and resets when you reload.

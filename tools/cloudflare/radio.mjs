@@ -1,4 +1,6 @@
 const player = 'https://dkalinkov.github.io/noodle-radio/'
+const wallpaper =
+  /^\/wallpapers\/(?:(?:1920x1200|2560x1600)\/(?:mascot|poster)\/[a-z0-9-]+\.png|previews\/[a-z0-9-]+\.webp)$/
 
 export default {
   async fetch(request) {
@@ -7,7 +9,8 @@ export default {
       url.protocol = 'https:'
       return Response.redirect(url, 308)
     }
-    if (url.pathname !== '/' && url.pathname !== '/index.html') {
+    const home = url.pathname === '/' || url.pathname === '/index.html'
+    if (!home && !wallpaper.test(url.pathname)) {
       return new Response('Not found', { status: 404 })
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -20,7 +23,7 @@ export default {
       const value = request.headers.get(key)
       if (value) headers.set(key, value)
     }
-    const origin = await fetch(player, {
+    const origin = await fetch(home ? player : player + url.pathname.slice(1), {
       method: request.method,
       headers,
       cf: { cacheEverything: true, cacheTtlByStatus: { 200: 300, '400-599': -1 } },
