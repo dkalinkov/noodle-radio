@@ -107,6 +107,6 @@ Run `npm run check` for both type checks, ESLint, Prettier and the standard test
 | `npm test` | 120 scores, reference songs, UTC boundaries, Play during loading, offline playback, controls, motion, all 1,440 minutes of Tokyo lighting, collection and PNG export |
 | `npm run test:playback` | Two listeners, background audio interruptions, sleep, underruns, clock changes, rapid switching, touch controls and an accelerated song change |
 | `npm run test:scores` | 400 songs per station, including pitch, duration and variety |
-| `npm run test:audio` | FFmpeg decoding, pitch and recovery, live joins and stereo sample comparisons for all six stations |
+| `npm run test:audio` | MP3 integrity, FFmpeg decoding, pitch and recovery, live joins and stereo sample comparisons for all six stations |
 
 `npm run build:test` generates the release plus a separate player with test hooks and a Node engine bundle under `.cache/test/`. The test commands do this automatically. Generated files and archived builds in `previous/` stay local. See the [engine guide](docs/engine.md) for profiling, sampling and model training.
