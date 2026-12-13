@@ -1,3 +1,4 @@
+import { stampCard } from './stamp-card.js'
 import type { Transport } from '../../audio/transport.js'
 import { mixtapes } from './mixtapes.js'
 import type { RecordId, SongInfo } from '../../shared/music.js'
@@ -60,7 +61,8 @@ export function recordCrate(player: Transport) {
   let current: SongInfo,
     viewing: SongInfo,
     page = 0,
-    temporary = false
+    temporary = false,
+    stampedAt = -Infinity
 
   function read() {
     let raw
@@ -137,7 +139,9 @@ export function recordCrate(player: Transport) {
   // Inspecting a jacket pins it. A song boundary should never switch the
   // target of a save or a download while the listener is looking at it.
   function inspect(record: SongInfo) {
+    stampedAt = -Infinity
     viewing = record
+    showSpecial(record)
     const station = channels[record.channel]
     $('#print').innerHTML = sleeveArt(record)
     $('#record-name').textContent = record.title
@@ -206,17 +210,17 @@ export function recordCrate(player: Transport) {
     ],
     openCrate,
   )
-  function openCrate() {
+  function openCrate(record = current) {
     tapes.reset()
     reload()
     mark()
     page = 0
-    inspect(current)
+    inspect(record)
     list()
-    crate.showModal()
+    if (!crate.open) crate.showModal()
     crate.scrollTop = 0
   }
-  cover.onclick = openCrate
+  cover.onclick = () => openCrate()
   backPage.onclick = () => {
     page--
     list()
@@ -230,11 +234,19 @@ export function recordCrate(player: Transport) {
     else player.play(viewing.channel, 'record', viewing.seed)
     crate.close()
   }
+  const showSpecial = stampCard(openCrate, inspect, () => {
+    stampedAt = performance.now()
+    change(false)
+  })
   save.onclick = () => {
+    // Ignore an accidental second tap on the button that immediately replaces Stamp card.
+    if (performance.now() - stampedAt < 500) return
+    change(saved.has(key(viewing)))
+  }
+  function change(remove: boolean) {
     const id = key(viewing)
     // Apply the action the listener saw to the latest list. A storage event
     // from another tab may still be waiting behind this click.
-    const remove = saved.has(id)
     changes.delete(id)
     changes.set(id, remove ? null : viewing)
     reload()
