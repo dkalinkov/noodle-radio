@@ -4,12 +4,22 @@
 
 Press **Play** and your browser writes, performs and mixes a song. As the last chord rings out, the band starts the next one. Listen on your own or join the live broadcast. The whole radio fits in one HTML file and works offline.
 
-[Hear a sample](Noodle-Radio.mp3) · [Start here](#start-here) · [Listening guide](#listening-guide) · [How it works](docs/how-it-works.md) · [Roadmap](#roadmap)
+[Hear a sample](Noodle-Radio.mp3) · [Start here](#start-here) · [Listening guide](#listening-guide) · **[Documentation](#documentation)** · [Roadmap](#roadmap)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/player-night.webp">
   <img src="docs/images/player-day.webp" alt="Noodle Radio playing Rain Notes on Lo-fi, with a headphone-wearing bowl of ramen dancing above the Tokyo skyline." width="100%">
 </picture>
+
+## Documentation
+
+Start with **[How Noodle Radio works](docs/how-it-works.md)**. Seven [SVG diagrams](docs/diagrams) follow **Rain Notes** from the first draft of its guitar melody to the moment the next song fades in. The guide includes examples you can run to check the notes and timing yourself.
+
+Jump straight to [what the models learned](docs/how-it-works.md#2-what-the-models-learned), [how two listeners stay in sync](docs/how-it-works.md#6-how-two-listeners-hear-the-same-broadcast) or [what makes the bowl dance](docs/how-it-works.md#7-what-moves-the-shop).
+
+- The [engine guide](docs/engine.md) covers editing the music, rebuilding instruments, training the six station networks and measuring performance.
+- The [library comparison](docs/libraries.md) explains why the composer uses Tonal and how the training data shapes each station’s sound.
+- The [artwork notes](docs/artwork.md) include the original illustration prompts for the noodle mascot and record sleeves.
 
 ## Start here
 
@@ -72,7 +82,7 @@ Press **Go live** to join at any time. Tap the yellow **Live** button to keep th
 
 Each station has a small neural network that suggests pitches and timing. A composer chooses four-bar phrases, remembers hooks and arranges the band. A Web Worker turns the score into stereo audio one bar at a time, combining recorded notes and drum hits with modeled strings and keys. Web Audio schedules playback and tells the dancing bowl which beat has reached your speakers.
 
-Follow [Rain Notes from seed to speakers](docs/how-it-works.md) in seven SVG diagrams. Compare the draft guitar line with the phrase you hear, then see why the next record starts at 4:14.
+Compare [the draft and final guitar lines](docs/how-it-works.md#3-how-a-seed-becomes-a-song) or see [why the next record starts at 4:14](docs/how-it-works.md#5-why-the-title-changes-at-414).
 
 ### Project structure
 
@@ -80,8 +90,8 @@ Follow [Rain Notes from seed to speakers](docs/how-it-works.md) in seven SVG dia
 | --- | --- |
 | Songwriting and instruments | [Composition and performance](src/engine), [trained models](assets/models), [sample banks](assets/samples) |
 | Continuous playback and live sync | [Playlists and UTC schedules](src/radio), [audio worker and Web Audio](src/audio), [shared types](src/shared) |
-| Controls, mascot, clock and sleeves | [Player](src/player) and [artwork notes](docs/artwork.md) |
-| Building, training and profiling | [Build script](tools/build/pack.cjs), [engine guide](docs/engine.md) and [library choices](docs/libraries.md) |
+| Controls, mascot, clock and sleeves | [Player](src/player) and [artwork](assets/images) |
+| Building, training and profiling | [Build script](tools/build/pack.cjs), [training scripts](tools/training) and [profiling tools](tools/profiling) |
 
 ## Verification
 
