@@ -59,10 +59,19 @@ const fontLicenses = fs
   .filter((name) => name.endsWith('-LICENSE.txt') && !/^(dm-sans|space-mono)-/.test(name))
   .map((name) => read('assets/fonts/' + name))
 
-const data = {
-  takes: fs.readFileSync('assets/samples/notes.mp3').toString('base64'),
-  keys: fs.readFileSync('assets/samples/keys.mp3').toString('base64'),
-  touch: fs.readFileSync('assets/samples/touch.mp3').toString('base64'),
+// Even non-executable script tags are parsed as raw text. Reject markup
+// that could end the block or change how the HTML parser finds its end.
+function scriptText(name, value) {
+  if (/<\/script\b|<!--/i.test(value)) throw Error('Unsafe inline script content in ' + name)
+  return value
+}
+function dataScripts(entries) {
+  return Object.entries(entries)
+    .map(([id, value]) => `<script type="text/plain" id="${id}">${scriptText(id, value)}</script>`)
+    .join('\n')
+}
+
+const data = dataScripts({
   'session-credits': [
     read('assets/samples/credits.txt'),
     read('assets/samples/takes.txt'),
@@ -71,19 +80,23 @@ const data = {
   'tonal-license': read('assets/licenses/tonal.LICENSE'),
   'font-licenses': fontLicenses.join('\n'),
   synthesis: bundle('src/audio/worker.ts'),
-}
+})
+const samples = dataScripts({
+  takes: fs.readFileSync('assets/samples/notes.mp3').toString('base64'),
+  keys: fs.readFileSync('assets/samples/keys.mp3').toString('base64'),
+  touch: fs.readFileSync('assets/samples/touch.mp3').toString('base64'),
+})
 const parts = {
   favicon: '<link rel="icon" href="data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64') + '">',
   styles,
   clock: read('src/player/tokyo/clock.html'),
   tokyo: read('src/player/tokyo/tokyo.html'),
   crate: read('src/player/collection/crate.html'),
-  data: Object.entries(data)
-    .map(([id, value]) => `<script type="text/plain" id="${id}">${value}</script>`)
-    .join('\n'),
+  data,
+  samples,
 }
 function page(entry) {
-  const values = { ...parts, player: bundle(entry) }
+  const values = { ...parts, player: scriptText(entry, bundle(entry)) }
   return template.replace(/{{(\w+)}}/g, (_, slot) => {
     if (!(slot in values)) throw Error('Unknown template field ' + slot)
     return values[slot]

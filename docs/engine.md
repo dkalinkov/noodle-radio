@@ -1,6 +1,6 @@
 # Noodle Radio
 
-The playable demo lives in `dist/` and at the project root. A refresh loads the current HTML. The static launcher serves only the player and its listening sample. No client requests are needed for instruments or artwork.
+The playable demo lives in `dist/` and at the project root. A refresh loads the current HTML. The static launcher serves only the player and its listening sample. The page embeds all instruments and artwork. The controls, clock and Tokyo sky initialize before the three MP3 banks arrive. Pressing Play during loading opens the audio device immediately and starts decoding once the page has finished parsing.
 
 ## Sound and power
 

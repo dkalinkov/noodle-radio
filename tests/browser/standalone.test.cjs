@@ -1,6 +1,44 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
 const { launch, standaloneUrl } = require('./fixture.cjs')
+
+test('The shop renders and accepts Play before the sample banks arrive', async (t) => {
+  const html = readFileSync(new URL(standaloneUrl), 'utf8')
+  const split = html.indexOf('<script type="text/plain" id="takes">')
+  assert(split > 0)
+  const browser = await launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await page.context().setOffline(true)
+  await page.route('http://noodle.test/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
+  )
+  await page.goto('http://noodle.test/?station=lofi&seed=23&light=night')
+  // Keep the HTML parser open between the two chunks of the real release.
+  await page.evaluate(
+    (first) => {
+      document.open()
+      document.write(first)
+    },
+    html.slice(0, split),
+  )
+  assert.equal(await page.evaluate(() => document.readyState), 'loading')
+  assert.equal(await page.locator('#takes').count(), 0)
+  assert.equal(await page.locator('.phone nav button').count(), 6)
+  assert.match(await page.textContent('.clock time'), /^Tokyo, /)
+  assert.equal(await page.getAttribute('html', 'data-light'), 'night')
+  assert(await page.getAttribute('#burst', 'd'))
+  await page.click('.control', { timeout: 3000 })
+  assert.equal(await page.textContent('.track p'), 'Tuning in…')
+  await page.evaluate((last) => {
+    document.write(last)
+    document.close()
+  }, html.slice(split))
+  await page.waitForSelector('.timeline:not([hidden])', { timeout: 7500 })
+  assert.equal(await page.textContent('h2'), 'Rain Notes')
+  assert.equal(await page.locator('nav button').count(), 6)
+})
 
 test('The release HTML plays offline with no test hooks or external requests', async (t) => {
   const browser = await launch()

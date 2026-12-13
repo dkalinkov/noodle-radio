@@ -104,7 +104,7 @@ Run `npm run check` for both type checks, ESLint, Prettier and the standard test
 
 | Command | Coverage |
 | --- | --- |
-| `npm test` | 120 scores, reference songs, UTC boundaries, release HTML, offline playback, controls, motion, all 1,440 minutes of Tokyo lighting, collection and PNG export |
+| `npm test` | 120 scores, reference songs, UTC boundaries, Play during loading, offline playback, controls, motion, all 1,440 minutes of Tokyo lighting, collection and PNG export |
 | `npm run test:playback` | Two listeners, sleep, underruns, clock changes, rapid switching, touch controls and an accelerated song change |
 | `npm run test:scores` | 400 songs per station, including pitch, duration and variety |
 | `npm run test:audio` | FFmpeg decoding, pitch and recovery, live joins and stereo sample comparisons for all six stations |
