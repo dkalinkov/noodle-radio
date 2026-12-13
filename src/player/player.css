@@ -465,35 +465,6 @@ dialog button:focus-visible {
     margin-top: 10px;
   }
 }
-dialog pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font:
-    500 15px/1.45 Bric,
-    sans-serif;
-}
-.preference {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 0;
-  font-weight: 700;
-  border-bottom: 1px solid;
-  cursor: pointer;
-}
-.preference input {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  accent-color: var(--ink);
-}
-.preference small {
-  display: block;
-  font-weight: 500;
-  margin-top: 3px;
-  text-wrap: balance;
-}
-
 .playing .timeline i {
   will-change: transform;
 }

@@ -1,6 +1,7 @@
 import './tokyo/tokyo.js'
 import './mascot/burst.js'
 import './controls/layout.js'
+import './settings/settings.js'
 import { $ } from '../shared/dom.js'
 import { Transport } from '../audio/transport.js'
 import { stationButtons } from './controls/stations.js'
@@ -18,10 +19,6 @@ const ui = $('#panel'),
   controls = stationButtons((id) => player.play(id)),
   toggle = $('.control'),
   broadcast = $('.live')
-$('#info').onclick = () => {
-  $('#credits pre').textContent = $('#session-credits').textContent
-  $<HTMLDialogElement>('#credits').showModal()
-}
 
 const level = $<HTMLInputElement>('#level')
 let lastSecond = -1

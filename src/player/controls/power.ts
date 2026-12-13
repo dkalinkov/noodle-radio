@@ -10,7 +10,7 @@ export function status(active: boolean, adaptive: boolean) {
   const conserving = lowPower() || adaptive
   $('#panel').classList.toggle('low', conserving)
   $('#mode').textContent = low.checked
-    ? 'Fewer layers and less motion'
+    ? 'Saving power'
     : !active
       ? 'Automatic'
       : conserving

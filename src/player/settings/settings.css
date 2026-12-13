@@ -1,0 +1,159 @@
+/* Keep both tabs and the close button in place while reading long notices. */
+#settings[open] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  height: min(94dvh, 458px);
+  max-height: 94dvh;
+  max-width: 96vw;
+  overflow: hidden;
+  --gutter: clamp(14px, 4vw, 25px);
+}
+#settings form {
+  flex: none;
+  padding: 10px 12px 10px var(--gutter);
+}
+#settings [role='tablist'] {
+  display: flex;
+  gap: clamp(14px, 4vw, 26px);
+}
+#settings [role='tab'] {
+  position: relative;
+  width: auto;
+  font: 400 clamp(21px, 6vw, 29px)/1 Shrikhand;
+  color: #775a46;
+  transform: none;
+}
+#settings [aria-selected='true'],
+#settings [role='tab']:hover {
+  color: var(--ink);
+}
+#settings [aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto -2px 0;
+  height: 5px;
+  background: var(--tomato);
+  border-radius: 100%;
+  transform: rotate(-2deg);
+}
+#settings [role='tabpanel'] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ink) var(--paper);
+  padding: 0 var(--gutter);
+  flex: auto;
+}
+#preferences:not([hidden]),
+#credits:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.preference {
+  flex: auto;
+  display: grid;
+  align-items: center;
+  grid-template-columns: clamp(38px, 11vw, 55px) 1fr 46px;
+  gap: clamp(10px, 3vw, 18px);
+  position: relative;
+  padding: 16px 0;
+  cursor: pointer;
+}
+.preference + .preference {
+  border-top: 1.5px solid #bea582;
+}
+.preference svg {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.preference strong {
+  font-size: clamp(18px, 4.5vw, 22px);
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+.preference small {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(14px, 3.8vw, 16px);
+  font-weight: 540;
+  line-height: 1.25;
+}
+#mode {
+  font-weight: 720;
+  color: #674532;
+}
+.preference input {
+  appearance: none;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  padding: 3px;
+  border-radius: 20px;
+  border: 2px solid;
+  color: var(--ink);
+  cursor: pointer;
+}
+.preference input::before {
+  content: '';
+  display: block;
+  background: currentColor;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+}
+.preference input:checked {
+  background: var(--butter);
+}
+.preference input:checked::before {
+  transform: translateX(18px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preference input::before {
+    transition: transform 140ms ease-out;
+  }
+}
+.preference .down {
+  width: 22px;
+  justify-self: center;
+}
+#settings-lighting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+#settings pre:focus-visible,
+.preference:has(select:focus-visible) {
+  outline: 3px solid #073cab;
+  outline-offset: -2px;
+}
+#credits pre {
+  font: 480 15px/1.45 Bric;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px), (max-height: 500px) {
+  #settings form {
+    padding-block: 5px;
+  }
+  .preference {
+    padding: 12px 0;
+  }
+}
+@media (forced-colors: active) {
+  .preference input {
+    appearance: auto;
+  }
+  .preference input::before {
+    display: none;
+  }
+  #settings [aria-selected='true'] {
+    text-decoration: underline;
+  }
+}

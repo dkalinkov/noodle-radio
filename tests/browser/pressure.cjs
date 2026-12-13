@@ -69,7 +69,7 @@ runTest('Bounded audio scheduling under rapid switches and CPU throttling', asyn
     await p.waitForFunction(() => loaded && now && !busy)
     await p.tap('#info')
     await p.check('#low')
-    await p.click('dialog button')
+    await p.tap('button[aria-label="Close settings and credits"]')
     await p.tap('.again')
     await p.waitForFunction(() => loaded && now && !busy && test.light)
     assert.equal(await p.locator('.mascot.dancing').count(), 0)

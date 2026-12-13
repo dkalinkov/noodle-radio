@@ -1,0 +1,82 @@
+<dialog id="settings" aria-label="Settings and credits">
+  <form method="dialog">
+    <div role="tablist" aria-label="Radio">
+      <button type="button" role="tab" id="settings-tab" aria-controls="preferences" aria-selected="true">
+        Settings
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="credits-tab"
+        aria-controls="credits"
+        aria-selected="false"
+        tabindex="-1"
+      >
+        Credits
+      </button>
+    </div>
+    <button aria-label="Close settings and credits">×</button>
+  </form>
+  <div id="preferences" role="tabpanel" aria-labelledby="settings-tab">
+    <label class="preference" for="station-looks">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <path fill="var(--butter)" d="M37 3Q36 12 29 13Q36 13 38 21Q39 13 46 12Q39 11 37 3Z" />
+        <path fill="#86e4d7" d="M3 19Q28 29 53 19L50 31Q48 42 39 42Q31 42 30 31H26Q25 42 16 42Q8 42 6 31Z" />
+        <path fill="#573769" d="M9 26L22 28Q21 39 15 37Q10 36 9 26ZM34 28L47 26Q46 37 40 37Q35 37 34 28Z" />
+        <path stroke="var(--pink)" d="M14 32l3-3m21 4 4-5" />
+      </svg>
+      <span>
+        <strong id="looks-label">Station looks</strong>
+        <small id="looks-hint">Outfits, scenery and extra moves for each station.</small>
+      </span>
+      <input
+        id="station-looks"
+        type="checkbox"
+        role="switch"
+        aria-labelledby="looks-label"
+        aria-describedby="looks-hint"
+        autocomplete="off"
+      />
+    </label>
+    <label class="preference" for="low">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <path d="M46 23h7v11h-7" fill="var(--ink)" />
+        <rect x="3" y="15" width="45" height="27" rx="6" fill="#87dbc9" />
+        <path fill="var(--butter)" d="M30 7L15 31H25L21 49L38 24H28Z" />
+        <path d="M8 21v8" stroke="var(--paper)" />
+      </svg>
+      <span>
+        <strong id="power-label">Low power</strong>
+        <small id="power-hint">Use fewer layers and pause the dance.</small>
+        <small id="mode"></small>
+      </span>
+      <input
+        id="low"
+        type="checkbox"
+        role="switch"
+        aria-labelledby="power-label"
+        aria-describedby="power-hint mode"
+        autocomplete="off"
+      />
+    </label>
+    <label class="preference" for="settings-lighting">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <circle cx="27" cy="27" r="20" fill="var(--pink)" />
+        <circle cx="27" cy="27" r="15" fill="var(--paper)" />
+        <path d="M27 16v11l-7 4M27 4V2M50 10l2-2M51 18h3" />
+        <path fill="var(--butter)" d="M39 31Q39 41 30 42Q38 44 39 53Q41 44 49 42Q41 41 39 31Z" />
+      </svg>
+      <span>
+        <strong>Clock &amp; lighting</strong>
+        <small id="lighting-choice" aria-hidden="true"></small>
+        <select id="settings-lighting"></select>
+      </span>
+      <svg class="down" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m5 9 7 7 7-7" />
+      </svg>
+    </label>
+  </div>
+  <div id="credits" role="tabpanel" aria-labelledby="credits-tab" hidden>
+    <pre tabindex="0"></pre>
+  </div>
+</dialog>

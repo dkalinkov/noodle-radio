@@ -3,6 +3,8 @@ import { $ } from '../../shared/dom.js'
 
 const root = document.documentElement
 const picker = $<HTMLSelectElement>('#lighting')
+const settings = $<HTMLSelectElement>('#settings-lighting')
+settings.append(...Array.from(picker.options, (option) => option.cloneNode(true)))
 const clock = $<HTMLTimeElement>('.clock time')
 const tokyo = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Tokyo',
@@ -82,11 +84,18 @@ function update() {
   paintSky(previews[picker.value] ?? hour * 60 + minute)
   timer = setTimeout(update, 60000 - (now.getTime() % 60000))
 }
-picker.addEventListener('change', () => {
+function chooseLighting() {
+  settings.value = picker.value
+  $('#lighting-choice').textContent = picker.selectedOptions[0].textContent
   // Fixed lighting previews leave the selected clock running.
   if (picker.value === 'local' || picker.value === 'auto') local = picker.value === 'local'
   update()
+}
+picker.addEventListener('change', chooseLighting)
+settings.addEventListener('change', () => {
+  picker.value = settings.value
+  chooseLighting()
 })
 document.addEventListener('visibilitychange', update)
 window.addEventListener('pageshow', update)
-update()
+chooseLighting()

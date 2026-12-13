@@ -45,7 +45,15 @@ const template = read('src/player/index.html')
 const icon = template
   .match(/<svg[\s\S]*?<\/svg>/)[0]
   .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
-const styles = ['shared', 'poster', 'player', 'collection/crate', 'band/band', 'sounds/sounds']
+const styles = [
+  'shared',
+  'poster',
+  'player',
+  'settings/settings',
+  'collection/crate',
+  'band/band',
+  'sounds/sounds',
+]
   .map((file) => read('src/player/' + file + '.css'))
   .join('\n')
   .replace(/url\(((?:fonts|images)\/[^)]+)\)/g, (_, file) => {
@@ -93,6 +101,7 @@ const parts = {
   clock: read('src/player/tokyo/clock.html'),
   tokyo: read('src/player/tokyo/tokyo.html'),
   outfits: read('src/player/mascot/outfits.html'),
+  settings: read('src/player/settings/settings.html'),
   crate: read('src/player/collection/crate.html'),
   band: read('src/player/band/band.html'),
   sounds: read('src/player/sounds/sounds.html'),
