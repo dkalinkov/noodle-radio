@@ -344,6 +344,116 @@ dialog button {
 dialog button:focus-visible {
   outline-offset: 2px;
 }
+.mix-dialog {
+  padding: 0 24px 18px;
+  max-height: 94dvh;
+  max-width: 96vw;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ink) var(--paper);
+  font-size: 17px;
+}
+.mix-dialog form {
+  z-index: 1;
+  padding: 12px 0 9px;
+}
+.mix-dialog h3 {
+  margin: 0;
+  font: 400 31px/1 Shrikhand;
+}
+.mix-track {
+  gap: 12px;
+  padding: 14px 0;
+}
+.mix-track strong {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+.mix-track p,
+.mix-hint {
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.25;
+}
+.mix-track p {
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.mix-track .circle {
+  border: 2px solid;
+  background: var(--tomato);
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+}
+.mix-track .circle.listening .start,
+.mix-track .circle:not(.listening) .stop {
+  display: none;
+}
+.mix-track button:last-child,
+#clear-beat {
+  margin-left: auto;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  width: auto;
+}
+.mix-dialog button:disabled {
+  transform: none;
+  cursor: default;
+  color: #806f57;
+}
+.mix-hint {
+  margin-top: 16px;
+  min-height: 1.25em;
+}
+@media (max-width: 530px) {
+  .mix-dialog {
+    padding: 0 14px 14px;
+    font-size: 16px;
+  }
+  .mix-hint {
+    min-height: 2.5em;
+  }
+  .mix-dialog form {
+    padding: 6px 0;
+  }
+  .mix-dialog h3 {
+    font-size: min(6.7vw, 27px);
+  }
+  .mix-track .circle {
+    width: 42px;
+    height: 42px;
+  }
+  .mix-track strong {
+    font-size: 18px;
+  }
+  .mix-track {
+    gap: 9px;
+    padding: 10px 0;
+  }
+  .mix-track button:last-child,
+  #clear-beat,
+  .mix-track p,
+  .mix-hint {
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px), (max-height: 630px) {
+  .mix-dialog {
+    padding: 0 10px 10px;
+  }
+  .mix-dialog h3 {
+    font-size: min(6vw, 25px);
+  }
+  .mix-dialog form {
+    padding: 1px 0;
+  }
+  .mix-hint {
+    margin-top: 10px;
+  }
+}
 dialog pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

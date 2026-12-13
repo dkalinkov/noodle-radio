@@ -1,9 +1,9 @@
-<dialog id="band" aria-labelledby="band-title">
+<dialog class="mix-dialog" id="band" aria-labelledby="band-title">
   <form method="dialog">
     <h3 id="band-title">Play with the band</h3>
     <button aria-label="Close band controls">×</button>
   </form>
-  <div class="band-track flex">
+  <div class="mix-track flex">
     <button id="band-play" class="circle" aria-label="Play">
       <svg width="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path class="start" d="M5 2L22 12 5 22Z" />
@@ -22,5 +22,5 @@
     <button id="clear-beat">Clear pads</button>
   </div>
   <div id="pads" role="group" aria-label="One bar of drums" aria-describedby="beat-help"></div>
-  <p id="beat-help"></p>
+  <p class="mix-hint" id="beat-help"></p>
 </dialog>

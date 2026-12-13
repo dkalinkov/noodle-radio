@@ -36,66 +36,6 @@
     border-radius: 34px;
   }
 }
-#band {
-  padding: 0 24px 18px;
-  max-height: 94dvh;
-  max-width: 96vw;
-  overscroll-behavior: contain;
-  scrollbar-color: var(--ink) var(--paper);
-  font-size: 17px;
-}
-#band form {
-  z-index: 1;
-  padding: 12px 0 9px;
-}
-#band-title {
-  margin: 0;
-  font: 400 31px/1 Shrikhand;
-}
-.band-track {
-  gap: 12px;
-  padding: 14px 0;
-}
-#band-song {
-  font-size: 22px;
-  letter-spacing: -0.025em;
-  font-weight: 800;
-}
-#band-status,
-#beat-help {
-  font-size: 15px;
-  font-weight: 550;
-  line-height: 1.25;
-}
-#band-status {
-  margin-top: 3px;
-  font-variant-numeric: tabular-nums;
-}
-#band-play {
-  border: 2px solid;
-  background: var(--tomato);
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-}
-#band-play.listening .start,
-#band-play:not(.listening) .stop {
-  display: none;
-}
-#band-reset,
-#clear-beat {
-  margin-left: auto;
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  white-space: nowrap;
-  width: auto;
-}
-#band button:disabled {
-  transform: none;
-  cursor: default;
-  color: #806f57;
-}
 #parts {
   border-block: 2px solid;
   padding: 6px 0;
@@ -221,41 +161,7 @@
   transform: translateY(2px);
   box-shadow: none;
 }
-#beat-help {
-  margin-top: 16px;
-  min-height: 1.25em;
-}
 @media (max-width: 530px) {
-  #band {
-    padding: 0 14px 14px;
-    font-size: 16px;
-  }
-  #beat-help {
-    min-height: 2.5em;
-  }
-  #band form {
-    padding: 6px 0;
-  }
-  #band-title {
-    font-size: min(6.7vw, 27px);
-  }
-  #band-play {
-    width: 42px;
-    height: 42px;
-  }
-  #band-song {
-    font-size: 18px;
-  }
-  .band-track {
-    gap: 9px;
-    padding: 10px 0;
-  }
-  #band-reset,
-  #clear-beat,
-  #band-status,
-  #beat-help {
-    font-size: 14px;
-  }
   #parts > div {
     min-height: 46px;
   }
@@ -274,15 +180,6 @@
 }
 
 @media (max-width: 360px), (max-height: 630px) {
-  #band {
-    padding: 0 10px 10px;
-  }
-  #band-title {
-    font-size: min(6vw, 25px);
-  }
-  #band form {
-    padding: 1px 0;
-  }
   #parts {
     padding: 3px 0;
   }
@@ -304,9 +201,6 @@
   }
   #pads button {
     height: 33px;
-  }
-  #beat-help {
-    margin-top: 10px;
   }
 }
 @media (forced-colors: active) {
