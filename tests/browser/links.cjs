@@ -95,12 +95,23 @@ async function checkDance(p, track, station) {
 
 async function checkMotionSettings(p) {
   const idle = () =>
-    p.waitForFunction(() =>
-      [...document.querySelectorAll('.mascot div')].every(
-        (part) => getComputedStyle(part).transform === 'none',
-      ),
+    p.waitForFunction(
+      () =>
+        !document.querySelector('.brand.grooving') &&
+        [...document.querySelectorAll('.mascot div, .brand svg, .brand .grooves, .brand strong span')].every(
+          (part) => getComputedStyle(part).transform === 'none',
+        ),
     )
-  const dancing = () => p.waitForSelector('.mascot.dancing')
+  const dancing = () =>
+    p.waitForFunction(
+      () =>
+        document.querySelector('.mascot.dancing') &&
+        document.querySelector('.brand.grooving') &&
+        getComputedStyle(document.querySelector('.brand .grooves')).transform !== 'none' &&
+        [...document.querySelectorAll('.brand strong span')].some(
+          (letter) => getComputedStyle(letter).transform !== 'none',
+        ),
+    )
   await p.click('.control')
   await idle()
   await p.click('.control')
@@ -229,8 +240,10 @@ test('Listening links, beat sync, motion preferences and recovery', async () => 
       assert.equal(track.channel, ch)
       assert.equal(track.seed, seed)
       assert.equal(track.title, await p.textContent('h2'))
-      if (seed === 0) assert.equal(await p.evaluate(() => poses.length), 0)
-      else await checkDance(p, track, station)
+      if (seed === 0) {
+        assert.equal(await p.evaluate(() => poses.length), 0)
+        assert.equal(await p.locator('.brand.grooving').count(), 0)
+      } else await checkDance(p, track, station)
       if (station === 'techno') await checkMotionSettings(p)
       console.log(page, station, seed, track.title)
     }

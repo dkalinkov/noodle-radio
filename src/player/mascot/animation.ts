@@ -3,6 +3,7 @@ import { route } from '../../shared/routes.js'
 import { SR } from '../../shared/stations.js'
 import { lowPower } from '../controls/power.js'
 import { $ } from '../../shared/dom.js'
+import { brand } from './brand.js'
 import { dancer } from './dance.js'
 
 export function animation(player: Transport, beat: (time: number | undefined, moving: boolean) => void) {
@@ -10,7 +11,8 @@ export function animation(player: Transport, beat: (time: number | undefined, mo
     values = new Uint8Array(512)
   const star = $('.star'),
     sticker = $('.sticker'),
-    mascot = dancer($('.mascot'))
+    mascot = dancer($('.mascot')),
+    logo = brand($('.brand'))
   const bars = document.createElementNS('http://www.w3.org/2000/svg', 'path')
   field.appendChild(bars)
   const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -43,7 +45,9 @@ export function animation(player: Transport, beat: (time: number | undefined, mo
       const remaining = now.start + now.duration - clock
       const fade = Math.max(0, Math.min(1, elapsed / 0.2, remaining / 0.2))
       const quiet = bar.name === 'break' || bar.name === 'quiet' || bar.name === 'outro'
-      mascot.move(route[now.channel], beats, fade * (quiet ? 0.65 : 1))
+      const energy = fade * (quiet ? 0.65 : 1)
+      mascot.move(route[now.channel], beats, energy)
+      logo.move(route[now.channel], beats, energy)
       const sway = 0.5 - 0.5 * Math.cos((beats * Math.PI) / 2)
       const pulse = 0.5 - 0.5 * Math.cos(beats * Math.PI)
       star.style.transform = 'rotate(' + (9 + 3 * pulse) + 'deg) scale(' + (1 + 0.13 * pulse) + ')'
@@ -51,6 +55,7 @@ export function animation(player: Transport, beat: (time: number | undefined, mo
     } else {
       danceStart = null
       mascot.rest()
+      logo.rest()
       if (star.style.transform) star.style.transform = sticker.style.transform = ''
     }
     // Skip alternate spectrum reads on fast tracks and draw the idle wave once.

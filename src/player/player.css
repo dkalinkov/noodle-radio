@@ -472,11 +472,13 @@ dialog button:focus-visible {
   .playing .wave,
   .playing:not(.low) .star,
   .playing:not(.low) .sticker,
+  .brand.grooving :is(svg, strong span),
   .mascot.dancing .bowl,
   .mascot.dancing .piece:not(.head) {
     will-change: transform;
   }
-  #panel:not(.low) .mascot:not(.dancing) div {
+  #panel:not(.low) .mascot:not(.dancing) div,
+  #panel:not(.low) .brand:not(.grooving) :is(svg, .face, .eye, strong span) {
     transition: transform 200ms ease-out;
   }
 }
@@ -500,6 +502,30 @@ header button:focus-visible {
 }
 .brand svg {
   color: var(--ink);
+}
+.brand strong span {
+  display: inline-block;
+}
+.brand .grooves,
+.brand .face {
+  transform-box: view-box;
+  transform-origin: 30px 30px;
+}
+.brand .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.brand.grooving .grooves {
+  transform: rotate(var(--spin, 0deg));
+}
+.brand.grooving .face {
+  transform: translateY(var(--face-y, 0px)) rotate(var(--face-r, 0deg));
+}
+.brand.grooving .eye-l {
+  transform: scale(var(--eye-l-x, 1), var(--eye-l-y, 1));
+}
+.brand.grooving .eye-r {
+  transform: scale(var(--eye-r-x, 1), var(--eye-r-y, 1));
 }
 .dark .brand svg {
   filter: drop-shadow(0 0 3px #ff8baa);
