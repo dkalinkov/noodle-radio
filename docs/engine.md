@@ -20,6 +20,14 @@ The [transport](../src/audio/transport.ts) groups rapid taps until about 600 ms 
 
 The [scheduler](../src/audio/scheduler.ts) keeps the old audio ready until the edited bar arrives. It replaces only future buffers, blending the first 15 ms with the old room sound. If the device has already committed to that bar, the music continues and the edit moves to the following bar. A live edit uses the current UTC slot and preserves the broadcast timing. The mix stays in memory while the listener remains on the station.
 
+## Sounds of Tokyo
+
+The [sound controls](../src/player/sounds/sounds.ts) sit beside the shop clock. All four layers start silent. Tapping an icon switches that layer between silence and its last level. The settings stay in this tab across song and station changes. A reload starts with the music alone.
+
+The [synthesizer](../src/audio/ambience/scenes.ts) makes stereo loops at 16 kHz. Filtered noise and short resonances suggest rain on an awning. Twelve overlapping voices form the shop murmur, with occasional ceramic clinks. Pairs of axles cross a rail joint as the train moves across the stereo field and its motor pitch drops. A small mark in the vinyl passes the needle once every 1.8 seconds. The loops have different lengths and a 350 ms crossfade at each seam.
+
+The [mixer](../src/audio/ambience/mixer.ts) launches a separate worker on demand and terminates it when the requested loops are ready. Together the four audio buffers hold about 8 MiB. Web Audio repeats them without a timer. Each layer has its own gain and feeds the same master volume as the music. Switching a sound off fades it out and releases its source. With all layers off, the music worker and audio graph run as usual.
+
 ## Dancing to the music
 
 The [template](../src/player/index.html) clips the original 1254 × 1254 illustration into moving parts. The standalone file embeds the image once. [dance.ts](../src/player/mascot/dance.ts) sets each pose from the station and the fractional beat. The hand, front sneaker and cord pivot with the bowl, while the other foot stays planted. Pause eases the parts back to their resting positions.

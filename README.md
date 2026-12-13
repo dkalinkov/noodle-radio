@@ -86,6 +86,7 @@ Press **Go live** to join at any time. Tap the yellow **Live** button to keep th
 
 - **Record crate.** Tap the cover to save a song, replay a favorite or download a 1440 × 1440 PNG. Your collection lives in this browser at the address you used. If storage is blocked or full, unsaved changes last only in this tab.
 - **Clock and sky.** The shop opens on Tokyo time by default. Tap the clock and choose **Follow local time** to match the clock and sky to your device for this visit. You can also preview a time of day, then choose **Follow Tokyo time** or **Follow local time** to resume the daily cycle.
+- **Sounds of Tokyo.** Tap the cloud with a music note beside the clock. Try **Tokyo rain** with **Rain Notes**, then bring up **Passing trains**. Tap an icon to toggle that sound, drag its slider to set the level or choose **All off**. Your mix stays with you across stations and resets when you reload.
 - **Motion and power.** The bowl nods to Lo-fi, sways to Vaporwave and bounces to Techno Funk. Reduced motion keeps the animation still. Open the info button beside the clock and select **Low power** for fewer instrument layers and less movement.
 
 ## How it works
@@ -109,7 +110,7 @@ Run `npm run check` for both TypeScript targets, ESLint, Prettier and the standa
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Seeded scores, UTC boundaries, offline playback, band edits, movement, Tokyo and local lighting, and cover export |
+| `npm test` | Seeded scores, UTC boundaries, offline playback, band edits, ambience, movement, Tokyo and local lighting, and cover export |
 | `npm run test:playback` | Two listeners, sleep and recovery, rapid station changes and automatic song transitions |
 | `npm run test:scores` | Pitch, duration and variety across 400 songs per station |
 | `npm run test:audio` | Sample integrity, tuning, live joins and stereo reference renders for all six stations. Requires FFmpeg |
@@ -118,17 +119,17 @@ The [tests](tests) build a separate player under `.cache/test/`. The standalone 
 
 ## Roadmap
 
-### Now playing · [Play with the band](#play-with-the-band)
+### Now playing
 
-All six stations support instrument changes, part switches and an eight-step drum loop. [See how edits stay in time](docs/engine.md#band-controls).
+- [Play with the band](#play-with-the-band) on all six stations. Swap instruments, switch parts on or off and program an eight-step drum loop. [See how edits stay in time](docs/engine.md#band-controls).
+- [Sounds of Tokyo](docs/engine.md#sounds-of-tokyo) adds rain, ramen shop chatter, passing trains and vinyl crackle. Each sound starts off and works offline.
 
-### Next up · Sounds of Tokyo
+### Next up · Station scenery
 
-Mix in Tokyo rain, ramen shop chatter, passing trains or vinyl crackle.
+Give each station its own scenery, outfit and dance details.
 
 ### Later ideas
 
-- Give each station its own scenery, outfit and dance details.
 - Share an ordered mixtape in a single link.
 - Issue a collectible record each Tokyo day for everyone to discover.
 

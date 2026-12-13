@@ -6,7 +6,7 @@
     "build": "node tools/build/pack.cjs",
     "build:test": "node tools/build/pack.cjs --test",
     "dev": "npm run build && lan-run node serve.cjs",
-    "test": "npm run build:test && node --test --test-concurrency=1 tests/engine/score.test.cjs tests/browser/standalone.test.cjs tests/browser/check.cjs tests/browser/links.cjs tests/browser/lighting.cjs tests/browser/crate.cjs tests/browser/band.cjs",
+    "test": "npm run build:test && node --test --test-concurrency=1 tests/engine/score.test.cjs tests/browser/standalone.test.cjs tests/browser/check.cjs tests/browser/links.cjs tests/browser/lighting.cjs tests/browser/crate.cjs tests/browser/band.cjs tests/browser/sounds.cjs",
     "test:playback": "npm run build:test && PLAYBACK_RATE=8 node --test --test-concurrency=1 tests/browser/live.cjs tests/browser/pressure.cjs tests/browser/through.cjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
     "test:audio": "npm run build:test && node tools/sampling/decode.cjs && cd .cache/test && node ../../tests/engine/recovery.cjs && node --test ../../tests/engine/audio.test.cjs",
