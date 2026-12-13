@@ -66,3 +66,59 @@ test('The release HTML plays offline with no test hooks or external requests', a
   assert.equal(await page.textContent('#record-name'), 'Rain Notes')
   assert.deepEqual(errors, [])
 })
+
+test('Settings and credits work offline on small screens with the original notices intact', async (t) => {
+  const browser = await launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  await page.context().setOffline(true)
+  const requests = []
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) requests.push(req.url())
+  })
+  await page.goto(standaloneUrl)
+  await page.tap('#info')
+  assert.equal(await page.inputValue('#settings-lighting'), 'auto')
+  assert.equal(await page.isChecked('#station-looks'), false)
+  await page.tap('#credits-tab')
+  await page.tap('#notices summary')
+  await page.waitForFunction(() => document.querySelector('#notices pre').textContent.length > 0)
+
+  const asset = (path) =>
+    readFileSync(new URL('../assets/' + path, standaloneUrl), 'utf8').replaceAll('\r\n', '\n')
+  const sources = {
+    'session-credits': asset('samples/credits.txt') + '\n' + asset('samples/takes.txt'),
+    'jtd-license': asset('licenses/jtd.LICENSE'),
+    'tonal-license': asset('licenses/tonal.LICENSE'),
+  }
+  for (const font of ['archivo', 'bricolage-grotesque', 'noto-sans-jp', 'shrikhand']) {
+    sources['font-' + font] = asset('fonts/' + font + '-LICENSE.txt')
+  }
+  for (const [id, source] of Object.entries(sources)) {
+    await page.selectOption('#notice', id)
+    assert.equal(await page.textContent('#notices pre'), source)
+    assert(await page.locator('#credits').evaluate((panel) => panel.scrollWidth === panel.clientWidth))
+  }
+
+  await page.setViewportSize({ width: 568, height: 320 })
+  await page.locator('#credits').evaluate((e) => (e.scrollTop = e.scrollHeight))
+  assert(
+    await page.locator('#notice').evaluate((picker) => {
+      const rect = picker.getBoundingClientRect()
+      return document.elementFromPoint(rect.x + 10, rect.y + 10) === picker
+    }),
+  )
+  await page.selectOption('#notice', 'tonal-license')
+  assert(
+    await page.locator('#notices pre').evaluate((text) => text.getBoundingClientRect().top < innerHeight),
+  )
+  await page.tap('#settings-tab')
+  assert(await page.isVisible('#preferences'))
+  await page.tap('button[aria-label="Close settings and credits"]')
+  assert(await page.isHidden('#settings'))
+  assert.deepEqual(requests, [])
+})

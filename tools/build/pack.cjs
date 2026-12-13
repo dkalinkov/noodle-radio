@@ -65,7 +65,7 @@ const styles = [
 const fontLicenses = fs
   .readdirSync('assets/fonts')
   .filter((name) => name.endsWith('-LICENSE.txt') && !/^(dm-sans|space-mono)-/.test(name))
-  .map((name) => read('assets/fonts/' + name))
+  .map((name) => ['font-' + name.replace('-LICENSE.txt', ''), read('assets/fonts/' + name)])
 
 // Even non-executable script tags are parsed as raw text. Reject markup
 // that could end the block or change how the HTML parser finds its end.
@@ -80,13 +80,10 @@ function dataScripts(entries) {
 }
 
 const data = dataScripts({
-  'session-credits': [
-    read('assets/samples/credits.txt'),
-    read('assets/samples/takes.txt'),
-    read('assets/licenses/jtd.LICENSE'),
-  ].join('\n'),
+  'session-credits': [read('assets/samples/credits.txt'), read('assets/samples/takes.txt')].join('\n'),
+  'jtd-license': read('assets/licenses/jtd.LICENSE'),
   'tonal-license': read('assets/licenses/tonal.LICENSE'),
-  'font-licenses': fontLicenses.join('\n'),
+  ...Object.fromEntries(fontLicenses),
   synthesis: bundle('src/audio/worker.ts'),
   ambience: bundle('src/audio/ambience/worker.ts'),
 })

@@ -59,7 +59,8 @@
   padding: 16px 0;
   cursor: pointer;
 }
-.preference + .preference {
+.preference + .preference,
+#credits details {
   border-top: 1.5px solid #bea582;
 }
 .preference svg {
@@ -69,7 +70,8 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.preference strong {
+.preference strong,
+#credits summary {
   font-size: clamp(18px, 4.5vw, 22px);
   letter-spacing: -0.025em;
   font-weight: 800;
@@ -128,19 +130,102 @@
   cursor: pointer;
   font-size: 16px;
 }
-#settings pre:focus-visible,
+#settings :is(summary, #notice, a, pre):focus-visible,
 .preference:has(select:focus-visible) {
   outline: 3px solid #073cab;
   outline-offset: -2px;
+}
+.liner {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 0;
+}
+.liner svg {
+  flex: none;
+  width: clamp(62px, 18vw, 86px);
+  fill: var(--ink);
+}
+.liner h3 {
+  font: 400 clamp(22px, 6vw, 29px)/1 Shrikhand;
+  margin: 0 0 4px;
+}
+#credits {
+  --summary-height: 52px;
+  position: relative;
+  font-size: clamp(15px, 3.8vw, 17px);
+  line-height: 1.35;
+  font-weight: 510;
+}
+#credits details {
+  flex: 1 0 auto;
+}
+#credits summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--summary-height);
+  cursor: pointer;
+  font-size: clamp(17px, 4.5vw, 20px);
+}
+#credits summary::-webkit-details-marker {
+  display: none;
+}
+#credits summary::after {
+  content: '+';
+  font-size: 26px;
+  margin: 0 6px;
+}
+#credits details[open] summary::after {
+  content: '−';
+}
+@media (hover: hover) {
+  #credits summary:hover,
+  #credits a:hover {
+    color: #983018;
+  }
+}
+#credits details p {
+  margin-bottom: 16px;
+}
+#credits a {
+  color: #873722;
+  font-weight: 710;
+  text-underline-offset: 3px;
+}
+/* Let readers change documents without scrolling back through a license. */
+#notices summary,
+.notice-picker {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.notice-picker {
+  top: var(--picker-top, var(--summary-height));
+}
+#notice {
+  width: 100%;
+  margin: 7px 0;
+  padding: 10px;
+  color: inherit;
+  background: var(--paper);
+  border: 2px solid;
+  border-radius: 9px;
+  font: 680 16px Bric;
 }
 #credits pre {
   font: 480 15px/1.45 Bric;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  scroll-margin-top: calc(var(--picker-top, var(--summary-height)) + 60px);
 }
 @media (max-width: 420px), (max-height: 500px) {
   #settings form {
     padding-block: 5px;
+  }
+  .liner {
+    padding: 16px 0;
+    gap: 11px;
   }
   .preference {
     padding: 12px 0;

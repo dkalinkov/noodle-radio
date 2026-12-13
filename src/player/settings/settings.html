@@ -77,6 +77,109 @@
     </label>
   </div>
   <div id="credits" role="tabpanel" aria-labelledby="credits-tab" hidden>
-    <pre tabindex="0"></pre>
+    <div class="liner">
+      <svg viewBox="0 0 92 72" width="86" aria-hidden="true">
+        <use href="#radio-mark" transform="translate(30 6)" />
+        <g transform="rotate(-9 35 36)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+          <rect x="6" y="8" width="56" height="56" rx="3" fill="var(--pink)" />
+          <circle cx="34" cy="36" r="20" fill="var(--butter)" />
+          <path
+            fill="var(--ink)"
+            d="M42 24v17c0 6-10 8-10 3 0-3 3-5 7-5v-9l-10 2v12c0 6-10 7-10 3 0-3 4-6 7-5V28Z"
+          />
+        </g>
+      </svg>
+      <div>
+        <h3>Noodle Radio</h3>
+        <p>Every song is composed and played in your browser.</p>
+      </div>
+    </div>
+    <details>
+      <summary>Instruments &amp; samples</summary>
+      <p>
+        <a href="https://versilian-studios.com/vcsl/">Versilian Studios</a>
+        recorded the Steinway B piano, pedal sounds, tenor sax, vibraphone, hi-hat, snare and shaker.
+      </p>
+      <p>
+        <a href="https://shop.karoryfer.com/pages/free-samples">Karoryfer Samples</a>
+        supplied the electric guitar, electric and double basses, and brushes.
+      </p>
+      <p>
+        Austin McMahon played the acoustic kit and congas on the
+        <a href="https://versilian-studios.com/virtuosity-drums/">Virtuosity Drums</a>
+        recordings.
+        <a href="https://audizer.com/free-drum-kits/acoustic/">Audizer</a>
+        supplied the natural mix.
+      </p>
+      <p>
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        covers the recordings above.
+      </p>
+      <p>
+        Greg Sullivan recorded the
+        <a href="https://github.com/sfzinstruments/GregSullivan.E-Pianos">Wurlitzer EP200 and Pianet T</a>
+        samples with SFZ mapping by kinwie. The radio uses trimmed, filtered and layered notes under the
+        <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
+        license.
+      </p>
+    </details>
+    <details>
+      <summary>Drum performances</summary>
+      <p>
+        The timing and touch of the drums come from Google’s
+        <a href="https://magenta.withgoogle.com/datasets/groove">Groove MIDI Dataset</a>
+        v1.0.0, used under the
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        license.
+      </p>
+      <p>
+        The radio adapts the performances to each song’s tempo and plays them on a new kit. The session notes
+        list every take and measure.
+      </p>
+      <p>
+        <cite>Learning to Groove with Inverse Sequence Transformations</cite>
+        by Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman (2019).
+      </p>
+    </details>
+    <details>
+      <summary>Composition &amp; timing</summary>
+      <p>
+        Six station models learned from note and beat annotations in the
+        <a href="https://github.com/HuwCheston/Jazz-Trio-Database">Jazz Trio Database</a>
+        v0.2. The radio includes no recordings from the database.
+      </p>
+      <p>
+        <a href="https://doi.org/10.5334/tismir.186">Jazz Trio Database</a>
+        by Huw Cheston, Joshua L. Schlichting, Ian Cross and Peter M. C. Harrison (2024).
+      </p>
+      <p>
+        The composer uses
+        <a href="https://github.com/tonaljs/tonal">Tonal</a>
+        for chord voicings.
+      </p>
+    </details>
+    <details>
+      <summary>Typefaces</summary>
+      <p>
+        Shrikhand by Jonny Pinhorn gives the radio its lettering. Bricolage Grotesque, Archivo and Noto Sans
+        JP carry the controls, record sleeves and Japanese wordmark.
+      </p>
+      <p>All four typefaces use the SIL Open Font License 1.1.</p>
+    </details>
+    <details id="notices">
+      <summary>Session notes &amp; licenses</summary>
+      <div class="notice-picker">
+        <select id="notice" aria-label="Session notes or license">
+          <option value="session-credits">Samples and drum takes</option>
+          <option value="jtd-license">Jazz Trio Database</option>
+          <option value="tonal-license">Tonal</option>
+          <option value="font-archivo">Archivo</option>
+          <option value="font-bricolage-grotesque">Bricolage Grotesque</option>
+          <option value="font-noto-sans-jp">Noto Sans JP</option>
+          <option value="font-shrikhand">Shrikhand</option>
+        </select>
+      </div>
+      <pre tabindex="0"></pre>
+    </details>
   </div>
 </dialog>
