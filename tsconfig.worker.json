@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "lib": ["ES2022", "WebWorker"] },
-  "include": ["src/audio/worker.ts"],
+  "include": ["src/audio/worker.ts", "src/audio/ambience/worker.ts"],
   "exclude": []
 }

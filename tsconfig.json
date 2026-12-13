@@ -12,5 +12,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["src/audio/worker.ts"]
+  "exclude": ["src/audio/worker.ts", "src/audio/ambience/worker.ts"]
 }
