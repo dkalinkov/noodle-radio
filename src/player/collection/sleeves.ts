@@ -1,3 +1,5 @@
+import { dateOf, editionOf } from './daily.js'
+import { seal } from './stamp.js'
 import type { RecordId } from '../../shared/music.js'
 import { dice, songInfo } from '../../shared/song.js'
 import { channels } from '../../shared/stations.js'
@@ -361,15 +363,25 @@ export function sleeveArt({ channel, seed }: RecordId) {
   )
   const title = songInfo(channel, seed).title
   const label = channels[channel].label || channels[channel].name
-  const id = 'NR' + (channel + 1) + '–' + seed.toString(36).toUpperCase().padStart(7, '0')
+  const edition = editionOf({ channel, seed })
+  const foil = edition
+    ? group(
+        'translate(375 132) rotate(12 44 44) scale(1.38)',
+        dot(32, 32, 31, '#ffdc42') + '<g color="#160f0a">' + seal(channel) + '</g>',
+      )
+    : ''
+  const id = edition
+    ? 'NO. ' + String(edition).padStart(4, '0') + '  /  ' + dateOf(edition)
+    : 'NR' + (channel + 1) + '–' + seed.toString(36).toUpperCase().padStart(7, '0')
   const type = (x: number, y: number, text: string, align = 'start') =>
     `<text x="${x}" y="${y}" fill="${y < 100 ? color : paper}" text-anchor="${align}" font-family="Bric" font-size="16" font-weight="800" letter-spacing="1.3">${text}</text>`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
     ${rect(0, 0, 480, 480, sky)}${scene}${rect(0, 0, 480, 120, sky)}
-    ${type(20, 27, 'NOODLE RADIO') + type(460, 27, id, 'end') + line('M21 37H459', color, 2)}
+    ${type(20, 27, edition ? 'DAILY SPECIAL' : 'NOODLE RADIO') + type(460, 27, id, 'end') + line('M21 37H459', color, 2)}
     <text x="21" y="106" font-family="${face}" fill="${color}" font-weight="${face === 'Bric' ? 800 : 900}"
       font-size="${face === 'Shrikhand' ? 66 : 75}" textLength="438" lengthAdjust="spacingAndGlyphs"
       font-style="${face === 'Archivo' ? 'italic' : 'normal'}">${face === 'Archivo' ? title.toUpperCase() : title}</text>
+    ${foil}
     ${rect(0, 440, 480, 40, ink) + type(20, 466, label.toUpperCase()) + type(460, 466, 'STEREO', 'end')}
     ${dot(349, 460, 9, paper) + dot(359, 460, 9, paper) + dot(349, 460, 5, ink) + dot(359, 460, 5, ink)}
   </svg>`
