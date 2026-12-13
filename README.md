@@ -46,6 +46,8 @@ Open [localhost:8787](http://localhost:8787/) or the Wi-Fi address printed in th
 
 Press **Play** for a fresh song on Lo-fi, or pick a record below. Each link pairs a station with a **seed**, a number that brings back the same song and cover.
 
+The original bowl and Tokyo skyline are the default. To see the outfits, scenery and extra moves in the **Watch for** column, tap the **ⓘ** button beside the clock and turn on **Station looks**. The radio remembers your choice in this browser when storage is available.
+
 The links open the public player. For an offline file or another host, append the query to the player’s address. For example, `?station=lofi&seed=23` plays **Rain Notes**.
 
 | Station | Record | BPM | Listen for | Watch for |
@@ -123,7 +125,7 @@ The [tests](tests) build a separate player under `.cache/test/`. The standalone 
 
 - [Play with the band](#play-with-the-band) on all six stations. Swap instruments, switch parts on or off and program an eight-step drum loop. [See how edits stay in time](docs/engine.md#band-controls).
 - [Sounds of Tokyo](docs/engine.md#sounds-of-tokyo) adds rain, ramen shop chatter, passing trains and vinyl crackle. Each sound starts off and works offline.
-- Each [station](#listening-guide) has its own skyline details, outfit and [dance moves](docs/engine.md#dancing-to-the-music). Watch for an extra move every other bar.
+- Optional [station looks](#listening-guide) give each station its own skyline details, outfit and [dance moves](docs/engine.md#dancing-to-the-music). Watch for an extra move every other bar.
 
 ### Next up · Mixtapes
 
