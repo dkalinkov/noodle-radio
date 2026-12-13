@@ -1,6 +1,6 @@
 # How Noodle Radio works
 
-Open [Rain Notes on the local demo](http://localhost:8787/?station=lofi&seed=23) and press **Play**. The browser has everything it needs to write the song, perform it and draw its sleeve. At 0:25.6 the first verse begins. At 4:14 the title changes to **Coffee Tape** while the last chord of Rain Notes is still ringing.
+Open [Rain Notes](https://dkalinkov.github.io/noodle-radio/?station=lofi&seed=23) and press **Play**. The browser has everything it needs to write the song, perform it and draw its sleeve. At 0:25.6 the first verse begins. At 4:14 the title changes to **Coffee Tape** while the last chord of Rain Notes is still ringing.
 
 To follow along offline, [build the player](../README.md#start-here), open it and append `?station=lofi&seed=23` to the file URL. You can also [check the examples in Node](#check-the-examples).
 
@@ -102,7 +102,7 @@ In personal mode, **Next** and automatic advance use the same [successor functio
 | Replay or Next | Restart this seed or choose its successor | Leave live mode and perform that action in personal mode |
 | Play a different saved record | Start the saved seed | Leave live mode and start the saved seed |
 
-To try it, open [live Lo-fi](http://localhost:8787/?station=lofi&live=1) twice and start the second tab a minute later. Both tabs independently calculate the same position. A valid station and seed in the URL take precedence over `live=1`.
+To try it, open [live Lo-fi](https://dkalinkov.github.io/noodle-radio/?station=lofi&live=1) twice and start the second tab a minute later. Both tabs independently calculate the same position. A valid station and seed in the URL take precedence over `live=1`.
 
 ## 7. What moves the shop
 

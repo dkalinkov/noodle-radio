@@ -4,7 +4,7 @@
 
 Press **Play** and your browser writes, performs and mixes a song. As the last chord rings out, the band starts the next one. Listen on your own or join the live broadcast. The whole radio fits in one HTML file and works offline.
 
-[Hear a sample](Noodle-Radio.mp3) · [Start here](#start-here) · [Listening guide](#listening-guide) · **[Documentation](#documentation)** · [Roadmap](#roadmap)
+**[Play Noodle Radio](https://dkalinkov.github.io/noodle-radio/)** · [Join live Lo-fi](https://dkalinkov.github.io/noodle-radio/?station=lofi&live=1) · [Start here](#start-here) · [Listening guide](#listening-guide) · **[Documentation](#documentation)** · [Roadmap](#roadmap)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/player-night.webp">
@@ -23,7 +23,9 @@ Jump straight to [what the models learned](docs/how-it-works.md#2-what-the-model
 
 ## Start here
 
-If you already have `Noodle-Radio.html`, open it in a browser and press **Play**. That file includes the instruments, trained models, artwork and fonts.
+Open [Noodle Radio](https://dkalinkov.github.io/noodle-radio/) and press **Play**. The first page load includes the instruments, trained models, artwork and fonts. You can disconnect once it finishes loading.
+
+To listen offline later, open a local copy of `Noodle-Radio.html` in your browser.
 
 To build it from source, use Node.js 24 or another [supported version](package.json) and run these commands from the project root.
 
@@ -44,22 +46,22 @@ Open [localhost:8787](http://localhost:8787/) or the Wi-Fi address printed in th
 
 Press **Play** for a fresh song on Lo-fi, or pick a record below. Each link pairs a station with a **seed**, a number that brings back the same song and cover.
 
-The links use the local demo on port 8787. For an offline file or another host, append the query to the player’s address. For example, `?station=lofi&seed=23` plays **Rain Notes**.
+The links open the public player. For an offline file or another host, append the query to the player’s address. For example, `?station=lofi&seed=23` plays **Rain Notes**.
 
 | Station | Record | BPM | Listen for |
 | --- | --- | ---: | --- |
-| Lo-fi | [Rain Notes](http://localhost:8787/?station=lofi&seed=23&light=morning) | 75 | 0:26 · Guitar opens the first verse |
-| Vaporwave | [Crystal Suite](http://localhost:8787/?station=vaporwave&seed=30&light=sunset) | 64 | 1:45 · Vibraphone takes over from tenor sax |
-| Techno Funk | [Turbo Hook](http://localhost:8787/?station=techno&seed=12&light=night) | 144 | 0:53 · The clavinet riff returns at the drop |
-| Sunset Express | [Cherry Lane](http://localhost:8787/?station=sunset&seed=421) | 95 | 0:18 · Tenor sax answers the piano |
-| Night Market | [Sweet Bounce](http://localhost:8787/?station=market&seed=9673) | 114 | 0:15 · Piano picks up the guitar line |
-| Last Train | [Pale Glass](http://localhost:8787/?station=train&seed=8852) | 73 | 1:06 · Tenor sax leads the second verse |
+| Lo-fi | [Rain Notes](https://dkalinkov.github.io/noodle-radio/?station=lofi&seed=23&light=morning) | 75 | 0:26 · Guitar opens the first verse |
+| Vaporwave | [Crystal Suite](https://dkalinkov.github.io/noodle-radio/?station=vaporwave&seed=30&light=sunset) | 64 | 1:45 · Vibraphone takes over from tenor sax |
+| Techno Funk | [Turbo Hook](https://dkalinkov.github.io/noodle-radio/?station=techno&seed=12&light=night) | 144 | 0:53 · The clavinet riff returns at the drop |
+| Sunset Express | [Cherry Lane](https://dkalinkov.github.io/noodle-radio/?station=sunset&seed=421) | 95 | 0:18 · Tenor sax answers the piano |
+| Night Market | [Sweet Bounce](https://dkalinkov.github.io/noodle-radio/?station=market&seed=9673) | 114 | 0:15 · Piano picks up the guitar line |
+| Last Train | [Pale Glass](https://dkalinkov.github.io/noodle-radio/?station=train&seed=8852) | 73 | 1:06 · Tenor sax leads the second verse |
 
 For a quick listen, the [72-second comparison](Noodle-Radio.mp3) pairs two versions of the first three songs. Each pair plays 12 seconds from the previous engine followed by 12 seconds from the newer one.
 
 ### Listen together
 
-Open [live Lo-fi](http://localhost:8787/?station=lofi&live=1) in two tabs. Press **Play** in one, then start the other a minute later. Both should be playing the same phrase. To try it with a friend, share the live link from the Wi-Fi address.
+Open [live Lo-fi](https://dkalinkov.github.io/noodle-radio/?station=lofi&live=1) in two tabs. Press **Play** in one, then start the other a minute later. Both should be playing the same phrase. To listen with a friend, send them the live link.
 
 Each browser calculates the station’s schedule from UTC and joins at the current bar. It works offline when listeners have the same build and their clocks agree. Bluetooth and audio hardware can put listeners slightly apart.
 

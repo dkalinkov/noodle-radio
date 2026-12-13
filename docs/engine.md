@@ -100,6 +100,10 @@ The full render writes two complete songs and the start of a third for each stat
 
 For a faster check, `node ../../tools/sampling/render.cjs 2 421` renders only two bars per station using seed 421. These files are separate from the sampler inputs.
 
+## Publishing the player
+
+The [Pages workflow](../.github/workflows/pages.yml) runs on pushes to `master` and can also be started manually in GitHub Actions. It builds the standalone file, checks startup and offline playback in Chrome, then publishes it as `index.html` at [Noodle Radio](https://dkalinkov.github.io/noodle-radio/). The local build keeps the filename `Noodle-Radio.html`.
+
 ## Updating the local demo
 
 Run `npm run build` from the root to update the player, then refresh the page. If the `noodle-radio-demo.service` user service is running, it already serves the root copy on port 8787. Otherwise follow the [local demo instructions](../README.md#local-demo). To publish a regenerated listening comparison, copy `.cache/test/Noodle-Radio.mp3` to the root separately.
