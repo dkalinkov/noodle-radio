@@ -131,6 +131,38 @@ async function checkMotionSettings(p) {
   assert((await p.evaluate(() => poses.at(-1).beat)) < 1)
 }
 
+test('Station artwork and two-bar dance gestures on a small phone', async (t) => {
+  const browser = await launch()
+  t.after(() => browser.close())
+  const p = await browser.newPage({ viewport: { width: 320, height: 568 } })
+  await p.context().setOffline(true)
+  // Compare the same point in successive bars. The second has a little
+  // extra movement, even when joining mid-song without playing earlier beats.
+  for (const [station, seed, beat, part, axis, minimum] of [
+    ['lofi', 23, 7.5, '.bowl', 'f', 10],
+    ['vaporwave', 30, 6.75, '.bowl', 'e', 15],
+    ['techno', 12, 7.5, '.bowl', 'f', 7],
+    ['sunset', 421, 7, '.bowl', 'e', 10],
+    ['market', 9673, 7.5, '.snap', 'b', 0.1],
+    ['train', 8852, 6.67, '.heel', 'b', 0.05],
+  ]) {
+    await p.goto(playerUrl + '?station=' + station + '&seed=' + seed)
+    assert(await p.isVisible('.outfits > .' + station))
+    assert(await p.isVisible('.scenery > .' + station))
+    const change = await p.evaluate(
+      ({ station, beat, part, axis }) => {
+        function pose(at) {
+          mascot.move(station, at, 1)
+          return new DOMMatrix($(part).style.transform)[axis]
+        }
+        return Math.abs(pose(beat) - pose(beat - 4))
+      },
+      { station, beat, part, axis },
+    )
+    assert(change > minimum, station + ' should vary its second bar')
+  }
+})
+
 test('Listening links, beat sync, motion preferences and recovery', async () => {
   const b = await launch()
   try {

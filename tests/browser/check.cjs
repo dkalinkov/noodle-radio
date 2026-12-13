@@ -29,6 +29,12 @@ test('Offline playback, controls and responsive layout', async () => {
       const song = await p.evaluate(() => now)
       assert(song.duration >= 180 && song.duration <= 300)
       assert.equal(await p.textContent('h2'), song.title)
+      const station = ['sunset', 'market', 'train', 'lofi', 'vaporwave', 'techno'][song.channel]
+      for (const layer of ['.scenery', '.outfits']) {
+        const art = p.locator(layer + ' > g:visible')
+        assert.equal(await art.count(), 1)
+        assert.equal(await art.getAttribute('class'), station)
+      }
       console.log(song.channel, song.title, song.tempo, song.duration)
       return song
     }
