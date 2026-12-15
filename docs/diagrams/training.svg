@@ -1,15 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="542" viewBox="0 0 800 542" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="748" viewBox="0 0 800 748" role="img" aria-labelledby="title desc">
   <title id="title">How a station learns a melody</title>
-  <desc id="desc">Piano MIDI and beat annotations train a shared network. Station studies and reweighted examples fine-tune six copies. In the browser the active network uses four previous intervals and spacings plus the position in the bar. It scores timing first, then pitch given that timing.</desc>
+  <desc id="desc">Two training recipes in Python feed the offline player. For five stations, Jazz Trio Database piano notes and beat positions train a shared network that is fine-tuned with each station’s written studies and packed as five 8-bit networks in models.json, leaving Lo-fi’s slot empty. For the Lo-fi pilot, Chordonomicon yields 138 four-bar loops in changes.json, POP909 and Weimar Jazz Database melodies train rhythm and chord-aware pitch networks in lines.json, and 808 labelled POP909 songs yield 172 song outlines and melody statistics in forms.json. During playback, the active station unpacks its path: the five stations run one 40-unit network scoring 12 gaps then 19 pitch intervals for that gap; Lo-fi runs a 64-unit rhythm network scoring 24 gaps followed by a 112-to-56-unit pitch network that hears chord and key and scores 25 intervals.</desc>
   <style>
-    text { font-family: Arial, sans-serif; font-size: 19px; fill: #26162c }
+    text { font-family: Arial, sans-serif; font-size: 18px; fill: #26162c }
     .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
     .head { font-size: 21px; font-weight: bold }
+    .sub { font-size: 18px; font-weight: bold }
     .tag { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .pill { font-size: 15px; font-weight: bold }
     .line { fill: none; stroke: #26162c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
     .box { stroke: #26162c; stroke-width: 2.5 }
   </style>
-  <rect width="800" height="542" rx="22" fill="#fff8ec"/>
+  <rect width="800" height="748" rx="22" fill="#fff8ec"/>
   <rect x="26" y="24" width="54" height="34" rx="17" fill="#26162c"/>
   <text x="53" y="47" text-anchor="middle" class="tag" style="fill:#fff8ec">02</text>
   <text x="96" y="52" class="title">How a station learns a melody</text>
@@ -18,52 +20,106 @@
     <path d="M16 0v40M32 0v40M49 0v40M66 0v40" stroke-width="1.5"/>
     <path d="M16 0v24M32 0v24M66 0v24" stroke-width="9"/>
   </g>
-  <text x="28" y="103" class="tag">TRAINING  /  PYTHON</text>
-  <path d="M242 97H772" stroke="#bba9a5" stroke-dasharray="4 5" stroke-width="2"/>
+  <!-- Original recipe: five stations -->
+  <text x="28" y="92" class="tag">TRAINING  /  FIVE STATIONS</text>
+  <path d="M306 86H772" stroke="#bba9a5" stroke-dasharray="4 5" stroke-width="2"/>
   <g class="box">
-    <rect x="27" y="123" width="210" height="100" rx="14" fill="#fff"/>
-    <rect x="290" y="123" width="210" height="100" rx="14" fill="#cfbeff"/>
-    <rect x="553" y="123" width="220" height="100" rx="14" fill="#ffa8c6"/>
+    <rect x="27" y="106" width="210" height="84" rx="14" fill="#fff"/>
+    <rect x="290" y="106" width="210" height="84" rx="14" fill="#cfbeff"/>
+    <rect x="553" y="106" width="220" height="84" rx="14" fill="#ffa8c6"/>
   </g>
   <g text-anchor="middle">
-    <text class="head" x="132" y="154">Jazz trio data</text>
-    <text x="132" y="181">Piano notes and</text>
-    <text x="132" y="205">beat positions</text>
-    <text class="head" x="395" y="154">Shared network</text>
-    <text x="395" y="181">Learn the gaps</text>
-    <text x="395" y="205">and pitch changes</text>
-    <text class="head" x="663" y="154">Six station models</text>
-    <text x="663" y="181">Mix in each station’s</text>
-    <text x="663" y="205">written studies</text>
+    <text class="head" x="132" y="133">Jazz trio data</text>
+    <text x="132" y="157">Piano notes and</text>
+    <text x="132" y="178">beat positions</text>
+    <text class="head" x="395" y="133">Shared network</text>
+    <text x="395" y="157">Learn the gaps</text>
+    <text x="395" y="178">and pitch changes</text>
+    <text class="head" x="663" y="133">Five station models</text>
+    <text x="663" y="157">Mix in each station’s</text>
+    <text x="663" y="178">written studies</text>
   </g>
-  <path class="line" d="M245 173h36m-7-7 7 7-7 7M508 173h36m-7-7 7 7-7 7M664 223v26m-7-7 7 7 7-7"/>
-  <rect x="27" y="256" width="746" height="58" rx="13" fill="#26162c"/>
-  <text x="47" y="293" class="head" style="fill:#ffdf71">models.json</text>
-  <text x="199" y="292" style="fill:#fff8ec">8-bit weights for all six stations</text>
-  <g class="box" fill="#cfbeff">
-    <circle cx="567" cy="285" r="13"/><circle cx="602" cy="285" r="13"/><circle cx="637" cy="285" r="13"/>
-    <circle cx="672" cy="285" r="13" fill="#ffdf71"/><circle cx="707" cy="285" r="13"/><circle cx="742" cy="285" r="13"/>
-    <circle cx="672" cy="285" r="4" fill="#26162c"/>
+  <path class="line" d="M245 148h36m-7-7 7 7-7 7M508 148h36m-7-7 7 7-7 7M663 190v20m-7-7 7 7 7-7"/>
+  <rect x="27" y="214" width="746" height="46" rx="12" fill="#26162c"/>
+  <text x="47" y="244" class="head" style="fill:#ffdf71">models.json</text>
+  <text x="194" y="243" style="fill:#fff8ec">Five 8-bit networks · Lo-fi slot empty</text>
+  <g stroke="#26162c" stroke-width="2" fill="#cfbeff">
+    <circle cx="582" cy="237" r="11"/><circle cx="614" cy="237" r="11"/><circle cx="646" cy="237" r="11"/>
+    <circle cx="678" cy="237" r="10.5" fill="none" stroke="#ffdf71" stroke-dasharray="4 3"/>
+    <circle cx="710" cy="237" r="11"/><circle cx="742" cy="237" r="11"/>
   </g>
-  <text x="28" y="356" class="tag">PLAYBACK  /  ACTIVE STATION ONLY</text>
-  <path d="M382 350H772" stroke="#bba9a5" stroke-dasharray="4 5" stroke-width="2"/>
-  <g class="box">
-    <rect x="27" y="376" width="200" height="138" rx="14" fill="#fff"/>
-    <rect x="275" y="376" width="126" height="138" rx="14" fill="#cfbeff"/>
-    <rect x="449" y="376" width="132" height="138" rx="14" fill="#a1e5d5"/>
-    <rect x="629" y="376" width="144" height="138" rx="14" fill="#ffdf71"/>
+  <!-- Lo-fi pilot recipe -->
+  <text x="28" y="294" class="tag">TRAINING  /  LO-FI PILOT</text>
+  <path d="M276 288H772" stroke="#bba9a5" stroke-dasharray="4 5" stroke-width="2"/>
+  <g class="box" fill="#fff">
+    <rect x="27" y="308" width="222" height="60" rx="13"/>
+    <rect x="263" y="308" width="248" height="60" rx="13"/>
+    <rect x="525" y="308" width="248" height="60" rx="13"/>
   </g>
-  <path class="line" d="M234 445h33m-7-7 7 7-7 7M408 445h33m-7-7 7 7-7 7M588 445h33m-7-7 7 7-7 7"/>
   <g text-anchor="middle">
-    <text x="127" y="408" class="head">Context</text>
-    <text x="127" y="438">Four intervals,</text>
-    <text x="127" y="462">four gaps and the</text>
-    <text x="127" y="486">step in the bar</text>
-    <text x="338" y="425" class="title">40</text>
-    <text x="338" y="455">hidden</text><text x="338" y="479">units</text>
-    <text x="515" y="408" class="head">Timing</text>
-    <text x="515" y="438">Score 12</text><text x="515" y="462">possible</text><text x="515" y="486">gaps</text>
-    <text x="701" y="408" class="head">Pitch</text>
-    <text x="701" y="438">Score 19</text><text x="701" y="462">intervals for</text><text x="701" y="486">that gap</text>
+    <text class="head" x="138" y="334">Chordonomicon</text>
+    <text x="138" y="357">Soul, jazz &amp; R&amp;B chords</text>
+    <text class="head" x="387" y="334">POP909 + Weimar Jazz</text>
+    <text x="387" y="357">Melodies with chord &amp; key</text>
+    <text class="head" x="649" y="334">POP909 phrase labels</text>
+    <text x="649" y="357">808 labelled songs</text>
   </g>
+  <path class="line" d="M138 368v18m-7-7 7 7 7-7M387 368v18m-7-7 7 7 7-7M649 368v18m-7-7 7 7 7-7"/>
+  <g fill="#26162c">
+    <rect x="27" y="390" width="222" height="58" rx="12"/>
+    <rect x="263" y="390" width="248" height="58" rx="12"/>
+    <rect x="525" y="390" width="248" height="58" rx="12"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="head" x="138" y="416" style="fill:#ffdf71">changes.json</text>
+    <text x="138" y="438" style="fill:#fff8ec">138 four-bar loops</text>
+    <text class="head" x="387" y="416" style="fill:#ffdf71">lines.json</text>
+    <text x="387" y="438" style="fill:#fff8ec">Rhythm &amp; pitch networks</text>
+    <text class="head" x="649" y="416" style="fill:#ffdf71">forms.json</text>
+    <text x="649" y="438" style="fill:#fff8ec">172 outlines + stats</text>
+  </g>
+  <!-- Playback: active station only -->
+  <text x="28" y="482" class="tag">PLAYBACK  /  ACTIVE STATION ONLY</text>
+  <path d="M382 476H772" stroke="#bba9a5" stroke-dasharray="4 5" stroke-width="2"/>
+  <text x="28" y="512"><tspan class="sub">Five stations</tspan>  ·  models.json</text>
+  <text x="772" y="512" text-anchor="end">One network, two heads</text>
+  <g class="box">
+    <rect x="27" y="522" width="204" height="82" rx="14" fill="#fff"/>
+    <rect x="265" y="522" width="116" height="82" rx="14" fill="#cfbeff"/>
+    <rect x="415" y="522" width="148" height="82" rx="14" fill="#a1e5d5"/>
+    <rect x="597" y="522" width="176" height="82" rx="14" fill="#ffdf71"/>
+  </g>
+  <path class="line" d="M238 563h20m-6-6 6 6-6 6M388 563h20m-6-6 6 6-6 6M570 563h20m-6-6 6 6-6 6"/>
+  <g text-anchor="middle">
+    <text x="129" y="548" class="head">Context</text>
+    <text x="129" y="572">4 intervals, 4 gaps</text>
+    <text x="129" y="593">and step in the bar</text>
+    <text x="323" y="562" class="title">40</text>
+    <text x="323" y="588">hidden units</text>
+    <text x="489" y="548" class="head">Timing</text>
+    <text x="489" y="572">Score 12</text>
+    <text x="489" y="593">possible gaps</text>
+    <text x="685" y="548" class="head">Pitch</text>
+    <text x="685" y="572">Score 19 intervals</text>
+    <text x="685" y="593">for that gap</text>
+  </g>
+  <text x="28" y="633"><tspan class="sub">Lo-fi</tspan>  ·  lines.json</text>
+  <text x="772" y="633" text-anchor="end">Chords: changes.json  ·  Form: forms.json</text>
+  <g class="box">
+    <rect x="27" y="643" width="322" height="82" rx="14" fill="#a1e5d5"/>
+    <rect x="385" y="643" width="388" height="82" rx="14" fill="#ffdf71"/>
+  </g>
+  <path class="line" d="M356 684h22m-6-6 6 6-6 6"/>
+  <rect x="242" y="652" width="94" height="25" rx="12.5" fill="#cfbeff" stroke="#26162c" stroke-width="2"/>
+  <text x="289" y="670" text-anchor="middle" class="pill">64 units</text>
+  <text x="43" y="671" class="head">Rhythm net</text>
+  <text x="43" y="694">6 gaps, bar step &amp; quick-note run</text>
+  <text x="43" y="715">Scores 24 gaps (1–24 steps)</text>
+  <rect x="619" y="652" width="141" height="25" rx="12.5" fill="#cfbeff" stroke="#26162c" stroke-width="2"/>
+  <text x="647" y="670" text-anchor="middle" class="pill">112</text>
+  <path class="line" style="stroke-width:2" d="M666 664.5h12m-4-4 4 4-4 4"/>
+  <text x="717" y="670" text-anchor="middle" class="pill">56 units</text>
+  <text x="401" y="671" class="head">Pitch net</text>
+  <text x="401" y="694">6 intervals &amp; gaps, timing, chord &amp; key</text>
+  <text x="401" y="715">Scores 25 intervals (−12 to +12)</text>
 </svg>

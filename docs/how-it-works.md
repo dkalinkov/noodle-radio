@@ -20,11 +20,11 @@ The [build script](../tools/build/pack.cjs) uses esbuild to bundle two programs 
 
 Training happens in Python before the player is built. The repository includes the [trained files](../assets/models), so an ordinary build needs no training run or dataset download.
 
-![Piano performances train a shared network. Six station models learn from additional studies. The active network scores the next note’s spacing and pitch.](diagrams/training.svg)
+![Jazz trio piano performances train a shared network, and five station copies of it go into models.json. Lo-fi learns chord loops, two melody networks and song outlines from Chordonomicon, POP909 and the Weimar Jazz Database. During playback the active station runs only its own networks.](diagrams/training.svg)
 
 [phrases.py](../tools/training/phrases.py) lines up piano notes with the musicians’ beats and extracts the upper melody. [train.py](../tools/training/train.py) holds out entire performances for evaluation, fits a shared network, then fine-tunes six copies. Each gets a different mix of rhythmically similar examples and [written studies](../tools/training/studies.txt). Lo-fi, Vaporwave and Techno Funk also learn from their written hooks.
 
-Lo-fi is a pilot for a different recipe and no longer plays its network from models.json. [changes.py](../tools/training/changes.py) counts four-bar chord loops in soul, jazz and R&B songs. [tune.py](../tools/training/tune.py) trains a rhythm network and a pitch network that hears the chord and key, using melodies from POP909 and the Weimar Jazz Database. [forms.py](../tools/training/forms.py) turns human phrase labels for 808 POP909 songs into song outlines. See [the Lo-fi pilot](libraries.md#lo-fi-pilot-learning-harmony-and-melody-from-other-music).
+Lo-fi is a pilot for a different recipe, so models.json leaves its copy out. [changes.py](../tools/training/changes.py) counts four-bar chord loops in soul, jazz and R&B songs. [tune.py](../tools/training/tune.py) trains a rhythm network and a pitch network that hears the chord and key, using melodies from POP909 and the Weimar Jazz Database. [forms.py](../tools/training/forms.py) turns human phrase labels for 808 POP909 songs into song outlines. See [the Lo-fi pilot](libraries.md#lo-fi-pilot-learning-harmony-and-melody-from-other-music).
 
 | What the build includes | Where it comes from | How the radio uses it |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ The six stations use three ways of writing a song. All use [Tonal](libraries.md)
 
 On the five stations other than Lo-fi, the [director](../src/engine/composition/director.ts) then works through the draft four bars at a time. It tries up to six performances of a phrase, using the network to suggest changes. It checks pitch range, chord tones, leaps, repetition and how the phrase resolves. It remembers successful lines so a returning hook can sound familiar.
 
-Lo-fi skips that pass because its phrases are already written against the chords. Each Lo-fi song takes its sections from one of 172 outlines of real songs with the same number of bars. Longer intros are trimmed to four bars, and the removed bars repeat the last hook so the length stays the same. Each theme gets an eight-bar question and answer, and the hook sits higher than the verse. The song also picks its chord instrument, lead and bass once. For Rain Notes those are the archtop guitar, the upright piano and the upright bass.
+Lo-fi skips that pass because its phrases are already written against the chords. Each Lo-fi song takes its sections from one of 172 outlines of real songs with the same number of bars. Longer intros are trimmed to four bars, and the removed bars repeat the last hook so the length stays the same. Each theme is a four-bar question and a four-bar answer that opens the same way and comes to rest, and the hook sits higher than the verse. The song also picks its chord instrument, lead and bass once. For Rain Notes those are the archtop guitar, the upright piano and the upright bass.
 
 | Section | Bars | Starts at | Energy |
 | --- | --- | --- | --- |
@@ -68,7 +68,9 @@ Lo-fi skips that pass because its phrases are already written against the chords
 | Bridge | 61–64 | 3:12.0 | 3 |
 | Hook | 65–80 | 3:24.8 | 4 in the first four bars, then 3 |
 
-The energy level, from 0 to 4, comes mostly from how busy and loud the same part of the original song was. The first theme keeps the kick at energy 2, the full kit arrives within a unit or two, and energy 4 lasts for at most the last four units of the final hook. Energy decides how much of the kit plays, whether the bass holds long notes or moves, and when extra layers join. In Rain Notes, only the first four bars of the last hook reach 4.
+The energy level, from 0 to 4, comes mostly from how busy and loud the same part of the original song was. The first theme keeps the kick at energy 2, the full kit arrives within a unit or two, and energy 4 belongs to the final hook and lasts at most four units. Energy decides how much of the kit plays, whether the bass holds long notes or moves, and when extra layers join. In Rain Notes, only the first four bars of the last hook reach 4.
+
+![The 80 bars of Rain Notes with their sections and energy from 0 to 4. Below, the upright piano plays the first theme: a question in bars 5 to 8 and an answer in bars 9 to 12 over Dmaj9, Bm9 and Amaj9.](diagrams/rain-notes.svg)
 
 **Listen at 0:12.8.** The four-bar intro has just ended and the upright piano starts the verse on E4. At 75 BPM each bar lasts 3.2 seconds. The verse opens at energy 2, so the kick, soft snare and hi-hat are already playing and the upright bass moves under the chords. At 0:38.4 the full kit arrives halfway through the verse, and at 1:04.0 the hook enters higher up.
 
@@ -76,7 +78,7 @@ The energy level, from 0 to 4, comes mostly from how busy and loud the same part
 
 A note in the [score](../src/engine/score.ts) has three numbers. In the first bar of the verse, `[8, 69, 6]` means start eight sixteenths into the bar, play MIDI note 69 (A4) and hold it for six sixteenths. The performance code decides how hard to play, how to release the note and where to place it in stereo.
 
-![The Lo-fi mixer combines drums, bass and music. The measured stereo peak envelope of Rain Notes bar 9 spans four beats or 3.2 seconds.](diagrams/performance.svg)
+![The Lo-fi mixer keeps drums, bass, chords and lead on four stereo paths. The lead skips the dip on the chords, then both share the tape and echo before the stereo mix. The measured stereo peak envelope of Rain Notes bar 9 spans four beats or 3.2 seconds.](diagrams/performance.svg)
 
 - **Feel.** The [ensemble](../src/engine/performance/ensemble.ts) draws bass and keyboard timing together relative to the drummer. It also varies how the fingers land on a chord. Techno Funk keeps a tighter pulse than Lo-fi.
 - **Sound.** The [performer](../src/engine/performance/perform.ts) picks a recorded take by pitch and playing strength, adjusts its speed and shapes its attack and release. [String and tine models](../src/engine/instruments/acoustic.ts) add resonance. The clavinet uses the string model for its entire sound.

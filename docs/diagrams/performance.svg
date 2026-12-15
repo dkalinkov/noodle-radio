@@ -1,61 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="570" viewBox="0 0 800 570" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="680" viewBox="0 0 800 680" role="img" aria-labelledby="title desc">
   <title id="title">From notes to a stereo bar</title>
-  <desc id="desc">The Lo-fi arrangement splits drums, bass and music into three stereo buses. The mixer combines them and keeps effects running between bars. The graph shows the peak amplitude of the ninth bar of Rain Notes in 25 millisecond windows. At 75 BPM the four beats occupy 3.2 seconds.</desc>
+  <desc id="desc">In Rain Notes bar 9, Lo-fi splits the arrangement into four stereo buses: drums (kick, soft snare, hi-hat and sub-kick), bass (upright bass and sub tone), chords (archtop guitar Dmaj9 shell) and lead (upright piano with synth shadow). Drums and bass share an intro and outro wall low-pass that is open in bar 9, and the kick ducks the bass and band. Chords pass through a 500 Hz dip while the lead skips it; both then share tape wow, stereo echo and kick ducking. The stereo mix adds vinyl noise, a low-pass, saturation and a mono-bass room, carrying tape, echo, room and release tails into the next bar. The graph shows the peak amplitude of bar 9 in 25 millisecond windows across 3.2 seconds at 75 BPM.</desc>
   <style>
     text { font-family: Arial, sans-serif; font-size: 19px; fill: #26162c }
     .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
     .head { font-size: 22px; font-weight: bold }
     .tag { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .sub { font-size: 16px }
+    .mix { font-size: 17px }
+    .tiny { font-size: 14px }
     .line { fill: none; stroke: #26162c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+    .dash { fill: none; stroke: #26162c; stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round }
     .box { stroke: #26162c; stroke-width: 2.5 }
   </style>
-  <rect width="800" height="570" rx="22" fill="#fff8ec"/>
+  <rect width="800" height="680" rx="22" fill="#fff8ec"/>
   <rect x="26" y="24" width="54" height="34" rx="17" fill="#26162c"/>
   <text x="53" y="47" text-anchor="middle" class="tag" style="fill:#fff8ec">04</text>
   <text x="96" y="52" class="title">From notes to a stereo bar</text>
   <text x="772" y="47" text-anchor="end" class="tag">RAIN NOTES  /  BAR 9</text>
-  <!-- Production groups the score into three stereo buses. -->
+  <!-- Lo-fi splits the score into four stereo buses: kit, bottom, music and front. -->
   <g class="box">
-    <rect x="27" y="87" width="234" height="126" rx="14" fill="#ffa8c6"/>
-    <rect x="283" y="87" width="234" height="126" rx="14" fill="#ffdf71"/>
-    <rect x="539" y="87" width="234" height="126" rx="14" fill="#cfbeff"/>
+    <rect x="27" y="76" width="176" height="120" rx="14" fill="#ffa8c6"/>
+    <rect x="217" y="76" width="176" height="120" rx="14" fill="#ffdf71"/>
+    <rect x="407" y="76" width="176" height="120" rx="14" fill="#cfbeff"/>
+    <rect x="597" y="76" width="176" height="120" rx="14" fill="#fff"/>
   </g>
   <g class="line">
-    <path d="M58 123h13m9 0h4m10 0h4m10 0h4m9 0h13m9 0h4m10 0h4m10 0h4m9 0h13m9 0h4" stroke-width="9"/>
-    <path d="M314 123q12-19 24 0t24 0 24 0 24 0 24 0 24 0 24 0"/>
-    <path d="M575 129h30m10-10h18m11 10h14m13-17h39m10 11h15" stroke-width="8"/>
-    <path d="M144 213v27m-7-7 7 7 7-7M400 213v27m-7-7 7 7 7-7M656 213v27m-7-7 7 7 7-7"/>
+    <path d="M58 104h14m9 0h4m9 0h4m9 0h14m9 0h4m9 0h4m9 0h14" stroke-width="7"/>
+    <path d="M249 104q14-16 28 0t28 0 28 0 28 0"/>
+    <path d="M453 114h58M465 104h58M477 94h58" stroke-width="5.5"/>
+    <path d="M633 114h22M660 104h22M687 94h50" stroke-width="6"/>
   </g>
   <g text-anchor="middle">
-    <text class="head" x="144" y="166">Drums</text><text x="144" y="193">Timing and accents</text>
-    <text class="head" x="400" y="166">Bass</text><text x="400" y="193">Pulse and slides</text>
-    <text class="head" x="656" y="166">Music</text><text x="656" y="193">Keys and guitar</text>
+    <text class="head" x="115" y="140">Drums</text>
+    <text class="sub" x="115" y="164">Kick, soft snare,</text>
+    <text class="sub" x="115" y="184">hi-hat, sub-kick</text>
+    <text class="head" x="305" y="140">Bass</text>
+    <text class="sub" x="305" y="164">Upright bass</text>
+    <text class="sub" x="305" y="184">and sub tone</text>
+    <text class="head" x="495" y="140">Chords</text>
+    <text class="sub" x="495" y="164">Archtop guitar</text>
+    <text class="sub" x="495" y="184">Dmaj9 shell</text>
+    <text class="head" x="685" y="140">Lead</text>
+    <text class="sub" x="685" y="164">Upright piano</text>
+    <text class="sub" x="685" y="184">+ synth shadow</text>
   </g>
-  <rect x="27" y="247" width="746" height="65" rx="14" class="box" fill="#a1e5d5"/>
-  <path class="line" d="M52 266h48m-48 14h48m-48 14h48"/>
+  <!-- Per-bus processing in consoleMix before the stereo sum. -->
+  <rect x="27" y="222" width="366" height="36" rx="10" fill="#fff8ec" stroke="#26162c" stroke-width="2" stroke-dasharray="6 5"/>
+  <g class="box" fill="#fff">
+    <rect x="407" y="222" width="176" height="36" rx="10"/>
+    <rect x="217" y="285" width="176" height="36" rx="10"/>
+    <rect x="407" y="285" width="366" height="36" rx="10"/>
+  </g>
+  <g class="line">
+    <path d="M115 196v21m-6-6 6 6 6-6M305 196v21m-6-6 6 6 6-6M495 196v21m-6-6 6 6 6-6"/>
+    <path d="M685 196v31M685 254v26m-6-6 6 6 6-6"/>
+    <path d="M115 258v85m-6-6 6 6 6-6M305 258v22m-6-6 6 6 6-6M495 258v22m-6-6 6 6 6-6"/>
+    <path d="M305 321v22m-6-6 6 6 6-6M590 321v22m-6-6 6 6 6-6"/>
+  </g>
+  <circle cx="115" cy="303" r="4" fill="#26162c"/>
+  <path class="dash" d="M115 303h95"/>
+  <path class="line" stroke-width="2.2" d="M206 298l6 5-6 5"/>
+  <g text-anchor="middle">
+    <text class="sub" x="210" y="246">Intro / outro low-pass (open in bar 9)</text>
+    <text class="sub" x="495" y="246">500 Hz dip</text>
+    <text class="sub" x="685" y="246">Skips dip</text>
+    <text class="tiny" x="162" y="295">kick</text>
+    <text class="sub" x="305" y="309">Ducks under kick</text>
+    <text class="sub" x="590" y="309">Tape wow, stereo echo, kick duck</text>
+  </g>
+  <rect x="27" y="349" width="746" height="72" rx="14" class="box" fill="#a1e5d5"/>
+  <path class="line" d="M52 371h48m-48 14h48m-48 14h48"/>
   <g fill="#fff8ec" class="box">
-    <circle cx="65" cy="266" r="5"/><circle cx="89" cy="280" r="5"/><circle cx="74" cy="294" r="5"/>
+    <circle cx="65" cy="371" r="5"/><circle cx="89" cy="385" r="5"/><circle cx="74" cy="399" r="5"/>
   </g>
-  <text x="125" y="287" class="head">Stereo mix</text>
-  <text x="270" y="286">Tape, room and release tails carry into the next bar.</text>
-  <path class="line" d="M400 312v23m-7-7 7 7 7-7"/>
-  <rect x="27" y="343" width="746" height="163" rx="15" fill="#26162c"/>
-  <path d="M80 359v104M240 359v104M400 359v104M560 359v104M720 359v104" fill="none" stroke="#fff8ec" stroke-dasharray="3 4" opacity=".65"/>
-  <!-- Full mix, station(3, 23), block 9. Each column spans 800 frames.
-       Half-height = round(48 * max(abs(left), abs(right)) / peak of bar). -->
-  <path transform="translate(0 411)" fill="none" stroke="#ffa8c6" stroke-width="3.5" d="
-      M82.5 -24v48M87.5 -37v74M92.5 -42v84M97.5 -47v94M102.5 -47v94M107.5 -39v78M112.5 -31v62M117.5 -42v84M122.5 -40v80M127.5 -32v64M132.5 -38v76M137.5 -31v62M142.5 -29v58M147.5 -32v64M152.5 -26v52M157.5 -25v50
-      M162.5 -28v56M167.5 -31v62M172.5 -46v92M177.5 -47v94M182.5 -48v96M187.5 -40v80M192.5 -23v46M197.5 -25v50M202.5 -25v50M207.5 -19v38M212.5 -22v44M217.5 -21v42M222.5 -18v36M227.5 -37v74M232.5 -38v76M237.5 -33v66
-      M242.5 -32v64M247.5 -28v56M252.5 -25v50M257.5 -35v70M262.5 -47v94M267.5 -33v66M272.5 -26v52M277.5 -26v52M282.5 -25v50M287.5 -24v48M292.5 -22v44M297.5 -18v36M302.5 -18v36M307.5 -15v30M312.5 -15v30M317.5 -12v24
-      M322.5 -12v24M327.5 -8v16M332.5 -7v14M337.5 -29v58M342.5 -25v50M347.5 -22v44M352.5 -24v48M357.5 -21v42M362.5 -17v34M367.5 -13v26M372.5 -12v24M377.5 -12v24M382.5 -12v24M387.5 -36v72M392.5 -35v70M397.5 -26v52
-      M402.5 -26v52M407.5 -21v42M412.5 -42v84M417.5 -43v86M422.5 -40v80M427.5 -44v88M432.5 -37v74M437.5 -28v56M442.5 -35v70M447.5 -24v48M452.5 -27v54M457.5 -26v52M462.5 -16v32M467.5 -21v42M472.5 -16v32M477.5 -17v34
-      M482.5 -18v36M487.5 -17v34M492.5 -17v34M497.5 -18v36M502.5 -34v68M507.5 -36v72M512.5 -39v78M517.5 -34v68M522.5 -37v74M527.5 -32v64M532.5 -33v66M537.5 -31v62M542.5 -27v54M547.5 -34v68M552.5 -28v56M557.5 -23v46
-      M562.5 -25v50M567.5 -22v44M572.5 -20v40M577.5 -41v82M582.5 -30v60M587.5 -24v48M592.5 -16v32M597.5 -13v26M602.5 -10v20M607.5 -9v18M612.5 -7v14M617.5 -7v14M622.5 -7v14M627.5 -6v12M632.5 -13v26M637.5 -20v40
-      M642.5 -16v32M647.5 -15v30M652.5 -20v40M657.5 -19v38M662.5 -19v38M667.5 -19v38M672.5 -20v40M677.5 -18v36M682.5 -17v34M687.5 -14v28M692.5 -14v28M697.5 -15v30M702.5 -35v70M707.5 -34v68M712.5 -25v50M717.5 -26v52"/>
+  <text x="122" y="392" class="head">Stereo mix</text>
+  <text x="266" y="379" class="mix">Vinyl, low-pass, saturation and room (mono bass).</text>
+  <text x="266" y="404" class="mix">Tape, echo, room and release tails carry into the next bar.</text>
+  <path class="line" d="M400 421v22m-7-7 7 7 7-7"/>
+  <rect x="27" y="450" width="746" height="163" rx="15" fill="#26162c"/>
+  <path d="M80 466v104M240 466v104M400 466v104M560 466v104M720 466v104" fill="none" stroke="#fff8ec" stroke-dasharray="3 4" opacity=".65"/>
+  <!-- Full quality, all parts on: station(3, 23, bank, { light: false }), 9th block (bar index 8, 102,400 frames at 32 kHz).
+       Each column spans 800 frames (25 ms). Half-height = round(48 * max(abs(left), abs(right)) / peak of bar). -->
+  <path transform="translate(0 518)" fill="none" stroke="#ffa8c6" stroke-width="3.5" d="
+      M82.5 -19v38M87.5 -32v64M92.5 -46v92M97.5 -46v92M102.5 -34v68M107.5 -44v88M112.5 -42v84M117.5 -48v96M122.5 -33v66M127.5 -34v68M132.5 -35v70M137.5 -41v82M142.5 -32v64M147.5 -28v56M152.5 -27v54M157.5 -27v54
+      M162.5 -34v68M167.5 -38v76M172.5 -39v78M177.5 -36v72M182.5 -39v78M187.5 -26v52M192.5 -30v60M197.5 -30v60M202.5 -24v48M207.5 -22v44M212.5 -25v50M217.5 -23v46M222.5 -23v46M227.5 -25v50M232.5 -24v48M237.5 -19v38
+      M242.5 -20v40M247.5 -23v46M252.5 -23v46M257.5 -19v38M262.5 -42v84M267.5 -40v80M272.5 -37v74M277.5 -39v78M282.5 -38v76M287.5 -35v70M292.5 -33v66M297.5 -31v62M302.5 -28v56M307.5 -27v54M312.5 -27v54M317.5 -24v48
+      M322.5 -25v50M327.5 -20v40M332.5 -17v34M337.5 -19v38M342.5 -22v44M347.5 -16v32M352.5 -19v38M357.5 -16v32M362.5 -15v30M367.5 -13v26M372.5 -14v28M377.5 -14v28M382.5 -14v28M387.5 -30v60M392.5 -29v58M397.5 -20v40
+      M402.5 -16v32M407.5 -14v28M412.5 -36v72M417.5 -43v86M422.5 -33v66M427.5 -42v84M432.5 -32v64M437.5 -30v60M442.5 -30v60M447.5 -24v48M452.5 -26v52M457.5 -25v50M462.5 -24v48M467.5 -21v42M472.5 -24v48M477.5 -20v40
+      M482.5 -15v30M487.5 -16v32M492.5 -16v32M497.5 -17v34M502.5 -15v30M507.5 -14v28M512.5 -13v26M517.5 -14v28M522.5 -14v28M527.5 -15v30M532.5 -15v30M537.5 -15v30M542.5 -15v30M547.5 -14v28M552.5 -15v30M557.5 -15v30
+      M562.5 -13v26M567.5 -12v24M572.5 -11v22M577.5 -17v34M582.5 -30v60M587.5 -18v36M592.5 -16v32M597.5 -8v16M602.5 -4v8M607.5 -4v8M612.5 -4v8M617.5 -3v6M622.5 -3v6M627.5 -3v6M632.5 -3v6M637.5 -3v6
+      M642.5 -3v6M647.5 -3v6M652.5 -5v10M657.5 -5v10M662.5 -5v10M667.5 -5v10M672.5 -5v10M677.5 -5v10M682.5 -4v8M687.5 -4v8M692.5 -4v8M697.5 -3v6M702.5 -23v46M707.5 -28v56M712.5 -18v36M717.5 -13v26"/>
   <g text-anchor="middle" style="fill:#fff8ec">
-    <text x="80" y="489" style="fill:inherit">0 s</text><text x="240" y="489" style="fill:inherit">0.8 s</text>
-    <text x="400" y="489" style="fill:inherit">1.6 s</text><text x="560" y="489" style="fill:inherit">2.4 s</text>
-    <text x="720" y="489" style="fill:inherit">3.2 s</text>
+    <text x="80" y="596" style="fill:inherit">0 s</text><text x="240" y="596" style="fill:inherit">0.8 s</text>
+    <text x="400" y="596" style="fill:inherit">1.6 s</text><text x="560" y="596" style="fill:inherit">2.4 s</text>
+    <text x="720" y="596" style="fill:inherit">3.2 s</text>
   </g>
-  <text x="400" y="546" text-anchor="middle">Four beats at 75 BPM  ·  102,400 stereo frames  ·  Each column shows a 25 ms peak</text>
+  <text x="400" y="655" text-anchor="middle">Four beats at 75 BPM  ·  102,400 stereo frames  ·  Each column shows a 25 ms peak</text>
 </svg>

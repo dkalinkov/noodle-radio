@@ -1,66 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="552" viewBox="0 0 800 552" role="img" aria-labelledby="title desc">
-  <title id="title">Rain Notes, the first four bars of the verse</title>
-  <desc id="desc">The guitar melody in bars 9 through 12 on Lo-fi seed 23. The draft and selected phrase each have nine notes. Bar 9 ends one semitone lower. Both late attacks in bar 11 move one sixteenth earlier. Each horizontal block spans a note’s duration.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="618" viewBox="0 0 800 618" role="img" aria-labelledby="title desc">
+  <title id="title">Rain Notes, song outline and first verse theme</title>
+  <desc id="desc">An 80-bar outline of Rain Notes (Lo-fi, seed 23, 75 BPM, key of A) showing its eight sections and energy from 0 to 4, followed by the upright piano lead in the first verse: a four-bar question in bars 5 to 8 and a four-bar answer in bars 9 to 12 over Dmaj9, Bm9, Amaj9 and Amaj9. Lavender blocks are chord tones and pink blocks are other notes.</desc>
   <style>
     text { font-family: Arial, sans-serif; font-size: 18px; fill: #26162c }
     .title { font-size: 32px; font-weight: bold; letter-spacing: -0.8px }
     .head { font-size: 21px; font-weight: bold }
     .tag { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .sec { font-size: 13px; font-weight: bold }
+    .sub { font-size: 12px; fill: #5e4b61 }
+    .axis text { font-size: 13px; fill: #5e4b61 }
+    .meta { font-size: 16px; fill: #5e4b61 }
+    .small { font-size: 16px }
     .notes { stroke: #26162c; stroke-width: 1.5; stroke-linejoin: round }
   </style>
-  <!-- From sketch(3, 23) and makeSong(3, 23), bars.slice(8, 12).
-       x = 176 * localBar + 11 * step, y = 10 * (81 - MIDI), width = 11 * length. -->
+  <!-- From makeSong(3, 23) and lofiEnergies(song.bars).
+       Outline: x = 72 + 8.8 * barIndex (80 bars = 704 px), y = 194 - 12 * energy.
+       Piano roll (bars 5–8 and 9–12, song.bars.slice(4, 12)):
+       x = 176 * localBar + 11 * step, y = 10 * (69 - MIDI), width = 11 * length. -->
   <defs>
-    <pattern id="beat" width="44" height="140" patternUnits="userSpaceOnUse">
-      <path d="M11 0v140M22 0v140M33 0v140" stroke="#eee5e0"/>
-      <path d="M0 0v140" stroke="#c4b5b3" stroke-width="2"/>
+    <pattern id="beat" width="44" height="110" patternUnits="userSpaceOnUse">
+      <path d="M11 0v110M22 0v110M33 0v110" stroke="#eee5e0"/>
+      <path d="M0 0v110" stroke="#c4b5b3" stroke-width="2"/>
     </pattern>
     <g id="score">
-      <path d="M0 0h704v140H0Z" fill="#fffefd"/>
-      <rect width="704" height="140" fill="url(#beat)"/>
+      <path d="M0 0h704v110H0Z" fill="#fffefd"/>
+      <rect width="704" height="110" fill="url(#beat)"/>
       <path d="M0 50h704M0 100h704" stroke="#d7ccca" stroke-dasharray="3 4"/>
-      <path d="M0 0h704v140H0ZM176 0v140M352 0v140M528 0v140" fill="none" stroke="#26162c" stroke-width="2"/>
+      <path d="M0 0h704v110H0ZM176 0v110M352 0v110M528 0v110" fill="none" stroke="#26162c" stroke-width="2"/>
       <g text-anchor="end">
-        <text x="-10" y="12">A5</text><text x="-10" y="62">E5</text>
-        <text x="-10" y="112">B4</text><text x="-10" y="141">G♯4</text>
+        <text x="-10" y="12">A4</text><text x="-10" y="62">E4</text><text x="-10" y="111">B3</text>
       </g>
     </g>
   </defs>
-  <rect width="800" height="552" rx="22" fill="#fff8ec"/>
+  <rect width="800" height="618" rx="22" fill="#fff8ec"/>
   <rect x="26" y="24" width="54" height="34" rx="17" fill="#26162c"/>
   <text x="53" y="47" text-anchor="middle" class="tag" style="fill:#fff8ec">03</text>
   <text x="96" y="52" class="title">Rain Notes</text>
-  <text x="774" y="47" text-anchor="end" class="tag">LO-FI  /  SEED 23  /  75 BPM</text>
-  <circle cx="36" cy="85" r="9" fill="#cfbeff" stroke="#26162c" stroke-width="2"/>
-  <text x="55" y="92" class="head">Draft guitar melody</text>
+  <text x="776" y="47" text-anchor="end" class="tag">LO-FI  /  SEED 23  /  75 BPM</text>
+  <!-- 80-bar song outline and energy arc -->
+  <text x="27" y="92" class="head">Song outline</text>
+  <text x="776" y="92" text-anchor="end">80 bars  ·  energy 0–4</text>
   <g text-anchor="middle">
-    <text x="160" y="122">9  ·  Amaj9</text><text x="336" y="122">10  ·  F♯7♭9</text>
-    <text x="512" y="122">11  ·  Bm9</text><text x="688" y="122">12  ·  E13</text>
+    <text x="89.6" y="116" class="sec">Intro</text><text x="89.6" y="131" class="sub">1–4</text>
+    <text x="177.6" y="116" class="sec">Verse</text><text x="177.6" y="131" class="sub">5–20</text>
+    <text x="318.4" y="116" class="sec">Hook</text><text x="318.4" y="131" class="sub">21–36</text>
+    <text x="424" y="116" class="sec">Break</text><text x="424" y="131" class="sub">37–44</text>
+    <text x="494.4" y="116" class="sec">Verse</text><text x="494.4" y="131" class="sub">45–52</text>
+    <text x="564.8" y="116" class="sec">Hook</text><text x="564.8" y="131" class="sub">53–60</text>
+    <text x="617.6" y="116" class="sec">Bridge</text><text x="617.6" y="131" class="sub">61–64</text>
+    <text x="705.6" y="116" class="sec">Hook</text><text x="705.6" y="131" class="sub">65–80</text>
   </g>
-  <g transform="translate(72 136)">
+  <rect x="72" y="138" width="704" height="56" fill="#fffefd"/>
+  <g>
+    <path d="M107.2 194V170H177.6V158H248V194Z" fill="#cfbeff"/>
+    <path d="M248 194V158H388.8V194Z" fill="#ffa8c6"/>
+    <path d="M388.8 194V182H424V170H459.2V194Z" fill="#a1e5d5"/>
+    <path d="M459.2 194V182H529.6V194Z" fill="#cfbeff"/>
+    <path d="M529.6 194V158H564.8V170H600V194Z" fill="#ffa8c6"/>
+    <path d="M600 194V158H635.2V194Z" fill="#ffdf71"/>
+    <path d="M635.2 194V146H670.4V158H776V194Z" fill="#ffa8c6"/>
+  </g>
+  <path d="M72 146h704M72 158h704M72 170h704M72 182h704" stroke="#cbbdb5" stroke-dasharray="3 4"/>
+  <path d="M107.2 138v56M248 138v56M388.8 138v56M459.2 138v56M529.6 138v56M600 138v56M635.2 138v56" stroke="#7e6c78" stroke-width="1.2"/>
+  <path d="M72 194H107.2V170H177.6V158H388.8V182H424V170H459.2V182H529.6V158H564.8V170H600V158H635.2V146H670.4V158H776" fill="none" stroke="#26162c" stroke-width="2.5" stroke-linejoin="miter"/>
+  <rect x="72" y="138" width="704" height="56" fill="none" stroke="#26162c" stroke-width="2"/>
+  <g text-anchor="end" class="axis">
+    <text x="63" y="150">4</text><text x="63" y="174">2</text><text x="63" y="197">0</text>
+  </g>
+  <path d="M107.2 198v8h70.4v-8M142.4 206v5" fill="none" stroke="#26162c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="189.6" y="211" style="font-size:14px">Bars 5–12 shown below (first verse theme)</text>
+  <!-- First verse question: bars 5–8 -->
+  <text x="27" y="242" class="head">Question</text>
+  <text x="128" y="242" class="meta">bars 5–8</text>
+  <rect x="551" y="230" width="18" height="11" class="notes" fill="#cfbeff"/>
+  <text x="576" y="242" class="small">Chord tone</text>
+  <rect x="676" y="230" width="18" height="11" class="notes" fill="#ff86ac"/>
+  <text x="776" y="242" text-anchor="end" class="small">Other note</text>
+  <g text-anchor="middle">
+    <text x="160" y="268">5  ·  Dmaj9</text><text x="336" y="268">6  ·  Bm9</text>
+    <text x="512" y="268">7  ·  Amaj9</text><text x="688" y="268">8  ·  Amaj9</text>
+  </g>
+  <g transform="translate(72 279)">
     <use xlink:href="#score"/>
     <g class="notes" fill="#cfbeff">
-      <rect x="33" y="80" width="22" height="10"/><rect x="66" y="50" width="22" height="10"/>
-      <rect x="110" y="0" width="66" height="10"/><rect x="231" y="50" width="44" height="10"/>
-      <rect x="385" y="70" width="44" height="10"/><rect x="451" y="80" width="22" height="10"/>
-      <rect x="517" y="100" width="11" height="10"/>
-      <rect x="616" y="130" width="11" height="10"/><rect x="627" y="80" width="44" height="10"/>
+      <rect x="0" y="50" width="44" height="10"/><rect x="44" y="30" width="44" height="10"/><rect x="88" y="0" width="66" height="10"/><rect x="176" y="30" width="88" height="10"/><rect x="264" y="0" width="44" height="10"/><rect x="308" y="30" width="44" height="10"/><rect x="352" y="50" width="55" height="10"/><rect x="462" y="50" width="22" height="10"/><rect x="484" y="80" width="44" height="10"/><rect x="528" y="50" width="33" height="10"/><rect x="561" y="50" width="55" height="10"/>
     </g>
-  </g>
-  <circle cx="36" cy="310" r="9" fill="#ff86ac" stroke="#26162c" stroke-width="2"/>
-  <text x="55" y="317" class="head">Selected phrase</text>
-  <text x="775" y="316" text-anchor="end">Earlier attacks in bar 11</text>
-  <path d="M577 308H543v45" stroke="#26162c" stroke-width="2" fill="none"/>
-  <g transform="translate(72 339)">
-    <use xlink:href="#score"/>
-    <rect x="358" y="6" width="164" height="128" rx="5" fill="#ffdf71" opacity=".34"/>
     <g class="notes" fill="#ff86ac">
-      <rect x="33" y="80" width="22" height="10"/><rect x="66" y="50" width="22" height="10"/>
-      <rect x="110" y="10" width="66" height="10"/><rect x="231" y="30" width="44" height="10"/>
-      <rect x="385" y="70" width="44" height="10"/><rect x="440" y="80" width="22" height="10"/>
-      <rect x="506" y="100" width="11" height="10"/>
-      <rect x="616" y="130" width="11" height="10"/><rect x="627" y="100" width="44" height="10"/>
+      <rect x="440" y="30" width="22" height="10"/><rect x="682" y="30" width="22" height="10"/>
     </g>
   </g>
-  <text x="27" y="523">Time runs right. Each narrow column is a sixteenth note. Higher blocks sound higher.</text>
+  <!-- First verse answer: bars 9–12 -->
+  <text x="27" y="421" class="head">Answer</text>
+  <text x="112" y="421" class="meta">bars 9–12</text>
+  <text x="776" y="421" text-anchor="end" class="small">Echoes the opening, resolves to C♯4</text>
+  <g text-anchor="middle">
+    <text x="160" y="447">9  ·  Dmaj9</text><text x="336" y="447">10  ·  Bm9</text>
+    <text x="512" y="447">11  ·  Amaj9</text><text x="688" y="447">12  ·  Amaj9</text>
+  </g>
+  <g transform="translate(72 458)">
+    <use xlink:href="#score"/>
+    <g class="notes" fill="#cfbeff">
+      <rect x="0" y="50" width="44" height="10"/><rect x="44" y="30" width="44" height="10"/><rect x="88" y="0" width="88" height="10"/><rect x="176" y="30" width="55" height="10"/><rect x="264" y="70" width="44" height="10"/><rect x="308" y="100" width="44" height="10"/><rect x="352" y="80" width="44" height="10"/><rect x="418" y="50" width="44" height="10"/><rect x="462" y="80" width="66" height="10"/><rect x="528" y="50" width="22" height="10"/><rect x="550" y="80" width="99" height="10"/>
+    </g>
+    <g class="notes" fill="#ff86ac">
+      <rect x="682" y="70" width="22" height="10"/>
+    </g>
+  </g>
+  <text x="27" y="598" style="font-size:17px">Upright piano lead. Each narrow column is a sixteenth note. Higher blocks sound higher.</text>
 </svg>
