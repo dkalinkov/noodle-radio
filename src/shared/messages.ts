@@ -1,7 +1,7 @@
 import type { BandMix, EditPoint } from './band.js'
 import type { BarPosition, RecordId, StationId, Track } from './music.js'
 
-export type BankName = 'notes' | 'keys' | 'touch'
+export type BankName = 'notes' | 'keys' | 'touch' | 'dust'
 export interface LoadBank {
   bank: BankName
   samples: Float32Array<ArrayBuffer>

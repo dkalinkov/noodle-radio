@@ -14,12 +14,12 @@ const api = {
     () => (now += delay),
   ),
 }
-for (const bank of ['notes', 'touch', 'keys']) {
+for (const bank of ['notes', 'touch', 'keys', 'dust']) {
   const buf = fs.readFileSync(bank + '.bin')
   api.send({ bank, samples: new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4) })
   assert(api.bank[bank] instanceof Int16Array)
 }
-assert(Object.values(api.bank).reduce((a, b) => a + b.byteLength, 0) < 36 * 1024 * 1024)
+assert(Object.values(api.bank).reduce((a, b) => a + b.byteLength, 0) < 46 * 1024 * 1024)
 const { SR } = api,
   seed = 30
 for (const [ch, ms] of [421, 9673, 8852, 23, 30, 12].entries()) {

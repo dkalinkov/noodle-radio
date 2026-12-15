@@ -5,7 +5,7 @@ import { identity, successor } from '../engine/composition/composer.js'
 
 type CompactBank = Record<BankName, Int16Array>
 function complete(bank: Partial<CompactBank>): bank is CompactBank {
-  return !!(bank.keys && bank.touch && bank.notes)
+  return !!(bank.keys && bank.touch && bank.notes && bank.dust)
 }
 
 export function createRenderer(send: (block: RenderedBar) => void, time = () => performance.now()) {

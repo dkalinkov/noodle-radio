@@ -6,7 +6,7 @@ import { $ } from '../shared/dom.js'
 // The active Worker owns all instrument data for the lifetime of the player.
 export async function loadInstruments(worker: Worker) {
   // The player is interactive before the inline MP3s have finished arriving.
-  // Keep the user's audio gesture, but wait for all three tags before decoding.
+  // Keep the user's audio gesture, but wait for all four tags before decoding.
   if (document.readyState === 'loading') {
     await new Promise<void>((resolve) =>
       document.addEventListener('DOMContentLoaded', () => resolve(), { once: true }),
@@ -17,6 +17,7 @@ export async function loadInstruments(worker: Worker) {
     ['notes', '#takes'],
     ['touch', '#touch'],
     ['keys', '#keys'],
+    ['dust', '#dust'],
   ] as const) {
     const packed = atob($(id).textContent.trim())
     const bytes = new Uint8Array(packed.length)

@@ -29,6 +29,11 @@ const inputs = {
     pcm: '02f16b22d94069637e56c5ea88bdee5133320e27102992378b91d98114a0b4d9',
     cues: require('../../assets/samples/touch.json'),
   },
+  dust: {
+    mp3: '537807484a5bc7abd83cf01245902022d83fd71196bbd754faf8094172d1ba0c',
+    pcm: '7e54a11c8225372e4d6ad72ea791340721fd97d709173cfd5077740c85c3c005',
+    cues: require('../../assets/samples/dust.json'),
+  },
 }
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const renderer = createRenderer(() => {})

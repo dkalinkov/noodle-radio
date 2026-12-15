@@ -17,6 +17,30 @@ https://versilian-studios.com/virtuosity-drums/
 Natural mix via the Audizer Virtuosity Jazz and Percussion kits
 https://audizer.com/free-drum-kits/acoustic/
 
+Living-room upright piano on Lo-fi
+Upright Piano KW by Gonzalo and Roberto for the FreePats project, CC0 1.0
+https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html
+
+Dry kit on Lo-fi
+Gogodze Phu Vol II by Karoryfer Samples, CC0 1.0
+https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-ii
+
+Archtop guitar on Lo-fi
+Shinyguitar by Karoryfer Samples (played and mapped by D. Smolken), CC0 1.0
+https://github.com/sfzinstruments/karoryfer.shinyguitar
+
+Nylon guitar on Lo-fi
+Meta Nylon Guitar from Meta Open Sound, CC0 1.0 (commit 514c926efecdb3c7812bf00eedf8e5c8d61dd681)
+https://github.com/facebookincubator/Meta-open-sound
+
+Harmon-muted trumpet on Lo-fi
+VSCO 2 Community Edition by Versilian Studios, CC0 1.0 (commit 440300901dfe9275fd84e0b7763af1f8443ae62e)
+https://github.com/sgossner/VSCO-2-CE
+
+Folk harp on Lo-fi
+Etherealwinds Harp II Community Edition from Versilian Community Sample Library by Versilian Studios, CC0 1.0 (commit c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e)
+https://github.com/sgossner/VCSL
+
 Selected takes are trimmed, filtered, mixed down to mono, level-matched and encoded for offline playback. The embedded MP3 stores isolated notes and drum hits. All music is assembled locally.
 
 ELECTRIC PIANOS  /  CC BY 3.0

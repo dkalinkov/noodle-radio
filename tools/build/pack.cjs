@@ -95,6 +95,7 @@ const samples = dataScripts({
   takes: fs.readFileSync('assets/samples/notes.mp3').toString('base64'),
   keys: fs.readFileSync('assets/samples/keys.mp3').toString('base64'),
   touch: fs.readFileSync('assets/samples/touch.mp3').toString('base64'),
+  dust: fs.readFileSync('assets/samples/dust.mp3').toString('base64'),
 })
 const parts = {
   favicon: '<link rel="icon" href="data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64') + '">',

@@ -5,7 +5,7 @@ function decode(file) {
   const buf = fs.readFileSync(file + '.bin')
   return new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4)
 }
-const samples = { notes: decode('notes'), keys: decode('keys'), touch: decode('touch') }
+const samples = { notes: decode('notes'), keys: decode('keys'), touch: decode('touch'), dust: decode('dust') }
 const whole = process.argv[2] === 'full'
 const starts = [421, 9673, 8852, 23, 30, 12]
 function interleave({ left, right }) {

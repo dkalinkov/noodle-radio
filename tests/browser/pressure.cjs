@@ -121,7 +121,7 @@ runTest('Bounded audio scheduling under rapid switches and CPU throttling', asyn
     console.log('Rapid switches and pause/resume', stats)
     assert.equal(stats.jobs, 1)
     assert(stats.disconnected)
-    assert.equal(stats.banks, 3)
+    assert.equal(stats.banks, 4)
     assert.equal(stats.max, 1)
     assert.equal(stats.lost, 0)
     assert(stats.peak < 10.1 && stats.nodes <= 6)
