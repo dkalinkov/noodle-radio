@@ -67,7 +67,7 @@ function paintSky(minutes: number) {
 }
 
 const previews: Partial<Record<string, number>> = { morning: 450, day: 720, sunset: 1020, night: 0 }
-// Use the shop's colors for each fixed sky in both menus.
+// Use the shop's colors for each fixed sky in the menu.
 for (const [scene, [sky, middle, horizon]] of Object.entries(palettes)) {
   const option = document.querySelector<HTMLButtonElement>(`#sky-menu [value="${scene}"]`)
   option?.style.setProperty('--sky-swatch', `#${sky}, #${middle}, #${horizon}`)

@@ -1,4 +1,4 @@
-import { shareLink } from '../controls/links.js'
+import { copyLink } from '../controls/links.js'
 import type { Transport } from '../../audio/transport.js'
 import { $ } from '../../shared/dom.js'
 import type { Mixtape, RecordId } from '../../shared/music.js'
@@ -124,7 +124,7 @@ export function mixtapes(player: Transport, records: () => RecordId[], openCrate
       row.className = 'tape-row'
       const info = document.createElement('span')
       const detail = document.createElement('small')
-      detail.textContent = (station.label || station.name) + (adding && !i ? ' · Selected record' : '')
+      detail.textContent = station.name + (adding && !i ? ' · Selected record' : '')
       info.append(title, detail)
       if (draft && !adding) {
         const move = (offset: number, focus: number) => {
@@ -230,19 +230,9 @@ export function mixtapes(player: Transport, records: () => RecordId[], openCrate
     show([...library.read().values()].at(-1) ?? viewing)
     button('open-tapes').focus()
   }
-  button('copy-tape').onclick = async () => {
+  button('copy-tape').onclick = () => {
     const tape = viewing!
-    const url = shareLink(tapeKey(tape))
-    try {
-      await navigator.clipboard.writeText(url)
-      if (viewing === tape && !draft) status('Link copied.')
-    } catch {
-      if (viewing !== tape || draft) return
-      link.value = url
-      link.hidden = false
-      link.select()
-      status('Copy the selected link to share your tape.')
-    }
+    copyLink(tapeKey(tape), link, () => viewing === tape && !draft, status, 'your tape')
   }
 
   function open(tape?: Mixtape) {

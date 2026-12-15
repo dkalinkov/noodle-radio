@@ -25,8 +25,6 @@ def add(track,file,seconds,note=0,vel=0,correction=0,hi=50,lo=13500):
  x[-fade:]*=np.cos(np.linspace(0,np.pi/2,fade))**2
  # Match perceived note weight while preserving the original attack and decay envelope.
  window=round(SR*(.055 if note==0 else .19))
- power=np.cumsum(np.r_[0.,x*x])
- loud=((power[window:]-power[:-window]).max()/window)**.5
  x*=.795/np.max(abs(x))
  energy=np.cumsum(np.r_[0.,x*x])
  gain=.17/np.sqrt(np.max(energy[window:]-energy[:-window])/window)

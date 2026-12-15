@@ -85,7 +85,7 @@ async function record(browser, file, tag) {
     ]).toString()
     const level = Number([...analysis.matchAll(/lavfi\.r128\.I=(-?[0-9.]+)/g)].at(-1)[1])
     assert(Number.isFinite(level) && level > -30)
-    clips.push({ file, order: cases.findIndex((c) => c[0] === channel && c[1] === seed), level, tag })
+    clips.push({ file, order: cases.findIndex((c) => c[0] === channel && c[1] === seed), level })
   }
   await tab.close()
 }

@@ -9,8 +9,6 @@ import { harmony } from '../composition/harmony.js'
 import { themes } from '../composition/melody.js'
 import { makeLofi } from './lofi.js'
 
-// Four-bar themes written against the changes in C. Timing in sixteenths,
-// MIDI pitch and length. Gaps are part of the phrase.
 const performers = [
   [4, 877, 3, 6],
   [13, 490, 1080, 40],

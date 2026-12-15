@@ -49,7 +49,7 @@ export function createRenderer(send: (block: RenderedBar) => void, time = () => 
       if (fraction > 0.16 || expensive >= 2) conserve = true
       else if (healthy >= 16) conserve = false
     }
-    send({ ...block, id: current, light: quality.light, conserve, ms: elapsed })
+    send({ ...block, id: current, light: quality.light, conserve })
   }
   return { send: receive, bank }
 }

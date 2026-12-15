@@ -138,9 +138,6 @@
 .crate-heading .flex {
   gap: 8px;
 }
-.crate-heading [hidden] {
-  display: none;
-}
 #record-count {
   font-size: 16px;
   margin-left: 4px;
@@ -199,9 +196,6 @@
   }
   .record-actions {
     justify-content: center;
-  }
-  #export-record {
-    margin: 5px auto 0;
   }
   #shelf {
     gap: 7px;

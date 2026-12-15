@@ -28,13 +28,13 @@ Lo-fi is a pilot for a different recipe and no longer plays its network from mod
 
 | What the build includes | Where it comes from | How the radio uses it |
 | --- | --- | --- |
-| [models.json](../assets/models/models.json) | Six networks with 8-bit weights | Proposes when the next note could land and how far its pitch could move |
+| [models.json](../assets/models/models.json) | Five networks with 8-bit weights | Proposes when the next note could land and how far its pitch could move |
 | [trio.json](../assets/models/trio.json) | [Statistics](../tools/training/learn.py) fitted to Jazz Trio Database performances | Guides melodic intervals, bass and piano timing, chord touch and note length |
 | [records.json](../assets/models/records.json) | Written chord changes and melodic sketches | Supplies hooks for training on Lo-fi, Vaporwave and Techno Funk, and for arrangement on Vaporwave and Techno Funk |
 | [drumming.json](../assets/models/drumming.json) | [Drum performances](../tools/sampling/prepare-sides.py) extracted from the Groove MIDI Dataset | Supplies hit times and strengths for Lo-fi, Vaporwave and Techno Funk |
 | [changes.json](../assets/models/changes.json) | Four-bar loops counted from [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) | Gives each Lo-fi theme its chords |
 | [lines.json](../assets/models/lines.json) | Two networks trained on POP909 and Weimar Jazz Database melodies | Writes the Lo-fi melodies note by note |
-| [forms.json](../assets/models/forms.json) | 400 song outlines and melody statistics from POP909 and its phrase labels | Sets the sections, melody entries and energy of each Lo-fi song |
+| [forms.json](../assets/models/forms.json) | 172 song outlines and melody statistics from POP909 and its phrase labels | Sets the sections, melody entries and energy of each Lo-fi song |
 | [Instrument banks and cue sheets](../assets/samples) | Isolated recordings prepared by the [sampling tools](../tools/sampling), in four banks | Locates individual sounds such as a guitar note, a snare hit or a piano damper |
 
 During playback, the worker unpacks the active station’s network. Its inputs describe the last four pitch changes, the gaps between those notes and the position in the bar. It scores 12 possible spacings. Given a spacing, it scores 19 pitch changes from nine semitones down to nine up. The composer supplies the musical context that makes those choices useful. Lo-fi uses the two networks in lines.json instead.
@@ -55,7 +55,7 @@ The six stations use three ways of writing a song. All use [Tonal](libraries.md)
 
 On the five stations other than Lo-fi, the [director](../src/engine/composition/director.ts) then works through the draft four bars at a time. It tries up to six performances of a phrase, using the network to suggest changes. It checks pitch range, chord tones, leaps, repetition and how the phrase resolves. It remembers successful lines so a returning hook can sound familiar.
 
-Lo-fi skips that pass because its phrases are already written against the chords. Each Lo-fi song takes its sections from one of 400 outlines of real songs with the same number of bars. Longer intros are trimmed to four bars, and the removed bars repeat the last hook so the length stays the same. Each theme gets an eight-bar question and answer, and the hook sits higher than the verse. The song also picks its chord instrument, lead and bass once. For Rain Notes those are the archtop guitar, the upright piano and the upright bass.
+Lo-fi skips that pass because its phrases are already written against the chords. Each Lo-fi song takes its sections from one of 172 outlines of real songs with the same number of bars. Longer intros are trimmed to four bars, and the removed bars repeat the last hook so the length stays the same. Each theme gets an eight-bar question and answer, and the hook sits higher than the verse. The song also picks its chord instrument, lead and bass once. For Rain Notes those are the archtop guitar, the upright piano and the upright bass.
 
 | Section | Bars | Starts at | Energy |
 | --- | --- | --- | --- |

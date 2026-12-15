@@ -18,17 +18,9 @@ html,
 body,
 h1,
 h2,
-p,
-figure,
-ul {
+p {
   margin: 0;
   padding: 0;
-}
-body {
-  width: 1440px;
-  height: 900px;
-  position: relative;
-  overflow: hidden;
 }
 svg,
 img {
@@ -45,9 +37,6 @@ header,
 footer {
   position: absolute;
   justify-content: space-between;
-}
-.abs {
-  position: absolute;
 }
 .center {
   display: grid;

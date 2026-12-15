@@ -1,4 +1,4 @@
-import { shareLink } from '../controls/links.js'
+import { copyLink } from '../controls/links.js'
 import { $ } from '../../shared/dom.js'
 import type { SongInfo } from '../../shared/music.js'
 import { dailyLink, dateOf, editionOf, special, stampBook, stampKey, today, untilMidnight } from './daily.js'
@@ -149,20 +149,16 @@ export function stampCard(
     render(true)
     stamps.querySelector<HTMLButtonElement>('button[aria-current="true"]')?.focus()
   }
-  copy.onclick = async () => {
+  copy.onclick = () => {
     if (!viewing) return
     const edition = viewing
-    const url = shareLink('daily=' + dateOf(edition))
-    try {
-      await navigator.clipboard.writeText(url)
-      if (viewing === edition) note.textContent = 'Link copied.'
-    } catch {
-      if (viewing !== edition) return
-      link.value = url
-      link.hidden = false
-      link.select()
-      note.textContent = 'Copy the selected link to share this record.'
-    }
+    copyLink(
+      'daily=' + dateOf(edition),
+      link,
+      () => viewing === edition,
+      (message) => (note.textContent = message),
+      'this record',
+    )
   }
 
   board.onclick = () => {

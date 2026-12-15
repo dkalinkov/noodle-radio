@@ -17,11 +17,27 @@ export const seed =
     : null)
 export const live = seed === null && params.get('live') === '1'
 
-export function shareLink(fragment: string) {
+export async function copyLink(
+  fragment: string,
+  input: HTMLInputElement,
+  stillCurrent: () => boolean,
+  report: (message: string) => void,
+  item: string,
+) {
   const base = /^https?:$/.test(location.protocol)
     ? location.origin + location.pathname
     : 'https://noodle.ntropic-labs.com/'
-  return base + '#' + fragment
+  const url = base + '#' + fragment
+  try {
+    await navigator.clipboard.writeText(url)
+    if (stillCurrent()) report('Link copied.')
+  } catch {
+    if (!stillCurrent()) return
+    input.value = url
+    input.hidden = false
+    input.select()
+    report('Copy the selected link to share ' + item + '.')
+  }
 }
 
 // Keep listening links current, including worker-selected skips. Leave a

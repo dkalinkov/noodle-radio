@@ -140,7 +140,8 @@ for i, study in enumerate(lessons):
         loss(decoded, held),
         flush=True,
     )
-    models.append(packed)
+    # Lo-fi uses lines.json; still train slot 3 so rng advances identically for 4 and 5.
+    models.append([] if i == 3 else packed)
 Path("assets/models/models.json").write_text(
     json.dumps(dict(width=dim, models=models), separators=(",", ":"))
 )

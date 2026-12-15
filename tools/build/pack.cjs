@@ -68,7 +68,7 @@ const styles = [
   })
 const fontLicenses = fs
   .readdirSync('assets/fonts')
-  .filter((name) => name.endsWith('-LICENSE.txt') && !/^(dm-sans|space-mono)-/.test(name))
+  .filter((name) => name.endsWith('-LICENSE.txt'))
   .map((name) => ['font-' + name.replace('-LICENSE.txt', ''), read('assets/fonts/' + name)])
 
 // Even non-executable script tags are parsed as raw text. Reject markup

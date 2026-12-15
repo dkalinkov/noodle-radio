@@ -8,7 +8,7 @@ export interface LoadBank {
 }
 
 // A new selection starts a generation. Subsequent requests need only its ID.
-export interface NextBar {
+interface NextBar {
   id: number
   low?: boolean
 }
@@ -34,5 +34,4 @@ export interface RenderedBar extends AudioBlock {
   id: number
   light: boolean
   conserve: boolean
-  ms: number
 }

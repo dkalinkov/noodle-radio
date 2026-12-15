@@ -4,9 +4,10 @@ import weights from '../../../assets/models/models.json'
 import { dice } from '../../shared/song.js'
 import { sketch } from './composer.js'
 
-// One 40-unit network per station. The first head predicts the next onset.
-// After we choose a gap, the second predicts the interval to sing over it.
-// Only the active network is unpacked, once, in the generation worker.
+// One 40-unit network per station (except Lo-fi, which uses lines.json). The
+// first head predicts the next onset. After we choose a gap, the second
+// predicts the interval to sing over it. Only the active network is unpacked,
+// once, in the generation worker.
 interface Network {
   channel: StationId
   predict(history: Uint8Array, step: number): Float32Array
@@ -61,7 +62,7 @@ function auditionPhrase(
 ) {
   const funk = channel === 1 || channel === 5
   const jazz = channel === 2
-  const low = channel === 5 ? 56 : channel >= 3 ? 59 : 60
+  const low = channel === 5 ? 56 : channel === 4 ? 59 : 60
   const high = channel === 5 ? 77 : channel === 1 ? 80 : 81
   const history = new Uint8Array(8)
   const noise = () => -Math.log(-Math.log(0.00001 + 0.99998 * random()))

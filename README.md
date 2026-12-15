@@ -19,7 +19,7 @@ Jump straight to [what the models learned](docs/how-it-works.md#2-what-the-model
 
 - The [engine guide](docs/engine.md) covers editing the music, rebuilding instruments, training the six station networks and measuring performance.
 - The [library comparison](docs/libraries.md) explains why the composer uses Tonal and how the training data shapes each station’s sound.
-- The [artwork notes](docs/artwork.md) include the original illustration prompts for the noodle mascot and record sleeves.
+- The [artwork notes](docs/artwork.md) include the original illustration prompt for the noodle mascot.
 
 ## Start here
 

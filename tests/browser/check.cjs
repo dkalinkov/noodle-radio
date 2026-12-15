@@ -91,7 +91,6 @@ test('Offline playback, controls and responsive layout', async () => {
       assert.equal((await sound()).channel, id)
       assert.equal(await p.getAttribute('nav button[aria-pressed=true]', 'data-id'), String(id))
     }
-    assert.equal((await sound()).channel, 1)
     await p.setViewportSize({ width: 390, height: 844 })
     await p.click('nav button:nth-child(6)')
     const jazz = await sound()

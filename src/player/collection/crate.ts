@@ -145,7 +145,7 @@ export function recordCrate(player: Transport) {
     const station = channels[record.channel]
     $('#print').innerHTML = sleeveArt(record)
     $('#record-name').textContent = record.title
-    $('#record-station').textContent = (station.label || station.name) + ' · ' + record.tempo + ' BPM'
+    $('#record-station').textContent = station.name + ' · ' + record.tempo + ' BPM'
     showNote()
     buttons()
   }
@@ -176,7 +176,7 @@ export function recordCrate(player: Transport) {
       const station = channels[item.channel]
       const button = document.createElement('button')
       button.dataset.record = key(item)
-      button.title = record.title + ' · ' + (station.label || station.name)
+      button.title = record.title + ' · ' + station.name
       button.setAttribute('aria-label', button.title)
       button.innerHTML = sleeveArt(record)
       button.onclick = () => {

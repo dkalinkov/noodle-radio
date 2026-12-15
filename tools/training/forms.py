@@ -35,6 +35,9 @@ OUT_PATH = Path("assets/models/forms.json")
 MAX_BLUEPRINTS = 400
 MIN_UNITS = 10
 MAX_UNITS = 30
+# Lo-fi songGroups(3, tempo) for 72..84 BPM returns 7..13 eight-bar groups,
+# so lofi.ts only ever requests even unit counts from 14 to 26.
+REACHABLE_UNITS = frozenset(range(14, 27, 2))
 
 PITCH = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 END_BUCKETS = ("1-2", "3-4", "5-8", "9+")
@@ -541,9 +544,14 @@ def analyse():
                     tonic, mode = key_at(lt)
                     land_last[(cls, mode)][(lp - tonic) % 12] += 1
 
-    # Deduplicate blueprints deterministically and keep a diverse subset <= MAX_BLUEPRINTS
+    # Deduplicate blueprints deterministically and keep a diverse subset <= MAX_BLUEPRINTS,
+    # then drop unit counts Lo-fi can never request while preserving order.
     unique_blueprints = sorted(set(all_blueprints))
-    kept_blueprints = select_diverse_blueprints(unique_blueprints, MAX_BLUEPRINTS)
+    kept_blueprints = [
+        bp
+        for bp in select_diverse_blueprints(unique_blueprints, MAX_BLUEPRINTS)
+        if len(bp.split("|")[0]) // 4 in REACHABLE_UNITS
+    ]
 
     # Build compact melody statistics dict
     classes = ("verse", "hook")

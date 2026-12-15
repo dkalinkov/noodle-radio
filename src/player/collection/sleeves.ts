@@ -362,7 +362,7 @@ export function sleeveArt({ channel, seed }: RecordId) {
     ][channel],
   )
   const title = songInfo(channel, seed).title
-  const label = channels[channel].label || channels[channel].name
+  const label = channels[channel].name
   const edition = editionOf({ channel, seed })
   const foil = edition
     ? group(

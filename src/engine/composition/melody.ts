@@ -8,8 +8,7 @@ import { dice } from '../../shared/song.js'
 export function themes(meta: Identity, originals: Theme[][]) {
   const rng = dice(meta.seed ^ 0x261ae22)
   const { pick, random } = rng
-  const club = meta.channel === 5,
-    vapor = meta.channel === 4
+  const club = meta.channel === 5
   const bend = pick([-1, 1, 1, 1])
   const lift = pick([-3, -2, 0, 1, 2, 4])
   const center = club ? 66 : 71
@@ -25,14 +24,14 @@ export function themes(meta: Identity, originals: Theme[][]) {
       const copy = source.map(([t, p, d]) => [t, p, d])
       // Keep a space for a breath, or anticipate an accent by a sixteenth.
       if (i === change || i === 3) {
-        const which = pick(copy.map((x, k) => k))
+        const which = pick(copy.map((_, k) => k))
         const entry = copy[which]
         const a = copy[which - 1],
           z = copy[which + 1]
         entry[0] = Math.max(a ? a[0] + 1 : 0, Math.min((z ? z[0] : 16) - 1, entry[0] + shift))
       }
       if (i % 2 && copy.length > 2 && random() < 0.58) copy.splice(copy.length - 2, 1)
-      if (!vapor && i === 2 && random() < 0.6) {
+      if (club && i === 2 && random() < 0.6) {
         const a = copy.findIndex(([, , len]) => len >= 3)
         if (a >= 0) {
           const [t, p, d] = copy[a]

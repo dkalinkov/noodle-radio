@@ -98,7 +98,7 @@ interface Score {
   fade: number
   stretch?: number
 }
-export interface AcousticScore extends Score {
+interface AcousticScore extends Score {
   bars: AcousticBar[]
   feel: number
   front: Voice

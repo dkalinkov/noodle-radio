@@ -12,7 +12,7 @@ export function stationButtons(select: (id: StationId) => void) {
     const button = document.createElement('button')
     button.dataset.id = String(id)
     button.title = station.style
-    button.textContent = station.label ?? station.name
+    button.textContent = station.name
     button.onclick = () => select(id)
     nav.appendChild(button)
     return button

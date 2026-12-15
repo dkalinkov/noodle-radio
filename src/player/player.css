@@ -3,7 +3,6 @@ html {
   overflow-x: hidden;
 }
 body {
-  background: transparent;
   position: relative;
   width: 100%;
   height: auto;
@@ -97,9 +96,6 @@ nav button[aria-pressed='true']:after {
   border-radius: 22px;
   box-shadow: 0 2px var(--ink);
 }
-.live::before {
-  display: none;
-}
 .live svg {
   color: #ce2315;
 }
@@ -175,11 +171,6 @@ input[type='range'] {
   width: 32px;
   left: 372px;
   top: 149px;
-}
-.phone .sticker {
-  width: 72px;
-  top: 226px;
-  left: 332px;
 }
 .phone .player {
   height: 166px;

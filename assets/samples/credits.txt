@@ -60,7 +60,7 @@ Fitted using public note and beat annotations from Jazz Trio Database v0.2.
 Huw Cheston, Joshua L. Schlichting, Ian Cross and Peter M. C. Harrison (2024). Jazz Trio Database, Transactions of the International Society for Music Information Retrieval.
 https://doi.org/10.5334/tismir.186
 https://github.com/HuwCheston/Jazz-Trio-Database
-The player includes performance statistics and six small neural networks trained on note timing and pitch intervals. Original station studies guide each network. No songs or recordings from the database are packaged.
+The player includes performance statistics and five small neural networks trained on note timing and pitch intervals. Original station studies guide each network. No songs or recordings from the database are packaged.
 
 LO-FI CHORD LOOPS  /  MIT
 Counted from Chordonomicon by Spyridon Kantarelis, Ioannis Liolitsas, Konstantinos Thomas, Vassilis Lyberatos, Edmund Dervakos and Giorgos Stamou (2024).
@@ -79,6 +79,6 @@ The player includes two small neural networks trained on note spacing and pitch 
 LO-FI SONG OUTLINES  /  MIT
 Phrase labels from hierarchical-structure-analysis by Shuqi Dai, Huan Zhang and Roger B. Dannenberg, Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. Copyright (c) 2020 Shuqi Dai.
 https://github.com/Dsqvival/hierarchical-structure-analysis
-The labels were lined up with the POP909 songs credited above. The player includes 400 abstract song outlines (the order of sections, where the melody plays, and how busy and loud each four bars are) and statistics counted over all the melodies. No songs, melodies, chords, titles or artists are packaged.
+The labels were lined up with the POP909 songs credited above. The player includes 172 abstract song outlines (the order of sections, where the melody plays, and how busy and loud each four bars are) and statistics counted over all the melodies. No songs, melodies, chords, titles or artists are packaged.
 
 Groove MIDI performances and measures
