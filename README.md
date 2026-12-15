@@ -13,7 +13,7 @@ Press **Play** and your browser writes, performs and mixes a song. As the last c
 
 ## Documentation
 
-Start with **[How Noodle Radio works](docs/how-it-works.md)**. Seven [SVG diagrams](docs/diagrams) follow **Rain Notes** from the first draft of its guitar melody to the moment the next song fades in. The guide includes examples you can run to check the notes and timing yourself.
+Start with **[How Noodle Radio works](docs/how-it-works.md)**. Seven [SVG diagrams](docs/diagrams) follow **Rain Notes** from its upright piano melody to the moment the next song fades in. The guide includes examples you can run to check the notes and timing yourself.
 
 Jump straight to [what the models learned](docs/how-it-works.md#2-what-the-models-learned), [how two listeners stay in sync](docs/how-it-works.md#6-how-two-listeners-hear-the-same-broadcast) or [what makes the bowl dance](docs/how-it-works.md#7-what-moves-the-shop).
 
@@ -54,7 +54,7 @@ The links open the public player. For an offline file or another host, append th
 
 | Station | Record | BPM | Listen for | Watch for |
 | --- | --- | ---: | --- | --- |
-| Lo-fi | [Rain Notes](https://dkalinkov.github.io/noodle-radio/?station=lofi&seed=23&light=morning) | 75 | 0:26 · Guitar opens the first verse | A double nod in round glasses under the sparrows |
+| Lo-fi | [Rain Notes](https://dkalinkov.github.io/noodle-radio/?station=lofi&seed=23&light=morning) | 75 | 0:13 · Upright piano starts the verse over kick, soft snare and hi-hat | A double nod in round glasses under the sparrows |
 | Vaporwave | [Crystal Suite](https://dkalinkov.github.io/noodle-radio/?station=vaporwave&seed=30&light=sunset) | 64 | 1:45 · Vibraphone takes over from tenor sax | Mirrored shades and a slow wave by the palms |
 | Techno Funk | [Turbo Hook](https://dkalinkov.github.io/noodle-radio/?station=techno&seed=12&light=night) | 144 | 0:53 · The clavinet riff returns at the drop | A lightning badge and a high kick above the equalizer |
 | Sunset Express | [Cherry Lane](https://dkalinkov.github.io/noodle-radio/?station=sunset&seed=421) | 95 | 0:18 · Tenor sax answers the piano | A golden scarf and a two-step by the bridge |
@@ -116,7 +116,7 @@ Press **Go live** to join at any time. Tap the yellow **Live** button to keep th
 
 Each station has a small neural network that suggests pitches and timing. A composer chooses four-bar phrases, remembers hooks and arranges the band. A Web Worker turns the score into stereo audio one bar at a time, combining recorded notes and drum hits with modeled strings and keys. Web Audio schedules playback and tells the dancing bowl which beat has reached your speakers.
 
-Compare [the draft and final guitar lines](docs/how-it-works.md#3-how-a-seed-becomes-a-song) or see [why the next record starts at 4:14](docs/how-it-works.md#5-why-the-title-changes-at-414).
+See [how a seed becomes Rain Notes](docs/how-it-works.md#3-how-a-seed-becomes-a-song) or [why the next record starts at 4:14](docs/how-it-works.md#5-why-the-title-changes-at-414).
 
 ### Project structure
 
@@ -158,4 +158,4 @@ Keep the radio playable offline as a single file. Test longer sessions on physic
 
 ## Credits
 
-The player includes the [instrument credits](assets/samples/credits.txt), [drum performances](assets/samples/takes.txt), [Jazz Trio Database and Tonal licenses](assets/licenses) and [font licenses](assets/fonts). Tap the gear beside the clock, then **Credits** to explore the musicians, recordings and research. **Session notes & licenses** includes the original notices, even when you’re offline.
+The player includes the [instrument credits](assets/samples/credits.txt), [drum performances](assets/samples/takes.txt), [Jazz Trio Database, POP909, song outline and Tonal licenses](assets/licenses) and [font licenses](assets/fonts). Tap the gear beside the clock, then **Credits** to explore the musicians, recordings and research. **Session notes & licenses** includes the original notices, even when you’re offline.

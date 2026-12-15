@@ -2,7 +2,7 @@
 
 For an illustrated tour, follow [Rain Notes from seed to speakers](how-it-works.md). This guide covers how to edit, train, profile and test the engine.
 
-The playable demo lives in `dist/` and at the project root. A refresh loads the current HTML. The static launcher serves only the player and its listening sample. The page embeds all instruments and artwork. The controls, clock and Tokyo sky initialize before the three MP3 banks arrive. Pressing Play during loading opens the audio device immediately and starts decoding once the page has finished parsing.
+The playable demo lives in `dist/` and at the project root. A refresh loads the current HTML. The static launcher serves only the player and its listening sample. The page embeds all instruments and artwork. The controls, clock and Tokyo sky initialize before the four MP3 banks arrive. Pressing Play during loading opens the audio device immediately and starts decoding once the page has finished parsing.
 
 ## Sound and power
 
@@ -84,19 +84,22 @@ The player defaults to personal playback. Press **Go live** or open `?station=lo
 
 Install the build and test dependencies with `npm ci` at the project root. Edit the player in `src/player/` and the engine in `src/engine/`. Imports in TypeScript use `.js` suffixes. TypeScript and esbuild resolve them to the corresponding `.ts` sources. See [music.ts](../src/shared/music.ts) for the score and transport types and [messages.ts](../src/shared/messages.ts) for messages between the page and the audio worker.
 
-The repository includes both the trained data in `assets/models/` and the prepared instruments in `assets/samples/`. The 32 kHz cue sheets cues.json, keys.json and touch.json index notes.mp3, keys.mp3 and touch.mp3 respectively. Keep the six files together. Tap the gear beside the clock and choose **Credits** for the musicians, sources and licenses.
+The repository includes both the trained data in `assets/models/` and the prepared instruments in `assets/samples/`. The 32 kHz cue sheets cues.json, keys.json, touch.json and dust.json index notes.mp3, keys.mp3, touch.mp3 and dust.mp3 respectively. Keep the eight files together. Tap the gear beside the clock and choose **Credits** for the musicians, sources and licenses.
 
 - [stations.ts](../src/shared/stations.ts) defines the station names and tempo ranges.
 - [composer.ts](../src/engine/composition/composer.ts) builds one score per seed using Tonal. See [the library comparison](libraries.md).
-- [sides.ts](../src/engine/stations/sides.ts) uses the written hooks from records.json to build arrangements for Lo-fi, Vaporwave and Techno Funk. Each song pairs two themes, changes key, and chooses a new groove, arrangement and instrument mix from the seed. Lo-fi opens by default.
+- [sides.ts](../src/engine/stations/sides.ts) uses the written hooks from records.json to build arrangements for Vaporwave and Techno Funk. Each song pairs two themes, changes key, and chooses a new groove, arrangement and instrument mix from the seed. It hands Lo-fi songs to lofi.ts. Lo-fi opens by default.
+- [lofi.ts](../src/engine/stations/lofi.ts) builds a Lo-fi song from one of the song outlines in forms.json with the same number of bars, trimming multi-unit intros to one four-bar unit and repeating the last hook with the units that come off. It also chooses the song's instruments and gives each melodic theme its own chord loop. See [Lo-fi score fields](#lo-fi-score-fields).
+- [changes.ts](../src/engine/stations/changes.ts) picks two four-bar chord loops for each Lo-fi song from changes.json. The loops were counted from soul, jazz and R&B songs. See [the Lo-fi pilot](#training-the-lo-fi-pilot).
+- [lines.ts](../src/engine/composition/lines.ts) writes the Lo-fi phrases with two networks from lines.json. One places the notes in time. The other hears the chord and key and chooses each pitch. Lo-fi skips the director's second pass.
 - [melody.ts](../src/engine/composition/melody.ts) generates a theme, answer, bridge variation and reprise over the harmony. The beam search weighs chord tones, contours and learned probabilities for note intervals.
 - [director.ts](../src/engine/composition/director.ts) uses the active station’s network from models.json to propose pitches and onset times. It scores up to six alternatives for each four-bar phrase before rendering. It can recall a previous hook, write a new answer or leave a sparse arrangement intact.
 - [acoustic.ts](../src/engine/instruments/acoustic.ts) uses a fractional-delay string model for the clavinet, guitar and bass. A separate set of decaying resonances adds hammer attack and sustain to keys and vibraphone.
 - [ensemble.ts](../src/engine/performance/ensemble.ts) chooses the timing of the bass and keys together, using the drummer as a reference. It models touch for a four-note chord and how much of each note to hold.
-- [production.ts](../src/engine/performance/production.ts) layers sampled instruments, hand-played drum patterns from drumming.json and synthesized voices on three stereo buses. Each renderer keeps its tape, delay, room and filter state across buffers.
+- [production.ts](../src/engine/performance/production.ts) layers sampled instruments, hand-played drum patterns from drumming.json and synthesized voices on three stereo buses. Lo-fi adds a fourth bus for the lead and sets its drums, bass and layers from an energy level per four bars (`lofiEnergies`). Each renderer keeps its tape, delay, room and filter state across buffers.
 - [perform.ts](../src/engine/performance/perform.ts) renders the score with real instrument samples and room effects. The playlist overlaps successive songs. The last chord of a song rings into the next intro.
 - [worker.ts](../src/audio/worker.ts) sends requests to [renderer.ts](../src/audio/renderer.ts), which returns one bar per request and adjusts quality to keep up with playback. Metadata for the first block of a song includes its seed and precise playback duration.
-- [banks.ts](../src/audio/banks.ts) transfers the three decoded banks to a single worker. After converting the samples to 16-bit integers, the worker releases the temporary float buffers with `ArrayBuffer.transfer(0)` when available. Older browsers reclaim them during garbage collection. The transport keeps at most one render request in flight and schedules up to six seconds plus one more bar in Web Audio. Pause stops refills. An already requested bar can finish. Rendering resumes on demand.
+- [banks.ts](../src/audio/banks.ts) transfers the four decoded banks to a single worker. After converting the samples to 16-bit integers, the worker releases the temporary float buffers with `ArrayBuffer.transfer(0)` when available. Older browsers reclaim them during garbage collection. The transport keeps at most one render request in flight and schedules up to six seconds plus one more bar in Web Audio. Pause stops refills. An already requested bar can finish. Rendering resumes on demand.
 - [pack.cjs](../tools/build/pack.cjs) bundles the standalone player. With `--test` it also builds a separate player with access to playback state for Playwright.
 - [check.cjs](../tests/browser/check.cjs) exercises the offline player using Playwright and local Chromium.
 
@@ -107,13 +110,32 @@ npm run test:audio
 npm run test:playback
 ```
 
-The [score and audio references](../tests/engine/reference.json) come from the reviewed JavaScript player at `fdf8025`. For each seeded song we hash the score separately from the rendered audio. The audio checks cover a full song and the next intro, five Low power bars, a late live join and a join just before a handoff. The digest includes the bar metadata and both channels of 32 kHz float samples. Check any change against the earlier song before replacing a reference. A change to an original MP3 fails the audio suite. If FFmpeg decodes the same files differently, only the exact sample comparisons report a skip. The tests still verify the sync marks, check every take for truncation and silence, and test pitch, recovery and live continuity.
+The [score and audio references](../tests/engine/reference.json) come from the reviewed JavaScript player at `fdf8025`, except Lo-fi's, which were replaced once its new composer and arrangement had been reviewed by ear. For each seeded song we hash the score separately from the rendered audio. The audio checks cover a full song and the next intro, five Low power bars, a late live join and a join just before a handoff. The digest includes the bar metadata and both channels of 32 kHz float samples. Check any change against the earlier song before replacing a reference. A change to an original MP3 fails the audio suite. If FFmpeg decodes the same files differently, only the exact sample comparisons report a skip. The tests still verify the sync marks, check every take for truncation and silence, and test pitch, recovery and live continuity.
 
 The listening-link test checks a bar of movement on each of the three example songs, pause and resume, motion preferences, a simulated hidden tab, replay and a station change. The last test plays through a song and checks that the audio, title, sleeve and dance advance together while the open crate keeps its selection. The song change test accelerates Web Audio by a factor of eight. After `npm run build:test`, run `node tests/browser/through.cjs` to run it at normal speed.
 
 Select the station at the top. The forward button skips to a fresh song on that station. The circular arrow plays the current composition again from its original seed.
 
 Open the app with `?station=lofi&seed=23` to play Rain Notes. Other station names in URLs are vaporwave, techno, sunset, market and train. Omitting the seed starts a fresh song unless the link requests live playback.
+
+## Lo-fi score fields
+
+A Lo-fi score carries the song outline on every bar, so the arrangement can read it while it renders. The other stations leave these fields out. Each value applies to the whole four-bar unit that holds the bar.
+
+| Field | Meaning |
+| --- | --- |
+| `role` | The unit's role in the outline: `i` intro, `x` interlude, `o` outro, or a theme from `A` to `D` |
+| `hook` | True when the role is the song's hook |
+| `voices` | Which melodies play: 0 none, 1 the main melody, 2 the second melody, 3 both. The lead plays the main melody. The second melodic instrument plays the second melody, or the chord instrument when the song has none. |
+| `density` | How busy the accompaniment is, 0 to 2, by thirds of the original song's range |
+| `loud` | How loud the unit is, 0 to 2, by thirds of the original song's range |
+| `run` | Position of the unit within a run of consecutive units with the same role, counting from 0 |
+| `runLength` | Number of units in that run |
+| `occurrence` | How many earlier runs of the same role the song has had |
+| `lastOccurrence` | True for the last run of this role in the song |
+| `counter` | True when both melodies play and the song has a second melodic instrument |
+
+The score's `palette` lists the song's instruments: the chord instrument (`keys`: upright piano `parlor`, `pianet`, `archtop`, or `nylon` guitar), the `lead` (`archtop`, `parlor`, `vibes`, `wurli`, `guitar`, `tenor` sax, `nylon` guitar, or `harmon`-muted trumpet), the `bass` (`upright` or `bass`), the synth with one of three tones (`synth`, `synthTone`), and the optional `second` melodic instrument (including `harp`, never clashing with `lead` or `keys`), `pad` and second chord instrument (`comp`, including `nylon` and `harp`). Roughly 15–20% of songs leave the synth out (`synth: false`) and always keep `pad` on so intros, outros and drumless interludes retain a sustained bed; wind leads (`tenor` and `harmon`) play without the synth shadow. [production.ts](../src/engine/performance/production.ts) turns `density` and `loud` into one energy level per unit with `lofiEnergies`: a four-bar intro plays its beat behind a low-pass wall (`lofiWalls`) that sweeps open into the first melodic unit at energy 2 (keeping the kick in), the full kit (energy 3) enters within the next one to two units, interludes and quiet sections after the first hook can drop back to energy 1 for contrast, and energy 4 is reserved for at most the last four units of the final hook.
 
 ## Listening comparison
 
@@ -155,9 +177,16 @@ python -m tools.sampling.fetch
 python -m tools.sampling.prepare
 python -m tools.sampling.prepare-sides
 python -m tools.sampling.prepare-touch
+python -m tools.sampling.prepare-dust
 ```
 
 The prepare-sides.py step also requires mido. It fetches a pinned version of the electric piano samples and the Groove MIDI Dataset, then regenerates keys.mp3, keys.json, takes.txt and drumming.json. The prepare-touch.py step builds the articulation samples. Both of these scripts also run independently.
+
+The prepare-dust.py step also runs on its own. It downloads Lo-fi's upright piano, dry kit, archtop guitar, nylon guitar, Harmon-muted trumpet and folk harp into `.cache/dust/`, checks each source's digest and regenerates dust.mp3 and dust.json. It needs bsdtar from libarchive to unpack the piano's 7z archive. One way to keep these packages apart from the system Python is a virtual environment in `.cache/`, which Git ignores. The sampling tools here use `.cache/venv-audio` with NumPy, SciPy and SoundFile:
+
+```bash
+.cache/venv-audio/bin/python -m tools.sampling.prepare-dust
+```
 
 ## Rebuilding the performance model
 
@@ -173,6 +202,35 @@ OPENBLAS_NUM_THREADS=1 python -m tools.training.train
 npm run build
 ```
 
+## Training the Lo-fi pilot
+
+Lo-fi is the first station to learn its harmony, melody and song form from other people's music. The other five stations still use the networks above. Python needs NumPy and mido. The first run downloads about 360 MB into `.cache/in/` and checks each file's digest.
+
+```bash
+python -m tools.training.changes
+python -m tools.training.lines
+OPENBLAS_NUM_THREADS=1 python -m tools.training.tune
+python -m tools.training.forms
+npm run build
+```
+
+The training scripts here run from `.cache/venv`, which holds NumPy and mido, for example `.cache/venv/bin/python -m tools.training.forms`.
+
+- [changes.py](../tools/training/changes.py) reads [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) and keeps songs tagged neo soul, R&B, jazz, bossa nova and similar whose chords are mostly sevenths. It finds each loop's key, keeps loops that at least three artists repeat, and spells them with the extensions the player already voices. The result is 66 major and 72 minor loops in changes.json.
+- [lines.py](../tools/training/lines.py) lines up 460,483 melody notes with their chord and key on a sixteenth grid. They come from the vocal melodies of [POP909](https://github.com/music-x-lab/POP909-Dataset) and the solos of the [Weimar Jazz Database](https://jazzomat.hfm-weimar.de/).
+- [tune.py](../tools/training/tune.py) holds out one piece in thirteen and trains a rhythm network with 13,208 weights and a pitch network with 57,705. It then adapts both to Lo-fi with examples resampled to match the spacing of the station's written hooks. Add `--compare` to also train a pitch network that cannot hear the chord or key.
+- [forms.py](../tools/training/forms.py) downloads POP909 and the phrase labels of [hierarchical-structure-analysis](https://github.com/Dsqvival/hierarchical-structure-analysis) at pinned commits and lines up each song's MIDI with its labels. 808 of the 909 songs pass its checks for 4/4 time, matching bar counts, melody alignment and a length of 10 to 30 four-bar units. It writes 400 outlines and the melody statistics to forms.json, about 34 KB, and prints summary tables. It does not change the networks.
+
+On held-out pieces the pitch network scores 1.842 nats per note. The chord-blind comparison scores 1.997. These numbers measure prediction. Listening is still the test of whether a song is better.
+
+To hear the pilot against the previous engine, build the test player from the earlier commit and pass it to the audition tool. `CASES` lists station and seed pairs and `SECONDS` sets the length of each take.
+
+```bash
+npm run build:test
+cd .cache/test
+CASES=3:23,3:1050182001,3:2832254898 SECONDS=45 node ../../tools/sampling/audition.cjs path/to/earlier/Noodle-Radio.html
+```
+
 ## Resource checks
 
 Run `npm run build:test` at the project root, then run the commands below from `.cache/test/`.
@@ -181,7 +239,7 @@ Run `npm run build:test` at the project root, then run the commands below from `
 - `node ../../tools/profiling/measure.cjs 24` profiles real-time playback of Crystal Suite on Linux, first using the archived player and then both new modes. Each trial starts an isolated Chromium instance with GPU acceleration disabled. The script samples renderer proportional set size and sums CPU time across the browser’s processes. A reading of 100% is one logical core. Pass `skip` as the second argument to omit the archive.
 - `node ../../tests/browser/pressure.cjs` checks touch input, the saved power preference, pause during startup, dozens of station changes, bounded scheduling and continuity under Chromium CPU throttling.
 - `node ../../tests/browser/live.cjs` checks two days of schedules for all six stations and compares real Web Audio joins in two offline Chromium contexts. It covers staggered starts, Low power, mobile touch input, station switches, personal playback, simulated sleep and a handoff at UTC New Year.
-- `node ../../tests/engine/recovery.cjs` requires the three .bin files from the sampler instructions. It tests the worker using simulated render times, checks pitch for isolated physical models, and checks deterministic replay after recovery. It exercises joins during the opening crossfade, at the second bar and three quarters of the way through each of six songs.
+- `node ../../tests/engine/recovery.cjs` requires the four .bin files from the sampler instructions. It tests the worker using simulated render times, checks pitch for isolated physical models, and checks deterministic replay after recovery. It exercises joins during the opening crossfade, at the second bar and three quarters of the way through each of six songs.
 
 ## Local test results
 

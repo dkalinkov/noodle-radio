@@ -1,6 +1,6 @@
 # How Noodle Radio works
 
-Open [Rain Notes](https://dkalinkov.github.io/noodle-radio/?station=lofi&seed=23) and press **Play**. The browser has everything it needs to write the song, perform it and draw its sleeve. At 0:25.6 the first verse begins. At 4:14 the title changes to **Coffee Tape** while the last chord of Rain Notes is still ringing.
+Open [Rain Notes](https://dkalinkov.github.io/noodle-radio/?station=lofi&seed=23) and press **Play**. The browser has everything it needs to write the song, perform it and draw its sleeve. At 0:12.8 the first verse begins. At 4:14 the title changes to **Coffee Tape** while the last chord of Rain Notes is still ringing.
 
 To follow along offline, [build the player](../README.md#start-here), open it and append `?station=lofi&seed=23` to the file URL. You can also [check the examples in Node](#check-the-examples).
 
@@ -12,7 +12,7 @@ To follow along offline, [build the player](../README.md#start-here), open it an
 
 The [build script](../tools/build/pack.cjs) uses esbuild to bundle two programs into `dist/Noodle-Radio.html`. It also embeds the artwork, styles, fonts, credits, licenses and instruments. The local [demo server](../serve.cjs) serves the file and an optional listening comparison. You can close the server once the page has loaded.
 
-1. **Open the page.** The [player](../src/player/main.ts) reads the link, builds the station buttons and shows a sleeve. The controls work before the three large MP3 sections finish loading.
+1. **Open the page.** The [player](../src/player/main.ts) reads the link, builds the station buttons and shows a sleeve. The controls work before the four large MP3 sections finish loading.
 2. **Press Play.** The [transport](../src/audio/transport.ts) opens the audio device from the click and starts a worker from the embedded script. The [decoder](../src/audio/banks.ts) waits for the page to finish parsing, decodes one bank at a time at 32 kHz and transfers each mono buffer to the worker.
 3. **Keep playing.** The [renderer](../src/audio/renderer.ts) keeps one compact 16-bit copy of the instruments across station changes. The worker writes a score for a whole song and renders the sound one bar at a time. The page handles controls, visuals and Web Audio scheduling.
 
@@ -24,15 +24,20 @@ Training happens in Python before the player is built. The repository includes t
 
 [phrases.py](../tools/training/phrases.py) lines up piano notes with the musicians’ beats and extracts the upper melody. [train.py](../tools/training/train.py) holds out entire performances for evaluation, fits a shared network, then fine-tunes six copies. Each gets a different mix of rhythmically similar examples and [written studies](../tools/training/studies.txt). Lo-fi, Vaporwave and Techno Funk also learn from their written hooks.
 
+Lo-fi is a pilot for a different recipe and no longer plays its network from models.json. [changes.py](../tools/training/changes.py) counts four-bar chord loops in soul, jazz and R&B songs. [tune.py](../tools/training/tune.py) trains a rhythm network and a pitch network that hears the chord and key, using melodies from POP909 and the Weimar Jazz Database. [forms.py](../tools/training/forms.py) turns human phrase labels for 808 POP909 songs into song outlines. See [the Lo-fi pilot](libraries.md#lo-fi-pilot-learning-harmony-and-melody-from-other-music).
+
 | What the build includes | Where it comes from | How the radio uses it |
 | --- | --- | --- |
 | [models.json](../assets/models/models.json) | Six networks with 8-bit weights | Proposes when the next note could land and how far its pitch could move |
 | [trio.json](../assets/models/trio.json) | [Statistics](../tools/training/learn.py) fitted to Jazz Trio Database performances | Guides melodic intervals, bass and piano timing, chord touch and note length |
-| [records.json](../assets/models/records.json) | Written chord changes and melodic sketches | Supplies hooks for training and arrangement on Lo-fi, Vaporwave and Techno Funk |
-| [drumming.json](../assets/models/drumming.json) | [Drum performances](../tools/sampling/prepare-sides.py) extracted from the Groove MIDI Dataset | Supplies hit times and strengths for those same three stations |
-| [Instrument banks and cue sheets](../assets/samples) | Isolated recordings prepared by the [sampling tools](../tools/sampling) | Locates individual sounds such as a guitar note, a snare hit or a piano damper |
+| [records.json](../assets/models/records.json) | Written chord changes and melodic sketches | Supplies hooks for training on Lo-fi, Vaporwave and Techno Funk, and for arrangement on Vaporwave and Techno Funk |
+| [drumming.json](../assets/models/drumming.json) | [Drum performances](../tools/sampling/prepare-sides.py) extracted from the Groove MIDI Dataset | Supplies hit times and strengths for Lo-fi, Vaporwave and Techno Funk |
+| [changes.json](../assets/models/changes.json) | Four-bar loops counted from [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) | Gives each Lo-fi theme its chords |
+| [lines.json](../assets/models/lines.json) | Two networks trained on POP909 and Weimar Jazz Database melodies | Writes the Lo-fi melodies note by note |
+| [forms.json](../assets/models/forms.json) | 400 song outlines and melody statistics from POP909 and its phrase labels | Sets the sections, melody entries and energy of each Lo-fi song |
+| [Instrument banks and cue sheets](../assets/samples) | Isolated recordings prepared by the [sampling tools](../tools/sampling), in four banks | Locates individual sounds such as a guitar note, a snare hit or a piano damper |
 
-During playback, the worker unpacks the active station’s network. Its inputs describe the last four pitch changes, the gaps between those notes and the position in the bar. It scores 12 possible spacings. Given a spacing, it scores 19 pitch changes from nine semitones down to nine up. The composer supplies the musical context that makes those choices useful.
+During playback, the worker unpacks the active station’s network. Its inputs describe the last four pitch changes, the gaps between those notes and the position in the bar. It scores 12 possible spacings. Given a spacing, it scores 19 pitch changes from nine semitones down to nine up. The composer supplies the musical context that makes those choices useful. Lo-fi uses the two networks in lines.json instead.
 
 ## 3. How a seed becomes a song
 
@@ -40,28 +45,42 @@ The [link reader](../src/player/controls/links.ts) turns `lofi` into station ID 
 
 An unseeded personal session picks a fresh seed. Replay starts the same sequence again. Composition, performance and artwork each have their own random sequence, so drawing an extra sleeve can never change the next guitar note.
 
-The six stations use two ways of writing a draft. Both use [Tonal](libraries.md) to identify chord tones and [choose chord shapes](../src/engine/composition/harmony.ts) that let each voice move smoothly to the next chord.
+The six stations use three ways of writing a song. All use [Tonal](libraries.md) to identify chord tones and [choose chord shapes](../src/engine/composition/harmony.ts) that let each voice move smoothly to the next chord.
 
-| Stations in the player | IDs and link names | How the draft starts |
+| Stations in the player | IDs and link names | How the song starts |
 | --- | --- | --- |
-| Lo-fi, Vaporwave, Techno Funk | `3 lofi`, `4 vaporwave`, `5 techno` | [Choose two sketches](../src/engine/stations/sides.ts), transpose them and [search for related melodies](../src/engine/composition/melody.ts) for the verse, answer and variations |
+| Lo-fi | `3 lofi` | [Choose a song outline, chord loops and instruments](../src/engine/stations/lofi.ts), then [write each theme](../src/engine/composition/lines.ts) with networks that hear the chord and key |
+| Vaporwave, Techno Funk | `4 vaporwave`, `5 techno` | [Choose two sketches](../src/engine/stations/sides.ts), transpose them and [search for related melodies](../src/engine/composition/melody.ts) for the verse, answer and variations |
 | Sunset Express, Night Market, Last Train | `0 sunset`, `1 market`, `2 train` | [Choose a form and chord chart](../src/engine/composition/composer.ts), then develop a rhythmic and melodic idea across the changing harmony |
 
-The [director](../src/engine/composition/director.ts) works through either draft four bars at a time. It tries up to six performances of a phrase, using the network to suggest changes. It checks pitch range, chord tones, leaps, repetition and how the phrase resolves. It remembers successful lines so a returning hook can sound familiar.
+On the five stations other than Lo-fi, the [director](../src/engine/composition/director.ts) then works through the draft four bars at a time. It tries up to six performances of a phrase, using the network to suggest changes. It checks pitch range, chord tones, leaps, repetition and how the phrase resolves. It remembers successful lines so a returning hook can sound familiar.
 
-![The draft and final guitar notes in bars 9 through 12 of Rain Notes. The final pitch in bar 9 drops one semitone and two notes in bar 11 arrive earlier.](diagrams/rain-notes.svg)
+Lo-fi skips that pass because its phrases are already written against the chords. Each Lo-fi song takes its sections from one of 400 outlines of real songs with the same number of bars. Longer intros are trimmed to four bars, and the removed bars repeat the last hook so the length stays the same. Each theme gets an eight-bar question and answer, and the hook sits higher than the verse. The song also picks its chord instrument, lead and bass once. For Rain Notes those are the archtop guitar, the upright piano and the upright bass.
 
-**Listen at 0:25.6.** The eight-bar intro has just ended. In bar 9, the last guitar note moves from A5 to G♯5. In bar 11 the second and third notes each move one sixteenth earlier. At 75 BPM that is 0.2 seconds on the score. The band still has room to play slightly ahead of or behind that grid.
+| Section | Bars | Starts at | Energy |
+| --- | --- | --- | --- |
+| Intro | 1–4 | 0:00 | 0, muffled beat opens in bar 4 |
+| Verse | 5–20 | 0:12.8 | 2, rising to 3 halfway through |
+| Hook | 21–36 | 1:04.0 | 3 |
+| Break | 37–44 | 1:55.2 | 1, then 2 |
+| Verse | 45–52 | 2:20.8 | 1 |
+| Hook | 53–60 | 2:46.4 | 3, then 2 |
+| Bridge | 61–64 | 3:12.0 | 3 |
+| Hook | 65–80 | 3:24.8 | 4 in the first four bars, then 3 |
+
+The energy level, from 0 to 4, comes mostly from how busy and loud the same part of the original song was. The first theme keeps the kick at energy 2, the full kit arrives within a unit or two, and energy 4 lasts for at most the last four units of the final hook. Energy decides how much of the kit plays, whether the bass holds long notes or moves, and when extra layers join. In Rain Notes, only the first four bars of the last hook reach 4.
+
+**Listen at 0:12.8.** The four-bar intro has just ended and the upright piano starts the verse on E4. At 75 BPM each bar lasts 3.2 seconds. The verse opens at energy 2, so the kick, soft snare and hi-hat are already playing and the upright bass moves under the chords. At 0:38.4 the full kit arrives halfway through the verse, and at 1:04.0 the hook enters higher up.
 
 ## 4. How the band plays the score
 
-A note in the [score](../src/engine/score.ts) has three numbers. In the first verse, `[10, 80, 6]` means start ten sixteenths into the bar, play MIDI note 80 (G♯5) and hold it for six sixteenths. The performance code decides how hard to play, how to release the note and where to place it in stereo.
+A note in the [score](../src/engine/score.ts) has three numbers. In the first bar of the verse, `[8, 69, 6]` means start eight sixteenths into the bar, play MIDI note 69 (A4) and hold it for six sixteenths. The performance code decides how hard to play, how to release the note and where to place it in stereo.
 
 ![The Lo-fi mixer combines drums, bass and music. The measured stereo peak envelope of Rain Notes bar 9 spans four beats or 3.2 seconds.](diagrams/performance.svg)
 
 - **Feel.** The [ensemble](../src/engine/performance/ensemble.ts) draws bass and keyboard timing together relative to the drummer. It also varies how the fingers land on a chord. Techno Funk keeps a tighter pulse than Lo-fi.
 - **Sound.** The [performer](../src/engine/performance/perform.ts) picks a recorded take by pitch and playing strength, adjusts its speed and shapes its attack and release. [String and tine models](../src/engine/instruments/acoustic.ts) add resonance. The clavinet uses the string model for its entire sound.
-- **Mix.** On Lo-fi, Vaporwave and Techno Funk, [production](../src/engine/performance/production.ts) groups instruments into three stereo paths and applies station-specific effects. The other stations mix directly into a stereo pair. Both paths preserve sustained notes and [room reflections](../src/engine/mixing/room.ts) across bar boundaries.
+- **Mix.** On Vaporwave and Techno Funk, [production](../src/engine/performance/production.ts) groups instruments into three stereo paths and applies station-specific effects. Lo-fi adds a fourth path so the lead skips the filter on the keys. The other stations mix directly into a stereo pair. Both paths preserve sustained notes and [room reflections](../src/engine/mixing/room.ts) across bar boundaries.
 
 The graph shows the louder absolute peak across both channels in each 25 ms window of the rendered bar. One stereo frame holds a left and a right sample. At 32,000 frames per second, this bar contains 102,400 frames.
 
@@ -81,7 +100,7 @@ There are three different moments in the life of a bar.
 
 **Where does the rain come from?** Tap the cloud beside the clock and turn on **Tokyo rain**. A separate worker builds a stereo loop from filtered noise and individual drops. The [ambience mixer](engine.md#sounds-of-tokyo) sends it directly to the master volume. You can bring in rain halfway through a bar without changing the song for anyone else.
 
-**What if you change the band?** Switch off the bass in **Rain Notes** halfway through its first bar. At 75 BPM the second bar starts at 0:03.2. The worker prepares that bar without new bass notes and lets the opening notes ring out. Switching the bass back on brings the player in at the current chord. [Band controls](engine.md#band-controls) explains how the scheduler replaces music it has already queued.
+**What if you change the band?** Switch off the bass in **Rain Notes** halfway through bar 21, where the first hook begins. At 75 BPM bar 22 starts at 1:07.2. The worker prepares that bar without new bass notes and lets the opening notes ring out. Switching the bass back on brings the player in at the current chord. [Band controls](engine.md#band-controls) explains how the scheduler replaces music it has already queued.
 
 **Low power** changes how the worker renders future bars. The [power controls](../src/player/controls/power.ts) can request it, or the worker can switch automatically when bars take too long to render. It reduces extra resonances and effects while preserving the score. Queued audio plays out before the sound changes. See [Sound and power](engine.md#sound-and-power) for thresholds and recovery.
 
@@ -125,11 +144,11 @@ From the project root, after `npm ci`, run this with Node. The test build expose
 ```sh
 npm run build:test
 node <<'JS'
-const { sketch, makeSong, successor, broadcastAt, broadcastSong, SR } = require('./.cache/test/engine.cjs')
+const { makeSong, lofiEnergies, successor, broadcastAt, broadcastSong, SR } = require('./.cache/test/engine.cjs')
 const song = makeSong(3, 23)
-const verse = score => score.bars.slice(8, 12).map(bar => bar.phrase)
-console.log('Draft', verse(sketch(3, 23)))
-console.log('Selected', verse(song))
+console.log(song.meta.title, song.meta.key, song.meta.tempo, song.form.join(' '))
+console.log('Verse', JSON.stringify(song.bars[4].phrase))
+console.log('Energy', lofiEnergies(song.bars).filter((_, bar) => bar % 4 === 0).join(' '))
 console.log('Handoff', song.meta.duration, makeSong(3, successor(song.meta)).meta.title)
 
 const frame = Date.UTC(2027, 0, 1, 0, 30) * SR / 1000
@@ -142,6 +161,6 @@ console.log(slot.title, 'bar', i + 1, 'frame', offset)
 JS
 ```
 
-The last two results should read `Handoff 254 Coffee Tape` and `Sketch Radio bar 68 frame 41155`. The diagrams use one-based bar numbers. The engine indexes bars and frames from zero.
+The first line should read `Rain Notes A 75 intro verse hook break verse hook bridge hook`. The second shows the first bar of the verse, starting with `[0,64,4]`. The energy line has one value per four bars: `0 2 2 3 3 3 3 3 3 1 2 1 1 3 2 3 4 3 3 3`. The last two results should read `Handoff 254 Coffee Tape` and `Sketch Radio bar 68 frame 41155`. The diagrams and tables use one-based bar numbers. The engine indexes bars and frames from zero.
 
 For further work, see the [engine guide](engine.md) for reproduction and profiling, [library notes](libraries.md) for model and dataset choices, and the [verification commands](../README.md#verification) for the regression suites.
