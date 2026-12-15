@@ -201,6 +201,12 @@ function direct(song: Song) {
     bars,
     meta: { seed, channel },
   } = song
+  if (channel === 3) {
+    // Lo-fi phrases arrive already written by the chord-aware networks.
+    const arc = [0.96, 1.035, 1.1, 0.9]
+    for (const [i, b] of bars.entries()) b.expression = arc[i % 4]
+    return song
+  }
   const random = dice(seed ^ 0xad082bda).random
   const net = network(channel),
     memory = new Map<string, Phrase[]>()

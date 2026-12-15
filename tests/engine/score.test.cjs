@@ -1,11 +1,24 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
-const { makeSong, broadcastHour, broadcastAt, hourFrames } = require('../../.cache/test/engine.cjs')
+const { makeSong, broadcastHour, broadcastAt, hourFrames, networks } = require('../../.cache/test/engine.cjs')
 const references = require('./reference.json')
+const predictions = require('./lines.json')
 
 test('Harmony, length, variety and adjacent song contrast', () => {
   require('./validate.cjs').validate(20)
+})
+
+test('Lo-fi networks predict what the training script predicted', () => {
+  const nets = networks()
+  for (const part of ['rhythm', 'pitch']) {
+    assert(predictions[part].length >= 6)
+    for (const { rows, logits } of predictions[part]) {
+      const out = nets[part](rows)
+      assert.equal(out.length, logits.length)
+      for (const [i, value] of logits.entries()) assert(Math.abs(out[i] - value) < 0.004, part + ' ' + i)
+    }
+  }
 })
 
 for (const { ch, seed, score } of references) {

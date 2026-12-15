@@ -26,7 +26,8 @@ for (const [ch, ms] of [421, 9673, 8852, 23, 30, 12].entries()) {
   const line = (s) => s.bars.map((b) => b.phrase)
   const song = api.makeSong(ch, ms)
   assert.deepEqual(line(song), line(api.makeSong(ch, ms)))
-  assert.notDeepEqual(line(song), line(api.sketch(ch, ms)))
+  // Lo-fi's own networks write the draft, so its director leaves the notes alone.
+  if (ch !== 3) assert.notDeepEqual(line(song), line(api.sketch(ch, ms)))
 }
 const run = (msg, ms, light) => {
   delay = ms

@@ -7,25 +7,21 @@ import { dice, songGroups, overlapFrames } from '../../shared/song.js'
 import { SR } from '../../shared/stations.js'
 import { harmony } from '../composition/harmony.js'
 import { themes } from '../composition/melody.js'
+import { makeLofi } from './lofi.js'
 
 // Four-bar themes written against the changes in C. Timing in sixteenths,
 // MIDI pitch and length. Gaps are part of the phrase.
 const performers = [
-  [1049, 1103, 851, 574],
   [4, 877, 3, 6],
   [13, 490, 1080, 40],
 ]
 export function makeSide(meta: Identity): ProducedScore {
   const { random, pick } = dice(meta.seed ^ 0xb2ea84)
   const { channel, tempo, key, opening, groove } = meta
-  const side = channel - 3,
-    fast = side === 2,
-    slow = side === 1,
+  const side = channel - 3
+  if (side === 0) return makeLofi(meta, random, pick)
+  const fast = side === 2,
     crate = records[side]
-  // A & B must belong to the same mode so the sampled phrases sit together.
-  const minor = (x: string[]) => /^(Im9|bVImaj9)/.test(x[0])
-  const A = crate[opening],
-    B = pick(crate.filter((x) => x !== A && (fast || minor(x) === minor(A))))
   const transpose = ((Tonal.Note.chroma(key)! + 5) % 12) - 5
   function band([chart, line]: string[]): Theme[] {
     const notes = line.split(',').map((s) => s.trim().split(' ').map(Number))
@@ -36,7 +32,14 @@ export function makeSide(meta: Identity): ProducedScore {
         .map(([s, n, len]) => [s % 16, n + transpose, len]),
     }))
   }
-  const tape = themes(meta, [band(A), band(B)])
+  function sketched() {
+    // A & B must belong to the same mode so the sampled phrases sit together.
+    const minor = (x: string[]) => /^(Im9|bVImaj9)/.test(x[0])
+    const A = crate[opening],
+      B = pick(crate.filter((x) => x !== A && (fast || minor(x) === minor(A))))
+    return themes(meta, [band(A), band(B)])
+  }
+  const tape = sketched()
   const count = songGroups(channel, tempo, pick)
   const form = ['intro', 'verse', 'hook']
   const sections = fast
@@ -50,13 +53,9 @@ export function makeSide(meta: Identity): ProducedScore {
   if (fast && form.at(-1) === 'build') form[form.length - 1] = 'groove'
   if (!fast && form.at(-1) === 'break') form[form.length - 1] = 'bridge'
   form.push(fast ? 'build' : 'break', fast ? 'drop' : 'hook', 'outro')
-  const main: Voice = slow ? 'pianet' : fast ? 'wurli' : pick(['pianet', 'wurli', 'piano'])
-  const leadChoice: Voice = fast
-    ? pick(['guitar', 'wurli', 'clav'])
-    : slow
-      ? pick(['tenor', 'pianet', 'guitar'])
-      : pick(['guitar', 'piano', 'wurli'])
-  const lead = !fast && (leadChoice === main || (!slow && meta.seed % 4 === 0)) ? 'vibes' : leadChoice
+  const main: Voice = fast ? 'wurli' : 'pianet'
+  const leadChoice: Voice = fast ? pick(['guitar', 'wurli', 'clav']) : pick(['tenor', 'pianet', 'guitar'])
+  const lead = !fast && leadChoice === main ? 'vibes' : leadChoice
   const bars: ProducedBar[] = []
   let frames = 0
   for (const [section, name] of form.entries()) {
@@ -115,7 +114,7 @@ export function makeSide(meta: Identity): ProducedScore {
   const fade = overlapFrames(channel, tempo)
   const duration = (frames - fade) / SR
   const patterns: Record<number, number[][][]> = drumming
-  const drums = patterns[performers[side][groove]]
+  const drums = patterns[performers[side - 1][groove]]
   return {
     meta: { ...meta, duration },
     bars,

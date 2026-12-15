@@ -1,5 +1,17 @@
 const assert = require('node:assert/strict')
 const { makeSong, identity, successor, SR, charts, harmony } = require('../../.cache/test/engine.cjs')
+const lofiRanges = {
+  archtop: [50, 76],
+  nylon: [50, 76],
+  tenor: [48, 74],
+  harmon: [58, 78],
+  harp: [55, 79],
+  guitar: [54, 78],
+  wurli: [55, 79],
+  pianet: [55, 79],
+  parlor: [56, 80],
+  vibes: [62, 80],
+}
 function validate(count) {
   const keys = ['C', 'F', 'Bb', 'Eb', 'Ab', 'G', 'D', 'A', 'E', 'Db', 'B', 'Gb']
   for (const set of charts) {
@@ -25,15 +37,21 @@ function validate(count) {
       assert.equal(bars.at(-1).final, true)
       for (const b of bars) {
         assert(b.root >= 28 && b.root < 40)
+        const [lo, hi] = ch === 3 ? lofiRanges[b.lead] : ch < 3 ? [60, 81] : [54, 86]
         for (const [j, [tick, key, len]] of b.phrase.entries()) {
-          assert(key >= (ch < 3 ? 60 : 54) && key <= (ch < 3 ? 81 : 86) && Number.isInteger(key))
+          assert(key >= lo && key <= hi && Number.isInteger(key))
           assert(
             tick >= 0 && len > 0 && tick + len <= (b.phrase[j + 1]?.[0] ?? 16),
             JSON.stringify({ seed, ch, bar: b.index, line: b.phrase }),
           )
         }
       }
-      const verse = bars.filter((b) => b.name === 'verse').slice(0, 8)
+      const melodic = bars.filter((b) => b.name === 'verse' && b.phrase.length > 0)
+      const verse = (
+        ch === 3 && !melodic.length
+          ? bars.filter((b) => b.name === 'hook' && b.phrase.length > 0)
+          : bars.filter((b) => b.name === 'verse')
+      ).slice(0, 8)
       const notes = verse.flatMap((b) => b.phrase.map((e) => e[1]))
       tunes.add(notes.map((k) => k - notes[0]).join('/'))
       rhythm.add(verse.map((b) => b.phrase.map((e) => e[0]).join('.')).join('/'))

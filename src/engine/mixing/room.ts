@@ -1,5 +1,5 @@
 // Short early reflections and a damped, diffuse tail. The room persists across blocks.
-export function room(jazz: boolean) {
+export function room(jazz: boolean, narrow = false) {
   const lengths = [1087, 1283, 1559, 1811]
   const [a, b, c, d] = lengths.map((n) => new Float32Array(n))
   const early = new Float32Array(997)
@@ -22,7 +22,9 @@ export function room(jazz: boolean) {
     sub = 0,
     side = 0,
     power = 0,
-    compression = 1
+    compression = 1,
+    low = 0,
+    lower = 0
   const fb = jazz ? 0.325 : 0.27,
     wet = jazz ? 0.245 : 0.185
   return (left: Float32Array, right: Float32Array, count: number, trim: number) => {
@@ -64,7 +66,13 @@ export function room(jazz: boolean) {
       const wetLeft = L + 0.39 * (L - loL) + wet * (e1 + 0.53 * e3) + edge + side
       const wetRight = R + 0.39 * (R - loR) + wet * (e2 + 0.39 * e3 + 0.5 * (B + D - C)) - side
       const mono = (wetLeft + wetRight) * 0.5
-      const wide = (wetLeft - wetRight) * 0.572
+      let wide = (wetLeft - wetRight) * 0.572
+      if (narrow) {
+        // A worn record keeps its bass in the centre of the groove.
+        low += 0.035 * (wide - low)
+        lower += 0.035 * (low - lower)
+        wide -= lower
+      }
       power += 0.0012 * (trim * trim * 0.5 * (wetLeft * wetLeft + wetRight * wetRight) - power)
       const desired = power > 0.043 ? Math.max(0.69, (0.043 / power) ** 0.225) : 1
       compression += (desired < compression ? 0.0021 : 0.00022) * (desired - compression)

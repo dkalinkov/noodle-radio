@@ -22,10 +22,14 @@ export function bandClock(song: Song) {
     const bar = song.bars[i]
     const { index, name } = bar
     const response = index % 4 === 3
-    const loud = bar.refrain || bar.solo || name === 'hook' || name === 'drop'
+    const lofi = meta.channel === 3 && 'loud' in bar
+    const loud = lofi
+      ? bar.loud === 2 || !!bar.hook
+      : bar.refrain || bar.solo || name === 'hook' || name === 'drop'
+    const quiet = lofi ? bar.loud === 0 : name === 'break' || bar.down
     const from = energy
     energy =
-      (loud ? 1.063 : name === 'break' || bar.down ? 0.89 : 1) +
+      (loud ? 1.063 : quiet ? 0.89 : 1) +
       [0, -0.045, 0.038, 0.002, 0.023, -0.026, 0.061, -0.026][index % 8] +
       random() * 0.043 -
       0.021

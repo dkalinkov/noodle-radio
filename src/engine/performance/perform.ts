@@ -8,9 +8,28 @@ import { produce } from './production.js'
 import { room } from '../mixing/room.js'
 import { carry } from '../mixing/carry.js'
 import { instruments } from '../instruments/acoustic.js'
-import { cues, extraTakes } from '../instruments/samples.js'
+import { cues, dustTakes, extraTakes } from '../instruments/samples.js'
 
+// Lo-fi darkens these voices further, so their top notes never squeak.
+const lofiTops: Partial<Record<Voice, number>> = {
+  guitar: 0.42,
+  archtop: 0.34,
+  nylon: 0.52,
+  harmon: 0.18,
+  harp: 0.48,
+  vibes: 0.52,
+  wurli: 0.62,
+  pianet: 0.62,
+}
 const levels: Partial<Record<Voice, number>> = {
+  parlor: 1.3,
+  archtop: 1.04,
+  nylon: 1.06,
+  harmon: 1.54,
+  harp: 1.32,
+  thump: 1.35,
+  crack: 1.18,
+  knock: 1.25,
   bass: 0.825,
   upright: 0.873,
   guitar: 1.04,
@@ -44,7 +63,8 @@ export function perform(
   const rng = dice(meta.seed ^ 0x6a09e667).random
   const pop = channel === 0,
     funk = channel === 1,
-    jazz = channel === 2
+    jazz = channel === 2,
+    lofi = channel === 3
   const r = (low: number, high: number) => low + (high - low) * rng(),
     pick = <T>(a: T[]) => a[Math.floor(rng() * a.length)]
   const air = room(jazz)
@@ -63,7 +83,8 @@ export function perform(
   }
   const takeOffset = sync(bank.touch)
   const mainOffset = sync(bank.notes),
-    keysOffset = bank.keys ? sync(bank.keys) : 0
+    keysOffset = bank.keys ? sync(bank.keys) : 0,
+    dustOffset = sync(bank.dust)
   // A substituted voice has its own takes, tuning and resonator noise. The
   // original player still advances silently, just as on a late live join.
   function player(seed: number, random: () => number) {
@@ -166,12 +187,26 @@ export function perform(
   ) {
     const start = Math.max(0, Math.round((at + attackOffset) * SR))
     if (pitch)
-      source.model(left, right, name, start, pitch, length, release, level, pan, layer, detune, muted)
+      source.model(
+        left,
+        right,
+        name,
+        start,
+        pitch,
+        length,
+        release,
+        lofi && name === 'vibes' ? level * 0.45 : level,
+        pan,
+        layer,
+        detune,
+        muted,
+      )
     if (name === 'clav') return
     const electric = name === 'wurli' || name === 'pianet'
-    const extra = extraTakes.includes(name)
-    const samples = extra ? bank.touch : electric ? bank.keys : bank.notes,
-      align = extra ? takeOffset : electric ? keysOffset : mainOffset
+    const extra = extraTakes.includes(name),
+      dusty = dustTakes.includes(name)
+    const samples = dusty ? bank.dust : extra ? bank.touch : electric ? bank.keys : bank.notes,
+      align = dusty ? dustOffset : extra ? takeOffset : electric ? keysOffset : mainOffset
     const note = pitch
     const [offset, size, root, , cents, gain] = take(source, name, note + shift, layer)
     const { vary } = source
@@ -187,21 +222,29 @@ export function perform(
     const stop = Math.min(left.length - start, Math.ceil(tail + release * SR)),
       end = offset + align + size - 2
     const horn = name === 'tenor' || name === 'reed',
+      mutedHorn = name === 'harmon',
+      wind = horn || mutedHorn,
       swish = name === 'swish'
-    const attack = (horn ? 0.016 : swish ? 0.108 : 0.00045) * SR
+    const attack = (wind ? 0.016 : swish ? 0.108 : 0.00045) * SR
     const filt = horn
       ? 0.49
-      : name === 'guitar'
-        ? 0.53
-        : name === 'piano'
-          ? layer
-            ? 0.77
-            : 0.61
-          : name === 'bass'
-            ? 0.35
-            : name === 'upright'
-              ? 0.54
-              : 0.91
+      : lofi && name in lofiTops
+        ? lofiTops[name]!
+        : name === 'guitar'
+          ? 0.53
+          : name === 'piano'
+            ? layer
+              ? 0.77
+              : 0.61
+            : name === 'parlor'
+              ? layer
+                ? 0.58
+                : 0.52
+              : name === 'bass'
+                ? 0.35
+                : name === 'upright'
+                  ? 0.54
+                  : 0.91
     const fall = 1 / Math.max(1, release * SR),
       vibrato = (vary(4.7, 5.55) * Math.PI * 2) / SR
     if (muted) return
@@ -216,14 +259,14 @@ export function perform(
         env *= k * k * (3 - 2 * k)
       }
       let step = speed
-      if (horn) {
+      if (wind) {
         const t = i / SR
         const amount = Math.max(0, Math.min(1, (t - 0.23) * 3.2))
         env *= (0.87 + 0.13 * Math.min(1, t * 6)) * (1 - 0.2 * Math.min(1, i / tail) ** 2)
         step =
           speed *
           (1 +
-            (name === 'reed' ? 0.00052 : 0.0039) * amount * Math.sin(i * vibrato) -
+            (name === 'reed' ? 0.00052 : mutedHorn ? 0.0022 : 0.0039) * amount * Math.sin(i * vibrato) -
             bend * 0.055 * Math.max(0, 1 - t * 10) ** 2)
       } else if (bend && i < SR * 0.055) step = speed * (1 - 0.056 * bend * (1 - i / (SR * 0.055)) ** 2)
       const v = low * env
@@ -262,6 +305,12 @@ export function perform(
       startBar,
       (next) => {
         part = next
+      },
+      (stereo, at, pitch, length, level, pan, release) => {
+        const choice = mix[part]
+        if (silent || !choice || typeof choice !== 'string' || choice === 'off') return
+        ;[left, right] = stereo
+        sample(custom!, false, choice, at, pitch, length, level, pan, 0, release)
       },
     )
   }
