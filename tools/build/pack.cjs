@@ -87,6 +87,8 @@ const data = dataScripts({
   'session-credits': [read('assets/samples/credits.txt'), read('assets/samples/takes.txt')].join('\n'),
   'jtd-license': read('assets/licenses/jtd.LICENSE'),
   'tonal-license': read('assets/licenses/tonal.LICENSE'),
+  'pop909-license': read('assets/licenses/pop909.LICENSE'),
+  'hsa-license': read('assets/licenses/hsa.LICENSE'),
   ...Object.fromEntries(fontLicenses),
   synthesis: bundle('src/audio/worker.ts'),
   ambience: bundle('src/audio/ambience/worker.ts'),
